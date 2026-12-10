@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Airhockey zu zweit</title>
-<meta name="claude:search" content="Airhockey für zwei Spieler an einem Gerät: Jeder zieht mit dem Finger seinen Schläger in der eigenen Hälfte und schießt den Puck ins gegnerische Tor; über die Mittellinie kommt kein Schläger. Draufsicht auf einen weißen Airhockey-Tisch mit Luftlöchern, blauem und rotem Schläger und schwarzem Puck, mit Spielstand, Torjubel und Pause-Menü. Tischhockey, Air Hockey, Arcade-Spiel.">
+<meta name="claude:search" content="Airhockey zu zweit an einem Gerät oder allein gegen einen Computer-Gegner in drei Stufen (Leicht, Mittel, Schwer). Jeder zieht mit dem Finger seinen Schläger in der eigenen Hälfte und schießt den Puck ins gegnerische Tor; über die Mittellinie kommt kein Schläger. Draufsicht auf einen weißen Airhockey-Tisch mit Luftlöchern, blauem und rotem Schläger und schwarzem Puck, mit Startmenü, Spielstand, Torjubel und Pause-Menü. Tischhockey, Air Hockey, Arcade-Spiel.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -28,6 +28,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
 #pause{position:fixed;left:0;top:0;width:44px;height:44px;border-radius:50%;border:2px solid #4a5361;background:#262c35;display:grid;place-items:center;transform:translate(-50%,-50%);padding:0;box-shadow:0 2px 0 #0b0d10}
+#pause[hidden]{display:none}
 #pause:active{background:#323a45}
 .sheet{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(9,11,14,.6)}
 .sheet[hidden]{display:none}
@@ -44,12 +45,25 @@ button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .seg button{height:44px;border-radius:12px;border:1px solid var(--line);background:#252b33;font-weight:700}
 .seg button[aria-pressed=true]{background:var(--ink);color:#121519;border-color:var(--ink)}
+.lv button{height:50px;background:var(--blue);border-color:var(--blue);color:#fff}
+.lv button:active{transform:translateY(1px)}
+.endbox{display:grid;gap:10px;justify-items:center}
 #again{height:56px;padding:0 26px;border-radius:28px;border:3px solid #121519;background:#ffd34d;color:#121519;font-weight:800;font-size:18px;box-shadow:0 4px 0 #121519}
+#toMenu{height:44px;padding:0 20px;border-radius:22px;border:2px solid #121519;background:#f2f5f8;color:#121519;font-weight:700}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Airhockey-Tisch: Blau spielt oben, Rot unten. Zieh deinen Schläger mit dem Finger."></canvas>
-<button id="pause" aria-label="Pause"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="1" y="1" width="5" height="16" rx="1.5" fill="#f2f5f8"/><rect x="10" y="1" width="5" height="16" rx="1.5" fill="#f2f5f8"/></svg></button>
+<button id="pause" aria-label="Pause" hidden><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="1" y="1" width="5" height="16" rx="1.5" fill="#f2f5f8"/><rect x="10" y="1" width="5" height="16" rx="1.5" fill="#f2f5f8"/></svg></button>
+<div class="sheet" id="start" hidden>
+  <div class="card" role="dialog" aria-labelledby="sh">
+    <h2 id="sh">Airhockey</h2>
+    <p class="score">Wer spielt?</p>
+    <button class="big" id="two">Zu zweit</button>
+    <p class="lbl">Allein gegen den Computer:</p>
+    <div class="seg lv" id="lv"><button data-l="0">Leicht</button><button data-l="1">Mittel</button><button data-l="2">Schwer</button></div>
+  </div>
+</div>
 <div class="sheet" id="menu" hidden>
   <div class="card" role="dialog" aria-labelledby="mt">
     <h2 id="mt">Pause</h2>
@@ -61,23 +75,29 @@ button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
     <button class="big alt" id="sound">Ton: an</button>
   </div>
 </div>
-<div class="sheet clear" id="end" hidden><button id="again">Nochmal spielen</button></div>
+<div class="sheet clear" id="end" hidden><div class="endbox"><button id="again">Nochmal spielen</button><button id="toMenu">Anderes Spiel</button></div></div>
 <script>
 {
 const W=500,H=800,RAIL=26,GW=170,RM=34,RP=21,HALF=H/2,E=.9,MAXP=2300,MAXM=2600;
-const COL=['#2563eb','#e5483b'],DARK=['#1a44a8','#a8291f'],LITE=['#8db0ff','#ffa497'],NAME=['Blau','Rot'];
+const COL=['#2563eb','#e5483b'],DARK=['#1a44a8','#a8291f'],LITE=['#8db0ff','#ffa497'];
+const LEVELS=[
+  {name:'Leicht',max:600,strike:650,react:.32,err:80,atk:260,bank:0},
+  {name:'Mittel',max:1200,strike:1000,react:.15,err:28,atk:480,bank:.2},
+  {name:'Schwer',max:1900,strike:1400,react:.07,err:10,atk:760,bank:.3}];
 const INK='#2b313a',FONT='Rubik, system-ui, -apple-system, sans-serif';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 const off=document.createElement('canvas'),oc=off.getContext('2d');
-const pauseBtn=$('pause'),menu=$('menu'),end=$('end');
+const pauseBtn=$('pause'),menu=$('menu'),end=$('end'),startS=$('start');
 const home=[110,H-110];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 let dpr=1,s=1,land=false,T=[1,0,0,1,0,0];
-let st={score:[0,0],target:7,sound:true};
+let st={score:[0,0],target:7,sound:true,ai:false,level:1};
 const puck={x:W/2,y:HALF,vx:0,vy:0,on:true};
-const mal=[0,1].map(k=>({x:W/2,y:home[k],tx:W/2,ty:home[k],vx:0,vy:0,id:null}));
-let phase='ready',before='ready',msgT=0,scorer=0,flash=[0,0],sndT=0,last=0,ac=null;
+const mal=[0,1].map(k=>({x:W/2,y:home[k],tx:W/2,ty:home[k],vx:0,vy:0,id:null,max:0}));
+const bot={t:0,aT:0,gx:null};
+let phase='start',before='ready',msgT=0,scorer=0,flash=[0,0],sndT=0,last=0,ac=null;
+const names=()=>st.ai?['Computer','Du']:['Blau','Rot'];
 
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function dot(c,x,y,r){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
@@ -165,7 +185,7 @@ function clampM(m,k){
 }
 function moveM(m,h){
   let dx=m.tx-m.x,dy=m.ty-m.y;
-  const d=Math.hypot(dx,dy),mx=MAXM*h;
+  const d=Math.hypot(dx,dy),mx=(m.max||MAXM)*h;
   if(d>mx){dx*=mx/d;dy*=mx/d}
   m.x+=dx;m.y+=dy;m.vx=dx/h;m.vy=dy/h;
 }
@@ -200,9 +220,60 @@ function goal(k){
 function serve(){
   const c=1-scorer;
   puck.x=W/2;puck.y=c?HALF+HALF/2:HALF/2;puck.vx=puck.vy=0;puck.on=true;
+  bot.t=.6;bot.aT=0;bot.gx=null;
   phase='play';
 }
+
+/* ---------- computer opponent (blue, top half) ---------- */
+function predictX(yLine){
+  if(puck.vy>=0)return puck.x;
+  const t=(yLine-puck.y)/puck.vy;
+  if(t<0)return puck.x;
+  const w=W-2*RP;
+  let u=(puck.x-RP+puck.vx*t)%(2*w);
+  if(u<0)u+=2*w;
+  if(u>w)u=2*w-u;
+  return RP+u;
+}
+function segDist(px,py,ax,ay,bx,by){
+  const vx=bx-ax,vy=by-ay,l=vx*vx+vy*vy||1,t=clamp(((px-ax)*vx+(py-ay)*vy)/l,0,1);
+  return Math.hypot(px-ax-vx*t,py-ay-vy*t);
+}
+function aimTo(x,y,v){const m=mal[0];m.tx=clamp(x,RM,W-RM);m.ty=clamp(y,RM,HALF-RM);m.max=v}
+function think(dt){
+  const L=LEVELS[st.level],m=mal[0];
+  if(phase!=='play'||!puck.on){aimTo(W/2,70,L.max);bot.aT=0;bot.gx=null;return}
+  if((bot.t-=dt)>0)return;
+  const iv=L.react*(.7+Math.random()*.6);bot.t=iv;
+  const err=()=>(Math.random()*2-1)*L.err;
+  const sp=Math.hypot(puck.vx,puck.vy),mine=puck.y<HALF+RP*.5;
+  if(mine&&(sp<L.atk||puck.vy>0)){
+    if(bot.gx===null){
+      bot.gx=W/2+err()*1.5;
+      if(Math.random()<L.bank)bot.gx=Math.random()<.5?2*RP-bot.gx:2*(W-RP)-bot.gx;
+    }
+    let dx=puck.x-bot.gx,dy=puck.y-(H+40);
+    const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+    const R=RM+RP+6,bx=puck.x+dx*R,by=puck.y+dy*R;
+    const lined=m.y<puck.y-8&&Math.abs((m.x-puck.x)*dy-(m.y-puck.y)*dx)<12;
+    if(lined||Math.hypot(m.x-bx,m.y-by)<16||bot.aT>.9){
+      aimTo(puck.x-dx*70,puck.y-dy*70,L.strike);bot.aT=0;bot.gx=null;
+    }else{
+      bot.aT+=iv;
+      if(segDist(puck.x,puck.y,m.x,m.y,bx,by)<RM+RP+4){
+        const side=m.x<puck.x?-1:1;
+        aimTo(puck.x+side*(RM+RP+14),puck.y-24,L.max);
+      }else aimTo(bx,by,L.max);
+    }
+  }else{
+    bot.aT=0;bot.gx=null;
+    let x=W/2+(puck.x-W/2)*.45;
+    if(puck.vy<-40)x=predictX(70);
+    aimTo(clamp(x+err()*.6,W/2-GW/2-10,W/2+GW/2+10),70,L.max);
+  }
+}
 function step(dt){
+  if(st.ai)think(dt);
   const N=8,h=dt/N;
   for(let i=0;i<N;i++){
     for(const m of mal)moveM(m,h);
@@ -214,13 +285,16 @@ function step(dt){
 }
 
 /* ---------- drawing ---------- */
-function say(str,k,dy,size,weight,fill,alpha){
+// Text in the middle of half k; oy moves it up/down as the reader sees it.
+// Two players: each half's text faces its player. Against the computer: all text faces the one player.
+function say(str,k,oy,size,weight,fill,alpha){
   ctx.save();
-  if(k===0){ctx.translate(W/2,HALF-dy);ctx.rotate(Math.PI)}else ctx.translate(W/2,HALF+dy);
+  ctx.translate(W/2,k?HALF+200:HALF-200);
+  ctx.rotate(st.ai?(land?Math.PI/2:0):(k?0:Math.PI));
   ctx.globalAlpha=alpha==null?1:alpha;
   ctx.font=`${weight} ${size}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.lineJoin='round';ctx.lineWidth=size/7;ctx.strokeStyle='#f3f7fa';ctx.strokeText(str,0,0);
-  ctx.fillStyle=fill;ctx.fillText(str,0,0);
+  ctx.lineJoin='round';ctx.lineWidth=size/7;ctx.strokeStyle='#f3f7fa';ctx.strokeText(str,0,oy);
+  ctx.fillStyle=fill;ctx.fillText(str,0,oy);
   ctx.restore();
 }
 function drawMallet(m,k){
@@ -251,32 +325,34 @@ function draw(){
     ctx.beginPath();ctx.arc(W/2,y,GW/2+18,a0,a0+Math.PI);ctx.closePath();ctx.fill();
     ctx.globalAlpha=1;
   }
+  const readers=st.ai?[1]:[0,1];
   if(phase==='goal'){
-    for(const k of [0,1]){
-      say('TOR!',k,180,70,800,COL[scorer]);
-      say(`${st.score[k]} : ${st.score[1-k]}`,k,240,30,700,INK);
+    for(const k of readers){
+      say('TOR!',k,-20,70,800,COL[scorer]);
+      say(`${st.score[k]} : ${st.score[1-k]}`,k,40,30,700,INK);
     }
   }else if(phase==='over'){
-    for(const k of [0,1]){
+    for(const k of readers){
       const won=k===scorer;
-      say(won?'Gewonnen!':'Verloren',k,175,won?60:50,800,won?COL[k]:INK);
-      say(`${st.score[k]} : ${st.score[1-k]}`,k,235,30,700,INK);
+      say(won?'Gewonnen!':'Verloren',k,-25,won?60:50,800,won?COL[k]:INK);
+      say(`${st.score[k]} : ${st.score[1-k]}`,k,35,30,700,INK);
     }
-  }else{
-    for(const k of [0,1])say(String(st.score[k]),k,200,150,800,COL[k],.2);
+  }else if(phase!=='start'){
+    for(const k of [0,1])say(String(st.score[k]),k,0,150,800,COL[k],.2);
     if(phase==='ready'||(phase==='paused'&&before==='ready')){
-      for(const k of [0,1]){
-        say('Zieh deinen Schläger',k,100,22,700,INK,.75);
-        say(`Wer zuerst ${st.target} Tore hat, gewinnt`,k,130,16,500,INK,.6);
+      for(const k of readers){
+        say('Zieh deinen Schläger',k,-100,22,700,INK,.75);
+        say(`Wer zuerst ${st.target} Tore hat, gewinnt`,k,-70,16,500,INK,.6);
       }
     }
   }
+  if(st.ai&&phase!=='start')say(`Computer: ${LEVELS[st.level].name}`,0,110,18,700,COL[0],.55);
   if(puck.on)drawPuck();
   mal.forEach(drawMallet);
 }
 function loop(t){
   const dt=Math.min(.033,last?(t-last)/1000:.016);last=t;
-  if(phase!=='paused')step(dt);
+  if(phase!=='paused'&&phase!=='start')step(dt);
   draw();
   requestAnimationFrame(loop);
 }
@@ -289,8 +365,8 @@ function aim(m,k,e){
 }
 cv.addEventListener('pointerdown',e=>{
   e.preventDefault();audioInit();
-  if(phase==='paused')return;
-  const k=toWorld(e.clientX,e.clientY).y<HALF?0:1,m=mal[k];
+  if(phase==='paused'||phase==='start')return;
+  const k=st.ai?1:(toWorld(e.clientX,e.clientY).y<HALF?0:1),m=mal[k];
   m.id=e.pointerId;
   try{cv.setPointerCapture(e.pointerId)}catch(err){}
   aim(m,k,e);
@@ -304,27 +380,44 @@ document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault());
 
-/* ---------- menu ---------- */
+/* ---------- menus ---------- */
 function syncMenu(){
-  $('ms').innerHTML=`<b style="color:#8db0ff">Blau</b> ${st.score[0]} : ${st.score[1]} <b style="color:#ff8b7d">Rot</b>`;
+  const n=names();
+  $('ms').innerHTML=`<b style="color:#8db0ff">${n[0]}</b> ${st.score[0]} : ${st.score[1]} <b style="color:#ff8b7d">${n[1]}</b>`;
   for(const b of $('seg').children)b.setAttribute('aria-pressed',String(+b.dataset.t===st.target));
   $('sound').textContent='Ton: '+(st.sound?'an':'aus');
 }
 function openMenu(){
-  if(phase==='paused')return;
+  if(phase==='paused'||phase==='start')return;
   before=phase;phase='paused';syncMenu();menu.hidden=false;$('resume').focus();
 }
 function closeMenu(){menu.hidden=true;phase=before}
-function newGame(){
+function reset(){
   st.score=[0,0];scorer=0;flash=[0,0];
   Object.assign(puck,{x:W/2,y:HALF,vx:0,vy:0,on:true});
-  mal.forEach((m,k)=>Object.assign(m,{x:W/2,y:home[k],tx:W/2,ty:home[k],vx:0,vy:0,id:null}));
-  phase='ready';menu.hidden=true;end.hidden=true;
+  mal.forEach((m,k)=>Object.assign(m,{x:W/2,y:home[k],tx:W/2,ty:home[k],vx:0,vy:0,id:null,max:0}));
+  Object.assign(bot,{t:0,aT:0,gx:null});
+}
+function showStart(){
+  reset();phase='start';
+  menu.hidden=true;end.hidden=true;pauseBtn.hidden=true;startS.hidden=false;
+  $('two').focus();
+}
+function newGame(ai,level){
+  st.ai=ai;if(level!=null)st.level=level;
+  reset();phase='ready';
+  menu.hidden=true;end.hidden=true;startS.hidden=true;pauseBtn.hidden=false;
 }
 pauseBtn.addEventListener('click',()=>{audioInit();openMenu()});
 $('resume').addEventListener('click',closeMenu);
-$('restart').addEventListener('click',newGame);
-$('again').addEventListener('click',()=>{audioInit();newGame()});
+$('restart').addEventListener('click',showStart);
+$('again').addEventListener('click',()=>{audioInit();newGame(st.ai)});
+$('toMenu').addEventListener('click',showStart);
+$('two').addEventListener('click',()=>{audioInit();newGame(false)});
+$('lv').addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(b){audioInit();newGame(true,+b.dataset.l)}
+});
 $('sound').addEventListener('click',()=>{st.sound=!st.sound;audioInit();syncMenu()});
 $('seg').addEventListener('click',e=>{
   const t=+(e.target.dataset&&e.target.dataset.t);
@@ -338,11 +431,18 @@ addEventListener('resize',layout);
 document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden&&(phase==='play'||phase==='goal'))openMenu()});
 
 function start(d){
-  if(d&&Array.isArray(d.score)&&d.score.length===2)st.score=d.score.map(n=>Math.max(0,+n||0));
-  if(d&&[5,7,10].includes(+d.target))st.target=+d.target;
-  if(d&&typeof d.sound==='boolean')st.sound=d.sound;
-  if(Math.max(...st.score)>=st.target)st.score=[0,0];
+  d=d||{};
+  if(Array.isArray(d.score)&&d.score.length===2)st.score=d.score.map(n=>Math.max(0,+n||0));
+  if([5,7,10].includes(+d.target))st.target=+d.target;
+  if(typeof d.sound==='boolean')st.sound=d.sound;
+  if([0,1,2].includes(+d.level))st.level=+d.level;
   layout();
+  if(typeof d.ai==='boolean'){
+    // reopened with a saved game: keep playing in the same mode
+    st.ai=d.ai;
+    if(Math.max(...st.score)>=st.target)st.score=[0,0];
+    phase='ready';pauseBtn.hidden=false;
+  }else showStart();
   if(document.fonts&&document.fonts.load)document.fonts.load(`800 40px Rubik`).catch(()=>{});
   requestAnimationFrame(loop);
 }
