@@ -335,7 +335,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'||e.key==='p'){if(phase==='paused')closeMenu();else openMenu()}
 });
 addEventListener('resize',layout);
-document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden&&phase!=='paused'&&phase!=='over')openMenu()});
+document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden&&(phase==='play'||phase==='goal'))openMenu()});
 
 function start(d){
   if(d&&Array.isArray(d.score)&&d.score.length===2)st.score=d.score.map(n=>Math.max(0,+n||0));
