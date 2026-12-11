@@ -460,9 +460,20 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
 #invBar .go{background:#fff;color:#14524b}
 #invBar .x{background:rgba(255,255,255,.18);color:#fff;width:40px;padding:0;display:grid;place-items:center}
 /* quick chat */
-#chatBtn{position:fixed;left:0;top:0;width:44px;height:44px;border-radius:50%;border:2px solid #4a5361;background:#262c35;color:#f2f5f8;display:grid;place-items:center;transform:translate(-50%,-50%);padding:0;box-shadow:0 2px 0 #0b0d10;cursor:pointer;z-index:6}
-#chatBtn[hidden],#chatBox[hidden]{display:none}
-#chatBtn .ico{width:22px;height:22px}
+#chatBtn,#vcBtn{position:fixed;left:0;top:0;width:44px;height:44px;border-radius:50%;border:2px solid #4a5361;background:#262c35;color:#f2f5f8;display:grid;place-items:center;transform:translate(-50%,-50%);padding:0;box-shadow:0 2px 0 #0b0d10;cursor:pointer;z-index:6}
+#chatBtn[hidden],#chatBox[hidden],#vcBtn[hidden]{display:none}
+#vcBtn.on{background:#16a34a;border-color:#4ade80}
+#vcBtn.talk{box-shadow:0 0 0 4px rgba(34,197,94,.55),0 2px 0 #0b0d10}
+.vcrow{display:flex;gap:8px;flex-wrap:wrap}
+.vcrow button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #3a4452;background:#2f3742;color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.vcrow button.on{background:#16a34a;border-color:#4ade80}
+.vcrow .ico{width:22px;height:22px}
+.vct{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;margin-left:6px;color:#9fb0c2;vertical-align:middle;font-style:normal;transition:box-shadow .15s}
+.vct.on{color:#4ade80}.vct.off{opacity:.45}
+.slot button.vcm{width:40px;padding:0;display:inline-grid;place-items:center;margin-left:6px;vertical-align:middle;transition:box-shadow .15s}
+.slot button.vcm[aria-pressed="true"]{color:#ff8a80}
+.vct.talk,.slot button.vcm.talk{box-shadow:0 0 0 3px #22c55e;color:#4ade80}
+#chatBtn .ico,#vcBtn .ico{width:22px;height:22px}
 #chatBox{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(420px,calc(100% - 24px));z-index:30;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px;border-radius:18px;background:rgba(29,33,40,.96);border:2px solid #3a4452;box-shadow:0 8px 0 rgba(0,0,0,.3)}
 #chatBox button,.chatrow button{min-height:42px;padding:4px 6px;border-radius:12px;border:1px solid #3a4452;background:#2f3742;color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 #chatBox button:active,.chatrow button:active{transform:translateY(1px);background:#3a4452}
@@ -565,7 +576,7 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
 </head>
 <body>
 <canvas id="c" aria-label="Airhockey-Tisch: Blau spielt oben, Rot unten. Zieh deinen Schläger mit dem Finger."></canvas>
-<div id="watchBar" role="status" hidden></div><button id="watchBadge" hidden></button><button id="chatBtn" aria-label="Schnell-Chat" aria-expanded="false" hidden></button><div id="chatBox" role="dialog" aria-label="Schnell-Chat" hidden></div><button id="pause" aria-label="Pause" hidden><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="1" y="1" width="5" height="16" rx="1.5" fill="#f2f5f8"/><rect x="10" y="1" width="5" height="16" rx="1.5" fill="#f2f5f8"/></svg></button>
+<div id="watchBar" role="status" hidden></div><button id="watchBadge" hidden></button><button id="chatBtn" aria-label="Schnell-Chat" aria-expanded="false" hidden></button><button id="vcBtn" aria-label="Mikrofon an oder aus" aria-pressed="false" hidden></button><div id="vcAudio" hidden></div><div id="chatBox" role="dialog" aria-label="Schnell-Chat" hidden></div><button id="pause" aria-label="Pause" hidden><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="1" y="1" width="5" height="16" rx="1.5" fill="#f2f5f8"/><rect x="10" y="1" width="5" height="16" rx="1.5" fill="#f2f5f8"/></svg></button>
 
 <div class="screen" id="home" hidden>
   <div class="panel" role="dialog" aria-labelledby="hh">
@@ -767,6 +778,10 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
 <script>
 // own icons (24 x 24 line drawings): the same paths go into the menus (SVG) and onto the table (canvas)
 const ICP={glocke:'M6 17v-6a6 6 0 0 1 12 0v6 M4 17h16 M10.2 20.2a2 2 0 0 0 3.6 0 M12 3v2',ziel:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z M12 12h.01',turnier:'M3 5h6v14H3 M9 12h5 M14 8h7v8h-7z',auge:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',chat:'M4 5h16v11H10l-5 4v-4H4z M8 10.5h.01M12 10.5h.01M16 10.5h.01',freunde:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.6 3.2-6 6.5-6s5.9 2.4 6.5 6M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.2c2 .8 3.2 2.9 3.5 5.8',brief:'M3.5 6.5h17v11h-17zM3.5 7l8.5 6.5L20.5 7',schloss:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',pass:'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM16 6v2.5M16 11v2M16 15.5V18M9 9l1.1 2.2 2.4.35-1.75 1.7.42 2.4L9 14.5l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z',kalender:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2.5M13.5 14H16M8 17h2.5',liga:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8 21h8M9.5 17h5l.5 4h-6z',schnell:'M13.5 2.5 5 13.5h6.2L10 21.5l9-11.2h-6.4z',online:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.6 5.6-3.6 9s1 6.4 3.6 9M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9',shop:'M5 8h14l-1.2 12.5H6.2zM9 10V7a3 3 0 0 1 6 0v3',geschenk:'M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21M12 8.5C10 4 6 4.5 6.5 7c.3 1.3 2.7 1.5 5.5 1.5zM12 8.5c2-4.5 6-4 5.5-1.5-.3 1.3-2.7 1.5-5.5 1.5z',medaille:'M7.5 2.5 10 9M16.5 2.5 14 9M12 21.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',rang:'M3 20.5h18M4.5 20.5v-6h5v6M9.5 20.5V9.5h5v11M14.5 20.5v-8h5v8M12 3.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z',konto:'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2',einst:'M18.93 9.39L21.80 10.01L21.80 13.99L18.93 14.61L18.74 15.05L20.33 17.53L17.53 20.33L15.05 18.74L14.61 18.93L13.99 21.80L10.01 21.80L9.39 18.93L8.95 18.74L6.47 20.33L3.67 17.53L5.26 15.05L5.07 14.61L2.20 13.99L2.20 10.01L5.07 9.39L5.26 8.95L3.67 6.47L6.47 3.67L8.95 5.26L9.39 5.07L10.01 2.20L13.99 2.20L14.61 5.07L15.05 5.26L17.53 3.67L20.33 6.47L18.74 8.95zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8z',bot:'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9zM12 9V5.5M12 4.2v.1M9 14v1M15 14v1M1.5 13.5v2.5M22.5 13.5v2.5',plus:'M12 5v14M5 12h14',krone:'M4 19h16M4.5 16 3 7.5l5 3.5 4-6 4 6 5-3.5-1.5 8.5z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',zurueck:'M14.5 5.5 8 12l6.5 6.5',weiter:'M9.5 5.5 16 12l-6.5 6.5',haken:'M5 12.5l4.5 4.5L19 7.5',stern:'M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.8z',gross:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3.5 3.5l4 4M3.5 3.5h4M3.5 3.5v4M20.5 3.5l-4 4M20.5 3.5h-4M20.5 3.5v4M3.5 20.5l4-4M3.5 20.5h4M3.5 20.5v-4M20.5 20.5l-4-4M20.5 20.5h-4M20.5 20.5v-4',mini:'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 3l5 5M8 4v4H4M21 3l-5 5M16 4v4h4M3 21l5-5M8 20v-4H4M21 21l-5-5M16 20v-4h4',schild:'M12 2.8l7.5 3v5.4c0 5-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.2-7.5-10.2V5.8z',feuer:'M12 2.5c1.2 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.5-4.4 2.7-5.5.2 2 1.1 3.3 2.6 3.8-.6-3-1-6 .2-9.3z',eis:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3M4.6 10.5l3.1-.9-.8-3.2M19.4 13.5l-3.1.9.8 3.2M4.6 13.5l3.1.9-.8 3.2M19.4 10.5l-3.1-.9.8-3.2',doppel:'M8.5 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM15.5 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',mauer:'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19',flummi:'M2.5 19.5h4l2.5-15 3 15 3-15 2.5 15h4'};
+Object.assign(ICP,{mikro:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z M19 11a7 7 0 0 1-14 0 M12 18v3 M8.5 21h7',
+  mikroAus:'M9 9v3a3 3 0 0 0 5.1 2.1 M15 9.4V6a3 3 0 0 0-5.7-1.3 M16.9 16.9A7 7 0 0 1 5 11 M19 11a7 7 0 0 1-.4 2.3 M12 18v3 M8.5 21h7 M3 3l18 18',
+  laut:'M11 5L6 9H3v6h3l5 4V5z M15.5 8.5a5 5 0 0 1 0 7 M18.5 5.5a9 9 0 0 1 0 13',stumm:'M11 5L6 9H3v6h3l5 4V5z M22 9l-6 6 M16 9l6 6',
+  kopfhoerer:'M4 18v-6a8 8 0 0 1 16 0v6 M20 19a2 2 0 0 1-2 2h-1v-7h3z M4 19a2 2 0 0 0 2 2h1v-7H4z'});
 const ico=(n,c)=>`<svg class="ico${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICP[n]}"/></svg>`;
 document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ico(e.dataset.ic));
 {
@@ -1848,6 +1863,9 @@ function layout(){
     const q=toScreen(wx,HALF),c=$(id);
     c.style.left=clamp(q.x,28,innerWidth-28)+'px';c.style.top=clamp(q.y,34,innerHeight-34)+'px';
   }
+  {const q=toScreen(W+RAIL/2,HALF),q2=toScreen(W+RAIL/2,HALF+10),dx=q2.x-q.x,dy=q2.y-q.y,l=Math.hypot(dx,dy)||1,c=$('vcBtn');
+   const cx=clamp(q.x,28,innerWidth-28),cy=clamp(q.y,34,innerHeight-34);
+   c.style.left=clamp(cx+dx/l*56,28,innerWidth-28)+'px';c.style.top=clamp(cy+dy/l*56,34,innerHeight-34)+'px'}
   buildTable();
 }
 // where a mallet waits at the start and after a goal: inside its goal crease
@@ -2460,6 +2478,8 @@ function draw(gt){
   }
   for(const p of pucks)if(p.on)drawPuckAt(ctx,p.x,p.y,save.puck,k0,p.rot);
   for(const m of mal)drawMalletAt(ctx,m.x,m.y,m.skin,k0,gt,m.r);
+  if(st.mode==='net'&&vc.on&&phase!=='start'){const now=performance.now();for(const m of mal)if(m.talkU>now){
+    ctx.save();ctx.strokeStyle='#22c55e';ctx.globalAlpha=.85;ctx.lineWidth=4;ctx.beginPath();ctx.arc(m.x,m.y,m.r+7+2*Math.sin(now/90),0,TAU);ctx.stroke();ctx.restore()}}
   if(st.mode==='net'&&phase!=='start')for(const m of mal)if(m.nm){
     const d=m.r+16;ctx.save();ctx.translate(land?m.x-d:m.x,land?m.y:m.y+d);ctx.rotate(land?Math.PI/2:0);
     ctx.font=`700 ${15*W/500}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
@@ -2629,6 +2649,194 @@ function chatOpen(on){
 $('chatBtn').innerHTML=ico('chat');
 $('chatBtn').addEventListener('click',()=>chatOpen($('chatBox').hidden));
 $('chatBox').addEventListener('click',e=>{const t=e.target.closest('[data-chat]');if(!t)return;chatSend(+t.dataset.chat);chatOpen(false)});
+/* ---------- voice chat ---------- */
+// only between friends in a normal room (not ranked, not the tournament). The voices go straight from device to
+// device; the server only passes the short connection notes on, and only between friends.
+const VC_ICE=[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'}];
+const vc={on:false,mic:false,stream:null,an:null,peers:new Map(),mute:new Set(),retry:new Map(),timer:0,talkT:0,pool:[],warned:new Set()};
+const vcOk=()=>!!(window.RTCPeerConnection&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+const vcAllowed=()=>!!(net&&net.room&&!net.watch&&!net.room.rang&&!net.room.tur&&acc);
+const vcFriend=name=>!!(acc&&fr.who===acc.name&&fr.list.some(f=>f.ok&&f.name===name));
+function vcJoin(){
+  if(!vcOk()){toast('<b>Sprachchat geht hier nicht</b><span>Dieser Browser kann keinen Sprachchat.</span>');return}
+  if(!vcAllowed())return;
+  audioInit();
+  // iPad and iPhone only play sound that a tap started: get the players ready now, during this tap
+  while(vc.pool.length<3){const a=document.createElement('audio');a.setAttribute('playsinline','');a.autoplay=true;$('vcAudio').appendChild(a);try{const pr=a.play();if(pr)pr.catch(()=>{})}catch(e){}vc.pool.push(a)}
+  vc.on=true;vc.mic=false;vc.retry.clear();
+  clearInterval(vc.timer);vc.timer=setInterval(vcTick,150);
+  netSend({t:'vc',on:1,mic:0});
+  frPoll();vcSync();
+  if(!screens.raum.hidden)renderRaum();
+}
+function vcStop(){
+  if(!vc.on&&!vc.peers.size&&!vc.stream)return;
+  vc.on=false;vcMicOff();
+  for(const id of [...vc.peers.keys()])vcDrop(id);
+  clearInterval(vc.timer);vc.retry.clear();vcBtnUI();
+}
+function vcLeave(){
+  const was=vc.on;vcStop();
+  if(was)netSend({t:'vc',on:0,mic:0});
+  if(net&&net.room&&!screens.raum.hidden)renderRaum();
+}
+async function vcMic(on){
+  if(!vc.on)return;
+  if(on){
+    if(!vc.stream){
+      try{vc.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
+      catch(e){toast('<b>Kein Mikrofon</b><span>Erlaube das Mikrofon für diese Seite (Safari fragt danach), dann klappt es.</span>');return}
+      if(!vc.on){vcMicOff();return}
+    }
+    vc.mic=true;
+    const t=vc.stream.getAudioTracks()[0];
+    for(const p of vc.peers.values())if(p.snd)p.snd.replaceTrack(t).catch(()=>{});
+    if(!vc.an)vc.an=vcMeter(vc.stream);
+  }else vcMicOff();
+  netSend({t:'vc',on:1,mic:vc.mic?1:0});
+  vcBtnUI();if(net&&net.room&&!screens.raum.hidden)renderRaum();
+}
+// microphone off really means off: the track stops, so the iPad shows no microphone light
+function vcMicOff(){
+  vc.mic=false;
+  for(const p of vc.peers.values())if(p.snd)p.snd.replaceTrack(null).catch(()=>{});
+  if(vc.an){try{vc.an.src.disconnect()}catch(e){}vc.an=null}
+  if(vc.stream){for(const t of vc.stream.getTracks())t.stop();vc.stream=null}
+}
+function vcMute(name){
+  if(vc.mute.has(name))vc.mute.delete(name);else vc.mute.add(name);
+  for(const p of vc.peers.values())if(p.name===name)vcVol(p);
+  if(net&&net.room&&!screens.raum.hidden)renderRaum();
+}
+function vcVol(p){const mu=vc.mute.has(p.name);if(p.audio)p.audio.muted=mu||!!p.wa;if(p.gain)p.gain.gain.value=mu?0:1}
+// who should be connected: friends in this room who joined the voice chat; the one with the smaller number calls
+function vcSync(){
+  if(!vc.on)return;
+  if(!vcAllowed()){vcLeave();return}
+  const want=new Map(),now=Date.now();
+  for(const x of net.room.slots)if(x&&!x.bot&&x.id!==net.me&&x.vc&&vcFriend(x.name))want.set(x.id,x.name);
+  for(const id of [...vc.peers.keys()])if(!want.has(id))vcDrop(id);
+  for(const [id,name] of want){
+    if(vc.peers.has(id)||net.me>id)continue;
+    const r=vc.retry.get(id);if(r&&(r.n>3||now<r.at))continue;
+    vcCall(id,name);
+  }
+}
+function vcPeer(id,name,caller){
+  const pc=new RTCPeerConnection({iceServers:VC_ICE});
+  const p={id,name,pc,caller,snd:null,audio:null,an:null,gain:null,wa:false,ready:false,ice:[],talkT:0};
+  if(caller){const tr=pc.addTransceiver('audio',{direction:'sendrecv'});p.snd=tr.sender;if(vc.mic&&vc.stream)tr.sender.replaceTrack(vc.stream.getAudioTracks()[0]).catch(()=>{})}
+  pc.onicecandidate=e=>{if(e.candidate&&vc.peers.get(id)===p)netSend({t:'rtc',to:id,d:{k:'ice',c:e.candidate.toJSON?e.candidate.toJSON():e.candidate}})};
+  pc.ontrack=e=>{
+    if(vc.peers.get(id)!==p)return;
+    const st2=e.streams&&e.streams[0]||new MediaStream([e.track]);
+    if(!p.audio){p.audio=vc.pool.shift()||document.createElement('audio');p.audio.setAttribute('playsinline','');p.audio.autoplay=true;if(!p.audio.parentNode)$('vcAudio').appendChild(p.audio)}
+    p.audio.srcObject=st2;vcVol(p);
+    if(!p.an)p.an=vcMeter(st2);
+    const pr=p.audio.play();
+    // playing was not allowed: the voice goes through the game's sound instead
+    if(pr)pr.catch(()=>{if(!ac||!p.an||p.wa||vc.peers.get(id)!==p)return;p.wa=true;p.gain=ac.createGain();p.an.src.connect(p.gain);p.gain.connect(ac.destination);vcVol(p)});
+  };
+  pc.onconnectionstatechange=()=>{
+    if(vc.peers.get(id)!==p)return;
+    const s=pc.connectionState;
+    if(s==='connected')vc.retry.delete(id);
+    if(s==='failed'){
+      vcDrop(id);
+      if(caller){
+        const r=vc.retry.get(id)||{n:0,at:0};r.n++;r.at=Date.now()+2500*r.n;vc.retry.set(id,r);
+        if(r.n<=3)setTimeout(vcSync,2600*r.n);
+        else if(!vc.warned.has(name)){vc.warned.add(name);toast(`<b>Sprachchat mit ${esc(name)} klappt nicht</b><span>Vielleicht lässt das WLAN die Verbindung nicht durch.</span>`)}
+      }
+    }
+    if(net&&net.room&&!screens.raum.hidden)renderRaum();
+  };
+  vc.peers.set(id,p);
+  return p;
+}
+async function vcCall(id,name){
+  const p=vcPeer(id,name,true);
+  try{
+    const o=await p.pc.createOffer();await p.pc.setLocalDescription(o);
+    if(vc.peers.get(id)===p)netSend({t:'rtc',to:id,d:{k:'offer',sdp:p.pc.localDescription.sdp}});
+  }catch(e){vcDrop(id)}
+}
+async function vcRtc(m){
+  if(!vc.on||!net||!net.room)return;
+  const x=net.room.slots.find(y=>y&&!y.bot&&y.id===m.from),d=m.d||{};
+  if(!x||!x.vc||!vcFriend(x.name)||typeof d!=='object')return;
+  let p=vc.peers.get(m.from);
+  const flush=async q=>{q.ready=true;for(const c of q.ice.splice(0))await q.pc.addIceCandidate(c).catch(()=>{})};
+  try{
+    if(d.k==='offer'&&typeof d.sdp==='string'){
+      if(p)vcDrop(m.from);
+      p=vcPeer(m.from,x.name,false);
+      await p.pc.setRemoteDescription({type:'offer',sdp:d.sdp});
+      const tr=p.pc.getTransceivers()[0];
+      if(tr){tr.direction='sendrecv';p.snd=tr.sender;if(vc.mic&&vc.stream)await tr.sender.replaceTrack(vc.stream.getAudioTracks()[0]).catch(()=>{})}
+      const a=await p.pc.createAnswer();await p.pc.setLocalDescription(a);
+      if(vc.peers.get(m.from)!==p)return;
+      netSend({t:'rtc',to:m.from,d:{k:'answer',sdp:p.pc.localDescription.sdp}});
+      await flush(p);
+    }else if(d.k==='answer'&&p&&p.caller&&!p.ready&&typeof d.sdp==='string'){
+      await p.pc.setRemoteDescription({type:'answer',sdp:d.sdp});await flush(p);
+    }else if(d.k==='ice'&&p&&d.c&&typeof d.c==='object'){
+      if(p.ready)await p.pc.addIceCandidate(d.c).catch(()=>{});else if(p.ice.length<60)p.ice.push(d.c);
+    }
+  }catch(e){if(p&&vc.peers.get(m.from)===p)vcDrop(m.from)}
+}
+function vcDrop(id){
+  const p=vc.peers.get(id);if(!p)return;vc.peers.delete(id);
+  try{p.pc.onconnectionstatechange=p.pc.ontrack=p.pc.onicecandidate=null;p.pc.close()}catch(e){}
+  if(p.an)try{p.an.src.disconnect()}catch(e){}
+  if(p.gain)try{p.gain.disconnect()}catch(e){}
+  if(p.audio){try{p.audio.pause()}catch(e){}p.audio.srcObject=null;p.audio.remove()}
+}
+// how loud somebody is right now (for the green "is talking" marks)
+function vcMeter(s){try{if(!ac)audioInit();if(!ac)return null;const src=ac.createMediaStreamSource(s),an=ac.createAnalyser();an.fftSize=512;src.connect(an);return{src,an,buf:new Uint8Array(512)}}catch(e){return null}}
+function vcLevel(m){if(!m)return 0;try{m.an.getByteTimeDomainData(m.buf)}catch(e){return 0}let s=0;for(let i=0;i<m.buf.length;i++){const d=(m.buf[i]-128)/128;s+=d*d}return Math.sqrt(s/m.buf.length)}
+function vcTick(){
+  if(!vc.on||!net)return;
+  const now=performance.now();
+  if(vc.mic&&vcLevel(vc.an)>.03)vc.talkT=now;
+  const me=vc.mic&&now-vc.talkT<350;vcMark(net.me,me);$('vcBtn').classList.toggle('talk',me);
+  for(const p of vc.peers.values()){if(vcLevel(p.an)>.03)p.talkT=now;vcMark(p.id,!vc.mute.has(p.name)&&now-p.talkT<350)}
+}
+function vcMark(id,on){
+  if(!id)return;
+  if(on&&net&&net.game){const m=mal.find(x=>x.pid===id);if(m)m.talkU=performance.now()+300}
+  document.querySelectorAll(`#rBody [data-vct="${id}"]`).forEach(e=>e.classList.toggle('talk',on));
+}
+function vcBtnUI(){
+  const b=$('vcBtn');
+  b.hidden=!(vc.on&&net&&net.game&&!net.watch);
+  b.innerHTML=ico(vc.mic?'mikro':'mikroAus');b.classList.toggle('on',vc.mic);b.setAttribute('aria-pressed',String(vc.mic));
+  b.setAttribute('aria-label',vc.mic?'Mikrofon ausschalten':'Mikrofon einschalten');
+}
+$('vcBtn').addEventListener('click',()=>vcMic(!vc.mic));
+// the small mark behind a name in the room: microphone, loudspeaker (tap: mute) or "only friends"
+function vcTag(x){
+  if(!x||!x.vc||!net)return '';
+  if(x.id===net.me)return `<i class="vct${vc.mic?' on':''}" data-vct="${x.id}" title="${vc.mic?'Dein Mikrofon ist an':'Dein Mikrofon ist aus'}">${ico(vc.mic?'mikro':'mikroAus')}</i>`;
+  if(!vcFriend(x.name))return `<i class="vct off" title="Sprachchat geht nur mit Freunden">${ico('kopfhoerer')}</i>`;
+  const mu=vc.mute.has(x.name);
+  return `<button class="vcm" data-vcmute="${esc(x.name)}" data-vct="${x.id}" aria-pressed="${mu}" aria-label="${esc(x.name)} ${mu?'wieder hören':'stumm schalten'}">${ico(mu?'stumm':x.mic?'laut':'mikroAus')}</button>`;
+}
+function vcRoomHTML(){
+  let h='<p class="lbl">Sprachchat</p>';
+  if(!vcOk())return h+'<p class="hint">Dieser Browser kann keinen Sprachchat.</p>';
+  const others=net.room.slots.filter(x=>x&&!x.bot&&x.id!==net.me),frs=others.filter(x=>vcFriend(x.name)),inV=frs.filter(x=>x.vc);
+  h+=`<div class="vcrow"><button id="vcJoin" class="${vc.on?'on':''}" aria-pressed="${vc.on}">${ico('kopfhoerer')}<span>${vc.on?'Sprachchat verlassen':'Sprachchat beitreten'}</span></button>`;
+  if(vc.on)h+=`<button id="vcMicB" class="${vc.mic?'on':''}" aria-pressed="${vc.mic}">${ico(vc.mic?'mikro':'mikroAus')}<span>${vc.mic?'Mikrofon ist an':'Mikrofon ist aus'}</span></button>`;
+  h+='</div>';
+  const conn=[...vc.peers.values()].filter(p=>p.pc.connectionState==='connected').length;
+  const info=!vc.on?'Nur mit Freunden. Dein Mikrofon bleibt aus, bis du es einschaltest.'
+    :!others.length?'Warte auf deine Freunde.'
+    :!frs.length?'Hier ist noch kein Freund von dir. Sprachchat geht nur mit Freunden.'
+    :!inV.length?'Deine Freunde müssen auch auf „Sprachchat beitreten“ tippen.'
+    :conn?`Verbunden mit ${conn===1?'einem Freund':conn+' Freunden'}. Tipp auf den Lautsprecher bei einem Namen, um ihn stumm zu schalten.`:'Verbinde …';
+  return h+`<p class="hint">${info}</p>`;
+}
 /* ---------- friends ---------- */
 // The list comes from the server every 30 seconds; fetching it also tells the server you are online.
 let fr={list:[],inv:[],at:0,err:''},frTimer=0,frBusy=false;
@@ -2652,6 +2860,7 @@ function frShow(){
   if(!screens.oturnier.hidden&&ot&&ot.s&&ot.s.phase==='lobby')renderOT();
   if(!screens.online.hidden&&!srch&&!rankOpp&&$('oFr'))$('oFrSub').textContent=frSub();
   invBar();
+  if(net&&net.room&&!net.watch){vcSync();if(!screens.raum.hidden)renderRaum()}
 }
 const frSub=()=>{const on=fr.list.filter(f=>f.ok&&f.on).length,ask=frIn().length;return ask?`${ask} neue Anfrage${ask>1?'n':''}`:on?`${on} online`:'Freunde hinzufügen und einladen'};
 function invBar(){
@@ -2724,6 +2933,7 @@ function netOpen(code,neu,tries,watch){
   ws.onclose=()=>{if(net===me)netGone()};
 }
 function netClose(){
+  vcStop();
   $('chatBtn').hidden=true;chatOpen(false);$('watchBar').hidden=$('watchBadge').hidden=true;
   if(!net)return;
   if(net.room&&net.room.rang)rankOpp=null;
@@ -2750,7 +2960,7 @@ function rangResult(m){
   const old=rk?rk.pts:Math.max(0,(+m.pts||0)-(+m.d||0));
   rk={...(rk||{games:0,wins:0,best:0}),pts:+m.pts||0};rkAt=Date.now();
   const a=tierOf(old),b2=tierOf(rk.pts),d=+m.d||0;
-  const txt=`Rangliste: ${d>=0?'+':''}${d} Punkte · ${b2.n} (${rk.pts})`;
+  const txt=!m.sieg&&!d&&rk.pts>=100?`Rangliste: ${b2.n} bleibt dir sicher, du verlierst keine Punkte (${rk.pts})`:`Rangliste: ${d>=0?'+':''}${d} Punkte · ${b2.n} (${rk.pts})`;
   setRangGain(txt);
   if(b2.i>a.i)toast(`<b>Aufstieg: ${b2.n}!</b><span>Du bist jetzt ${b2.n} in der Rangliste.</span>`,'ach');
   else if(m.why==='weg'&&d>0)toast(`<b>+${d} Ranglisten-Punkte</b><span>${b2.n} · ${rk.pts} Punkte</span>`);
@@ -2769,6 +2979,7 @@ function netMsg(d){
   if(m.t==='raum'){
     const before=net.room?net.room.zus||[]:null;
     net.room=m;net.me=m.you;
+    vcSync();
     if(net.watch){
       // a spectator: jump into a running game, otherwise wait in the room
       if(m.phase==='game'&&!net.game&&!before)netStart({seed:0},true);
@@ -2795,6 +3006,7 @@ function netMsg(d){
   if(m.t==='rangErgebnis'){rangResult(m);return}
   if(m.t==='turErgebnis'){turResult(m);return}
   if(m.t==='chat'){chatShow(m.id,m.name,m.i,false);return}
+  if(m.t==='rtc'){vcRtc(m);return}
   if(m.t==='fehler'){if(m.bleib)toast(`<b>${esc(m.text)}</b>`);else{net.err=m.text;oMsg(m.text)}}
 }
 function netStart(m,mid){
@@ -2827,7 +3039,7 @@ function netStart(m,mid){
   // a spectator coming in during a game: the puck and the score come with the next messages
   if(mid){phase='play';puck.on=false}
   for(const k in screens)screens[k].hidden=true;
-  menu.hidden=true;end.hidden=true;pauseBtn.hidden=watch;$('chatBtn').hidden=watch;chatOpen(false);
+  menu.hidden=true;end.hidden=true;pauseBtn.hidden=watch;$('chatBtn').hidden=watch;chatOpen(false);vcBtnUI();
   watchUI();
 }
 // the bar for spectators and the eye for players (how many watch)
@@ -2978,6 +3190,7 @@ const NEWS_UPD=[
   {id:'zuschauen',day:'2026-12-11',t:'Neu: Zuschauen',x:'Unter „Online spielen“ siehst du laufende Spiele und kannst live zuschauen.',go:'online'},
   {id:'etappe5',day:'2026-12-11',t:'Neu: Training und Turniere',x:'Übe Ziele, Bandentore und Paraden. Hol dir Pokale gegen Bots oder im Online-Turnier mit Freunden.',go:'train'},
   {id:'saison2',day:'2026-12-11',t:'Vorschau: Saison 2 · Ozean',x:'Ab 1. März 2027 im Saison-Pass: Orca, Leuchtqualle, der Tisch Tiefsee, der Pin Hai und zwei neue Titel.',go:'shop:lim'},
+  {id:'sprachchat',day:'2026-12-11',t:'Neu: Sprachchat mit Freunden',x:'Im Online-Raum auf „Sprachchat beitreten“ tippen. Das Mikrofon bleibt aus, bis du es einschaltest.',go:'online'},
   {id:'news',day:'2026-12-11',t:'Neu: Neuigkeiten',x:'Hier siehst du, wer dich in der Rangliste überholt hat und was neu im Shop ist.'}];
 const RLN={wins:'Siege',goals:'Tore',liga:'Liga',top:'Schuss',rang:'Rang'};
 const nw={srv:[],who:'',at:0,busy:false,seen:0};
@@ -3236,7 +3449,7 @@ function renderRaum(){
     R.slots.forEach((x,i)=>{
       if(i%2!==k)return;
       if(x&&x.bot)h+=`<div class="slot"><span>${ico('bot')} Bot</span>${host?`<button data-bot="${i}" aria-label="Bot entfernen">${ico('x')}</button>`:''}</div>`;
-      else if(x)h+=`<div class="slot"><span>${esc(x.name)}${x.id===me?' <small>(du)</small>':''}${x.id===R.host?` <small class="host">${ico('krone')}Gastgeber</small>`:''}${x.lv?`<small class="ttl">Stufe ${+x.lv}${TM[x.title]?' · '+TM[x.title].name:''}</small>`:''}</span></div>`;
+      else if(x)h+=`<div class="slot"><span>${esc(x.name)}${x.id===me?' <small>(du)</small>':''}${vcTag(x)}${x.id===R.host?` <small class="host">${ico('krone')}Gastgeber</small>`:''}${x.lv?`<small class="ttl">Stufe ${+x.lv}${TM[x.title]?' · '+TM[x.title].name:''}</small>`:''}</span></div>`;
       else h+=`<div class="slot free"><span>Frei</span><button class="go" data-sit="${i}">Hier spielen</button>${host&&R.mode===2?`<button data-bot="${i}">${ico('plus')} Bot</button>`:''}</div>`;
     });
     h+='</section>';
@@ -3249,7 +3462,8 @@ function renderRaum(){
   h+=zl;
   h+=`<p class="lbl">Schnell-Chat</p><div class="chatrow">${CHAT.map((c,i)=>`<button data-chat="${i}">${c}</button>`).join('')}</div>`;
   if(net.chat&&net.chat.length)h+=`<div class="chatlog" aria-live="polite">${net.chat.map(x=>`<p><b>${esc(x.name)}:</b> ${esc(x.txt)}</p>`).join('')}</div>`;
-  $('rBody').innerHTML=h;
+  h+=vcRoomHTML();
+  $('rBody').innerHTML=h;vcBtnUI();
   if(host){const e=$('rEnd');fillEnd(e);for(const b of e.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.m?+b.dataset.m===R.time:!R.time&&+b.dataset.t===R.target))}
   const full=R.slots.every(Boolean),humans=R.slots.filter(x=>x&&!x.bot).length,go=$('rGo');
   go.disabled=!host||!full||humans<2;
@@ -3851,7 +4065,7 @@ function paintRang(d,tab){
   if(d.me&&me&&!list.some(r=>String(r.name).toLowerCase()===me))h+=row(d.me.rank,{name:acc.name,v:d.me.v,x:save.xp,t:curTitle().id,a:acc.admin?1:0},' me');
   if(!me)h+='<p class="hint">Melde dich an, dann stehst du auch in der Rangliste.</p>';
   else if(!save.rank)h+='<p class="hint">Du bist ausgeblendet. Das kannst du in den Einstellungen ändern.</p>';
-  h+=`<p class="hint">${{rang:'Punkte aus Ranglisten-Spielen gegen echte Spieler (Online spielen). Bronze, Silber ab 100, Gold ab 250, Platin ab 450, Diamant ab 700, Champion ab 1000.',xp:'Die Stufe aus allen Spielen, Aufgaben und Belohnungen.',wins:'Siege gegen den Computer.',goals:'Tore gegen den Computer.',liga:'Besiegte Liga-Gegner (höchstens 16).',top:'Das härteste Tor gegen den Computer.'}[tab]} Es zählt, was im Account gespeichert ist.</p>`;
+  h+=`<p class="hint">${{rang:'Punkte aus Ranglisten-Spielen gegen echte Spieler (Online spielen). Bronze, Silber ab 100, Gold ab 250, Platin ab 450, Diamant ab 700, Champion ab 1000. Wer einmal Silber erreicht hat, fällt nicht mehr darunter.',xp:'Die Stufe aus allen Spielen, Aufgaben und Belohnungen.',wins:'Siege gegen den Computer.',goals:'Tore gegen den Computer.',liga:'Besiegte Liga-Gegner (höchstens 16).',top:'Das härteste Tor gegen den Computer.'}[tab]} Es zählt, was im Account gespeichert ist.</p>`;
   $('rList').innerHTML=h;
 }
 const RENDER={home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,advent:renderAdvent,pass:()=>renderPass(true),profil:renderProfil,freunde:renderFreunde,rang:renderRang,einst:renderEinst,train:renderTrain,turnier:renderTur,oturnier:renderOT,news:renderNews};
@@ -4278,6 +4492,9 @@ $('rLeave').addEventListener('click',()=>{netClose();show('online')});
 $('rBody').addEventListener('click',e=>{
   {const c=e.target.closest('[data-chat]');if(c){chatSend(+c.dataset.chat);return}}
   const t=e.target.closest('button');if(!t||!net)return;
+  if(t.id==='vcJoin'){vc.on?vcLeave():vcJoin();return}
+  if(t.id==='vcMicB'){vcMic(!vc.mic);return}
+  if(t.dataset.vcmute){vcMute(t.dataset.vcmute);return}
   if(t.dataset.sit)netSend({t:'platz',s:+t.dataset.sit});
   else if(t.dataset.bot)netSend({t:'bot',s:+t.dataset.bot});
   else if(t.dataset.n)netSend({t:'modus',mode:+t.dataset.n});
@@ -4431,7 +4648,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='48f3b1c61a2b';
+const VERSION='149775a47332';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
