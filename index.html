@@ -183,6 +183,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .form input{height:48px;border-radius:12px;border:1px solid var(--line);background:#14181d;color:var(--ink);padding:0 14px;font:inherit;font-size:17px;-webkit-user-select:text;user-select:text;touch-action:manipulation}
 .form input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .err{margin:0;color:#ff8b7d;font-size:14px;font-weight:700}
+.err.ok{color:#7ee0a0}
 .err:empty{display:none}
 .seg.two{grid-template-columns:1fr 1fr}
 .big:disabled{opacity:.6}
@@ -518,6 +519,11 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
 .usrch input{flex:1;min-width:0}
 .fr .adm{font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:8px;margin-left:6px;background:#a8822a;color:#121519;vertical-align:2px}
 .fr .nm small+small{display:block}
+.fr .adm.bad{background:#e5483b;color:#fff}
+.fr.ban{opacity:.7}
+.fr.wait{border-color:#a8822a}
+.fr .uact{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.fr button.go.bad{background:#e5483b;border-color:transparent;color:#fff}
 .tile.red{background:linear-gradient(180deg,#ff6a5c,#c42f2a);color:#fff}
 .tile.purple small,.tile.teal small,.tile.red small{color:rgba(255,255,255,.86)}
 @media (max-height:430px){.mains{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.mains>.tile,.mains>.tile.half{grid-column:auto}.mains .tile.half .ti{width:38px;height:38px}.mains .tile small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mains .tile b{font-size:16px;line-height:1.15}}
@@ -1834,17 +1840,32 @@ async function doAuth(mode,name,pw,pw2){
   const mine=!old||old.name.toLowerCase()===name.toLowerCase();
   acc=null; // ask without the old token
   let r;
-  try{r=await api(mode==='new'?'register':'login','POST',mode==='new'?{name,key,save:mine?save:defSave()}:{name,key});if(r.status!==200||typeof r.name!=='string')throw new Error(r.error||'Das hat nicht geklappt. Versuch es nochmal.')}
+  const sent=mine?save:defSave();
+  try{
+    r=await api(mode==='new'?'register':'login','POST',mode==='new'?{name,key,save:sent}:{name,key});
+    if(mode==='new'&&r.status===202&&r.pending){
+      try{localStorage.setItem(WAIT_KEY,JSON.stringify({name:r.name||name,save:sent,at:Date.now()}))}catch(e){}
+      throw Object.assign(new Error('Dein Account ist erstellt und wartet jetzt auf Freigabe. Sobald er freigegeben ist, meldest du dich hier mit Namen und Passwort an. Bis dahin kannst du ganz normal weiterspielen.'),{pending:true});
+    }
+    if(r.status!==200||typeof r.name!=='string')throw new Error(r.error||'Das hat nicht geklappt. Versuch es nochmal.');
+  }
   catch(e){acc=old;throw e}
   if(old&&!mine)stash(old,oldSave,oldBase); // the other account stays on this device, ready to switch back
   const ent=takeSaved(r.name);keepSaved(); // this account was in the list already: keep what it had played
   acc={name:r.name,token:r.token,admin:!!r.admin,owner:!!r.owner,rev:r.rev};
   const srv=fix(r.save);
-  if(mode==='login'&&mine)save=merge(srv,save,old?base:defSave());
+  const wt=waitTake(r.name);
+  if(mode==='login'&&mine)save=merge(srv,save,old?base:wt||defSave());
   else if(mode==='login'&&ent)save=merge(srv,ent.save,ent.base);
   else save=srv;
   base=srv;
   adminFix();keepAcc();store();
+}
+const WAIT_KEY='airhockey.wartet';
+// the note is forgotten after 14 days (a turned-away account would otherwise wait forever)
+function waitPeek(){try{const w=JSON.parse(localStorage.getItem(WAIT_KEY)||'null');if(w&&Date.now()-(w.at||0)>14*864e5){localStorage.removeItem(WAIT_KEY);return ''}return w&&typeof w.name==='string'?w.name:''}catch(e){return ''}}
+function waitTake(nm){
+  try{const w=JSON.parse(localStorage.getItem(WAIT_KEY)||'null');if(!w||String(w.name).toLowerCase()!==String(nm).toLowerCase())return null;localStorage.removeItem(WAIT_KEY);return fix(w.save)}catch(e){return null}
 }
 async function doLogout(){
   await sync();
@@ -3239,7 +3260,7 @@ function renderOnline(){
     b.innerHTML=`<div class="srch"><span class="spin" aria-hidden="true"></span><b>Gegner gefunden!</b><span class="vs">${esc(rankOpp.name)}</span><span>${tierTag(rankOpp.pts)} · ${rankOpp.pts} Punkte</span><span class="hint">Gleich geht's los …</span></div><p class="hint" id="oMsg"></p>`;
     return;
   }
-  b.innerHTML=(acc.owner?`<button class="tile own" id="oOwner"><span class="ti" aria-hidden="true">${ico('krone')}</span><span><b>Übersicht</b><small>Alle Spieler und Spiele · nur für dich</small></span></button>`:'')+rankTile()+`<button class="tile main teal" id="oFr"><span class="ti" aria-hidden="true">${ico('freunde')}</span><span><b>Freunde</b><small id="oFrSub">${frSub()}</small></span>${frIn().length||frNew().length?'<em></em>':''}<i aria-hidden="true">${ico('weiter')}</i></button>`+`<button class="tile main green" id="oNew"><span class="ti" aria-hidden="true">${ico('plus')}</span><span><b>Raum erstellen</b><small>Du bekommst einen Code für deine Freunde</small></span><i aria-hidden="true">${ico('weiter')}</i></button><button class="tile main purple" id="oTur"><span class="ti" aria-hidden="true">${ico('turnier')}</span><span><b>${ot&&ot.s?'Zurück zu deinem Turnier':'Online-Turnier'}</b><small>${ot&&ot.s?'Code '+esc(ot.code)+' · '+(ot.s.phase==='lobby'?'Warteraum':ot.s.phase==='run'?'läuft gerade':'vorbei'):'Mit Freunden, 4 oder 8 Plätze, Bots füllen auf'}</small></span><i aria-hidden="true">${ico('weiter')}</i></button>
+  b.innerHTML=(acc.owner?`<button class="tile own" id="oOwner"><span class="ti" aria-hidden="true">${ico('krone')}</span><span><b>Übersicht</b><small>${ownWait()?`${ownWait()} ${ownWait()===1?'neuer Account wartet':'neue Accounts warten'} auf Freigabe`:'Alle Spieler und Spiele · nur für dich'}</small></span>${ownWait()?'<em></em>':''}</button>`:'')+rankTile()+`<button class="tile main teal" id="oFr"><span class="ti" aria-hidden="true">${ico('freunde')}</span><span><b>Freunde</b><small id="oFrSub">${frSub()}</small></span>${frIn().length||frNew().length?'<em></em>':''}<i aria-hidden="true">${ico('weiter')}</i></button>`+`<button class="tile main green" id="oNew"><span class="ti" aria-hidden="true">${ico('plus')}</span><span><b>Raum erstellen</b><small>Du bekommst einen Code für deine Freunde</small></span><i aria-hidden="true">${ico('weiter')}</i></button><button class="tile main purple" id="oTur"><span class="ti" aria-hidden="true">${ico('turnier')}</span><span><b>${ot&&ot.s?'Zurück zu deinem Turnier':'Online-Turnier'}</b><small>${ot&&ot.s?'Code '+esc(ot.code)+' · '+(ot.s.phase==='lobby'?'Warteraum':ot.s.phase==='run'?'läuft gerade':'vorbei'):'Mit Freunden, 4 oder 8 Plätze, Bots füllen auf'}</small></span><i aria-hidden="true">${ico('weiter')}</i></button>
     <p class="lbl">Oder mit einem Code beitreten</p>
     <div class="form join"><input id="oCode" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="CODE" aria-label="Raum-Code"><button class="big" id="oJoin">Beitreten</button></div>
     <p class="hint" id="oMsg"></p>
@@ -3248,7 +3269,7 @@ function renderOnline(){
   liveLoad();
 }
 // the owner's overview: every player and every running online game (only the server decides who may see it)
-const own={d:null,at:0,busy:false,err:'',tab:'spiele',q:'',sort:'seen'};
+const own={d:null,at:0,busy:false,err:'',tab:'spiele',q:'',sort:'seen',confirm:''};
 function ownLoad(force){
   if(!API||!acc||!acc.owner||own.busy||(!force&&Date.now()-own.at<8000))return;
   own.busy=true;
@@ -3256,6 +3277,7 @@ function ownLoad(force){
     .finally(()=>{own.busy=false;own.at=Date.now();if(!screens.uebers.hidden)renderUebers()});
 }
 setInterval(()=>{if(!document.hidden&&!screens.uebers.hidden)ownLoad(true)},10000);
+const ownWait=()=>own.d?own.d.players.filter(p=>p.status===0).length:(nw.who===(acc&&acc.name)?nw.srv.filter(n=>n.kind==='warten').length:0);
 const dDate=t=>{const d=new Date(t);return `${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`};
 function renderUebers(){
   syncGems();
@@ -3265,7 +3287,10 @@ function renderUebers(){
   if(!d){b.innerHTML=`<p class="hint">${own.err?esc(own.err):'Lädt …'}</p>`;return}
   const q=b.querySelector('#uQ'),typing=q&&document.activeElement===q;
   if(typing){$('uList').innerHTML=ownList();return}
-  b.innerHTML=`<div class="ustat"><span><b>${d.players.length}</b>Spieler</span><span><b>${d.online}</b>gerade online</span><span><b>${d.today}</b>neu heute</span><span><b>${d.games.length}</b>Spiele laufen</span></div>`+
+  const W=d.players.filter(p=>p.status===0);
+  b.innerHTML=(W.length?`<p class="lbl">Wartet auf Freigabe (${W.length})</p>`+W.map(p=>`<div class="fr wait"><span class="od"></span><span class="nm"><b>${esc(p.name)}</b><small>erstellt ${dDate(p.created)}, ${new Date(p.created).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr · ${p.gems} ${GEM} · Stufe ${lvOf(p.xp).lv}</small></span>`+
+      `<button class="go" data-own="frei" data-n="${esc(p.name)}">Freigeben</button>${ownBtn('ablehnen',p.name,'Ablehnen','Wirklich?')}</div>`).join(''):'')+
+    `<div class="ustat"><span><b>${d.players.length}</b>Spieler</span><span><b>${d.online}</b>gerade online</span><span><b>${d.today}</b>neu heute</span><span><b>${d.games.length}</b>Spiele laufen</span></div>`+
     `<div class="tabs" id="uTabs"><button data-t="spiele" aria-pressed="${own.tab==='spiele'}">Spiele (${d.games.length})</button><button data-t="spieler" aria-pressed="${own.tab==='spieler'}">Spieler (${d.players.length})</button></div>`+
     (own.tab==='spieler'?`<div class="form usrch"><input id="uQ" placeholder="Name suchen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Name suchen" value="${esc(own.q)}"></div>`+
       `<div class="tabs" id="uSort">${[['seen','Zuletzt aktiv'],['lv','Stufe'],['wins','Siege'],['neu','Neueste']].map(([k,n])=>`<button data-s="${k}" aria-pressed="${own.sort===k}">${n}</button>`).join('')}</div>`:'')+
@@ -3281,19 +3306,39 @@ function ownList(){
     }).join('');
   }
   const qq=own.q.trim().toLowerCase();
-  const L=d.players.filter(p=>!qq||p.name.toLowerCase().includes(qq)).map(p=>({...p,lv:lvOf(p.xp).lv}));
+  const L=d.players.filter(p=>p.status!==0&&(!qq||p.name.toLowerCase().includes(qq))).map(p=>({...p,lv:lvOf(p.xp).lv}));
   const S={seen:(a,b)=>b.seen-a.seen,lv:(a,b)=>b.xp-a.xp,wins:(a,b)=>b.wins-a.wins,neu:(a,b)=>b.created-a.created}[own.sort];
   L.sort(S);
   if(!L.length)return '<p class="hint">Niemand gefunden.</p>';
   return L.slice(0,300).map(p=>{
-    const on=p.seen>now-3*60000,live=d.games.some(g=>g.names.includes(p.name));
-    return `<div class="fr"><span class="od${live?' live':on?' on':''}"></span><span class="nm"><b>${esc(p.name)}${p.admin>=2?'<em class="adm">Besitzer</em>':p.admin?'<em class="adm">Admin</em>':''}</b>`+
+    const ban=p.status===2,on=!ban&&p.seen>now-3*60000,live=!ban&&d.games.some(g=>g.names.includes(p.name)),act=p.admin<2&&p.name!==acc.name;
+    return `<div class="fr${ban?' ban':''}"><span class="od${live?' live':on?' on':''}"></span><span class="nm"><b>${esc(p.name)}${p.admin>=2?'<em class="adm">Besitzer</em>':p.admin?'<em class="adm">Admin</em>':''}${ban?'<em class="adm bad">Gesperrt</em>':''}</b>`+
       `<small>Stufe ${p.lv} · ${p.gems} ${GEM} · ${p.wins} Siege · ${p.games} Spiele${p.rang!=null?` · ${p.rang} Ranglisten-Punkte`:''}</small>`+
-      `<small>dabei seit ${dDate(p.created)} · ${live?'spielt gerade':on?'online':p.seen?agoTxt(p.seen).replace(' online',' aktiv'):'noch nie aktiv'}</small></span></div>`;
+      `<small>dabei seit ${dDate(p.created)} · ${live?'spielt gerade':on?'online':p.seen?agoTxt(p.seen).replace(' online',' aktiv'):'noch nie aktiv'}</small>`+
+      (act?`<span class="uact">${ban?`<button class="go" data-own="entsperren" data-n="${esc(p.name)}">Entsperren</button>`:ownBtn('sperren',p.name,'Sperren','Wirklich sperren?')}${p.rang>0?`<button class="go" data-own="punkte" data-n="${esc(p.name)}">Punkte abziehen</button>`:''}</span>`:'')+`</span></div>`;
   }).join('')+(L.length>300?`<p class="hint">Es werden die ersten 300 von ${L.length} angezeigt. Such nach einem Namen.</p>`:'');
+}
+// buttons that need a second tap ("Wirklich?") before they act
+const ownBtn=(act,n,label,ask)=>{const k=act+':'+n,sure=own.confirm===k;return `<button class="go${act==='ablehnen'||act==='sperren'?' bad':''}" data-own="${act}" data-n="${esc(n)}"${sure?' data-sure="1"':''}>${sure?ask:label}</button>`};
+async function ownAct(act,name){
+  let path=act,body={name};
+  if(act==='sperren'||act==='entsperren'){path='sperren';body.an=act==='sperren'}
+  if(act==='punkte'){const v=prompt(`Wie viele Ranglisten-Punkte soll ${name} verlieren?`,'100');if(v==null)return;body.minus=Math.floor(+v);if(!(body.minus>=1)){toast('<b>Ungültige Zahl</b>');return}}
+  own.confirm='';
+  try{
+    const r=await api('owner/'+path,'POST',body);
+    const msg={frei:`${name} ist freigegeben und kann sich jetzt anmelden.`,ablehnen:`${name} wurde abgelehnt und gelöscht.`,sperren:`${name} ist gesperrt und wurde abgemeldet.`,entsperren:`${name} kann wieder spielen.`,punkte:`${name} hat jetzt ${r.pts} Ranglisten-Punkte.`}[act];
+    toast(`<b>Erledigt</b><span>${esc(msg)}</span>`,'buy');
+  }catch(e){toast(`<b>Ging nicht</b><span>${esc(e.message)}</span>`)}
+  own.at=0;ownLoad(true);newsLoad(true);
 }
 $('uBody').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.own){
+    const act=t.dataset.own,n=t.dataset.n;
+    if((act==='ablehnen'||act==='sperren')&&!t.dataset.sure){own.confirm=act+':'+n;renderUebers();setTimeout(()=>{if(own.confirm===act+':'+n){own.confirm='';if(!screens.uebers.hidden)renderUebers()}},4000);return}
+    t.disabled=true;ownAct(act,n);return;
+  }
   if(t.dataset.t){own.tab=t.dataset.t;renderUebers();return}
   if(t.dataset.s){own.sort=t.dataset.s;renderUebers();return}
   if(t.dataset.watch)watchStart(t.dataset.watch);
@@ -3329,6 +3374,7 @@ const NEWS_UPD=[
   {id:'zuschauen',day:'2026-12-11',t:'Neu: Zuschauen',x:'Unter „Online spielen“ siehst du laufende Spiele und kannst live zuschauen.',go:'online'},
   {id:'etappe5',day:'2026-12-11',t:'Neu: Training und Turniere',x:'Übe Ziele, Bandentore und Paraden. Hol dir Pokale gegen Bots oder im Online-Turnier mit Freunden.',go:'train'},
   {id:'saison2',day:'2026-12-11',t:'Vorschau: Saison 2 · Ozean',x:'Ab 1. März 2027 im Saison-Pass: Orca, Leuchtqualle, der Tisch Tiefsee, der Pin Hai und zwei neue Titel.',go:'shop:lim'},
+  {id:'freigabe',day:'2026-12-11',t:'Neu: Ranglisten-Spiel ab Stufe 5',x:'Ranglisten-Spiele gibt es jetzt ab Stufe 5. Neue Accounts werden vom Besitzer des Spiels freigegeben.',go:'online'},
   {id:'ligen9',day:'2026-12-11',t:'Neu: Meister- und Legenden-Liga',x:'Zwei neue Ligen nach Diamant. Und jeder Endgegner spielt jetzt mit einer eigenen Regel.',go:'liga'},
   {id:'umbenennen',day:'2026-12-11',t:'Neu: Namen ändern',x:'Im Account-Menü kannst du deinen Benutzernamen einmal im Monat ändern. Freunde und Rangliste bleiben.',go:'konto'},
   {id:'sprachchat',day:'2026-12-11',t:'Neu: Sprachchat mit Freunden',x:'Im Online-Raum auf „Sprachchat beitreten“ tippen. Das Mikrofon bleibt aus, bis du es einschaltest.',go:'online'},
@@ -3347,6 +3393,7 @@ function newsItems(){
   const now=nowDate().getTime(),out=[];
   if(acc&&nw.who===acc.name)for(const n of nw.srv){
     if(n.kind==='ueberholt'&&RLN[n.list])out.push({at:n.created,ic:'rang',col:'#ffd34d',t:`${n.about} hat dich überholt`,x:`In der Rangliste „${RLN[n.list]}“ ist ${n.about} jetzt vor dir. Hol dir den Platz zurück!`,go:'rang:'+n.list});
+    else if(n.kind==='warten'&&acc.owner)out.push({at:n.created,ic:'konto',col:'#ffd34d',t:`${n.about} möchte mitspielen`,x:'Ein neuer Account wartet auf deine Freigabe. Tippe hier, um ihn freizugeben oder abzulehnen.',go:'uebers'});
     else if(n.kind==='freund')out.push({at:n.created,ic:'freunde',col:'#3ddc84',t:`${n.about} ist jetzt dein Freund`,x:'Ihr könnt euch jetzt gegenseitig zum Spielen einladen.',go:'freunde'});
   }
   // the shop: seasons that began in the last 14 days, this week's skin, the season pass
@@ -4176,6 +4223,8 @@ function renderKonto(){
       (kAdding?`<button class="chip" id="kCancel">Abbrechen</button>`:
         (acc?`<button class="chip" id="kForget">Anderen Account benutzen</button><p class="hint">${esc(acc.name)} bleibt dann in der Liste auf diesem Gerät.</p>`:'')+savedHTML());
     if(acc){$('kOld').textContent=acc.name;if(!kAdding)$('kName').value=acc.name}
+    const w=!nw&&waitPeek();
+    if(w){$('kName').value=w;const e=$('kErr');e.textContent=`Dein Account „${w}“ wartet auf Freigabe. Sobald er freigegeben ist, meldest du dich hier mit Namen und Passwort an. Bis dahin kannst du ganz normal weiterspielen.`;e.classList.add('ok')}
   }
 }
 function renderAufg(){
@@ -4750,6 +4799,10 @@ $('kBody').addEventListener('submit',async e=>{
       toast('<b>Account gelöscht</b><span>Alle Daten auf dem Server sind weg.</span>');show('home');
     }
   }catch(err){
+    if(err.pending){
+      kMode='login';kAdding=false;renderKonto();
+      toast('<b>Account erstellt</b><span>Er wartet jetzt auf Freigabe.</span>','buy');return;
+    }
     const el=f.querySelector('.err');if(el)el.textContent=err.message;
     btn.disabled=false;btn.textContent=label;
   }
@@ -4810,7 +4863,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='af4a6e8aa8a3';
+const VERSION='70ac16641b67';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
