@@ -96,6 +96,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .opts button small .gem{width:13px;height:12px}
 .opts .dots{font-size:11px;letter-spacing:1px;color:var(--gold);font-weight:500;vertical-align:2px}
 .opts button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold);background:#2d3440}
+.seg.two{grid-template-columns:1fr 1fr}
+.grp{display:grid;gap:10px}
+.grp[hidden]{display:none}
+.opts.one{grid-template-columns:1fr}
+.opts.one button{min-height:58px}
 .seg.ends{grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:center}
 .seg.ends span{font-size:13px;color:var(--soft);font-weight:700;padding-right:4px}
 .foot{flex:none;padding:12px 14px;border-top:1px solid var(--line)}
@@ -238,8 +243,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <div class="panel" role="dialog" aria-labelledby="pt">
     <header><button class="chip" data-back>‹ Zurück</button><h2 id="pt">Schnelles Spiel</h2><span class="gems" data-gems></span></header>
     <div class="scroll">
-      <p class="lbl">Gegner</p>
-      <div class="opts" id="pOpp" role="group" aria-label="Gegner"></div>
+      <div class="seg two" id="pSize" role="group" aria-label="Spielart"><button data-n="1">1 gegen 1</button><button data-n="2">2 gegen 2</button></div>
+      <div class="grp" id="p1"><p class="lbl">Gegner</p>
+      <div class="opts" id="pOpp" role="group" aria-label="Gegner"></div></div>
+      <div class="grp" id="p2" hidden><p class="lbl">Teams</p>
+      <div class="opts one" id="pDuo" role="group" aria-label="Teams"></div>
+      <p class="lbl">Stärke der Bots</p>
+      <div class="seg" id="pLv" role="group" aria-label="Stärke der Bots"></div></div>
       <p class="lbl">Spiel-Ende</p>
       <div class="seg ends" id="hTarget" role="group" aria-label="Spiel-Ende"></div>
       <button class="tog" id="hParty" aria-pressed="false"><span><b>Party-Modus</b><small>Power-ups auf dem Tisch</small></span><i aria-hidden="true"></i></button>
@@ -323,7 +333,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div id="toasts" aria-live="polite"></div>
 <script>
 {
-const W=500,H=800,RAIL=26,GW=170,RM=34,RP=21,HALF=H/2,EW=.82,MAXP=1800,MAXM=2400,RC=60; // RC: the table corners are round
+// the table: 500 x 800 for 1 against 1; for 2 against 2 it is about twice the area (BIG)
+let W=500,H=800,GW=170,HALF=H/2,BIG=false;
+const RAIL=26,RM=34,RP=21,EW=.82,MAXP=1800,MAXM=2400,RC=60; // RC: the table corners are round
 const COL=['#2563eb','#e5483b'],LITE=['#8db0ff','#ffa497'];
 const INK='#2b313a',FONT='Rubik, system-ui, -apple-system, sans-serif',TAU=Math.PI*2,KEY='airhockey.save.v1';
 const GEM='<svg class="gem" viewBox="0 0 20 18" aria-hidden="true"><path d="M5 1h10l4 5-9 11L1 6z" fill="#5ad1ff"/><path d="M1 6h18M5 1l2 5 3 11 3-11 2-5" stroke="#fff" stroke-opacity=".65" stroke-width="1.2" fill="none" stroke-linejoin="round"/></svg>';
@@ -335,7 +347,6 @@ const off=document.createElement('canvas'),oc=off.getContext('2d');
 const pauseBtn=$('pause'),menu=$('menu'),end=$('end');
 const screens={home:$('home'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),rang:$('rang'),einst:$('einst')};
 const KMH=.036,REPSPEED=.4; // km/h per unit/s (1 unit = 1 cm); replay speed
-const home=[62,H-62]; // mallets start inside their goal crease
 let dpr=1,s=1,land=false,T=[1,0,0,1,0,0];
 
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -408,6 +419,8 @@ const SKINS=[
   {id:'champ',name:'Champion',ach:'silber',p:P.champ()},
   {id:'diamant',name:'Diamant',ach:'diamant',p:P.diamond(),spin:.3},
   {id:'blau',name:'Klassik Blau',hidden:true,p:P.plain('#2563eb','#1a44a8')},
+  {id:'hellblau',name:'Hellblau',hidden:true,p:P.plain('#60a5fa','#1d4ed8')},
+  {id:'orange',name:'Orange',hidden:true,p:P.plain('#fb923c','#c2410c')},
 ];
 const SK=Object.fromEntries(SKINS.map(x=>[x.id,x]));
 // pins: the mallet itself. r = size, pow = extra power on a strike, spd = top speed; g/k/t are the 1–5 bars in the shop
@@ -790,7 +803,7 @@ function defSave(){return{v:1,gems:0,skins:['rot'],skin:'rot',anims:['std'],anim
   open:LEAGUES.map((_,i)=>i===0),beat:{},ach:{},
   st:{goals:0,wins:0,games:0,two:0,shut:0,comeback:0,schwer:0,buys:0,top:0,golden:0,bank:0,power:0,quests:0,days:0},
   daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},
-  target:7,time:0,opp:1,party:false,sound:true,replay:true,speed:true,rank:true}}
+  target:7,time:0,opp:1,n:1,duo:0,dlv:1,party:false,sound:true,replay:true,speed:true,rank:true}}
 function fix(d){
   const s2=defSave();if(!d||typeof d!=='object')return s2;
   if(Number.isFinite(d.gems))s2.gems=Math.max(0,Math.floor(d.gems));
@@ -811,6 +824,9 @@ function fix(d){
   if([5,7,10].includes(d.target))s2.target=d.target;
   if([0,2,3,5].includes(d.time))s2.time=d.time;
   if([0,1,2,3].includes(d.opp))s2.opp=d.opp;
+  if([1,2].includes(d.n))s2.n=d.n;
+  if([0,1,2].includes(d.duo))s2.duo=d.duo;
+  if([0,1,2].includes(d.dlv))s2.dlv=d.dlv;
   for(const k of ['sound','party','replay','speed','rank'])if(typeof d[k]==='boolean')s2[k]=d[k];
   const dl=d.daily;
   if(dl&&typeof dl==='object'&&DAY_RE.test(dl.day)&&Number.isFinite(dl.n))s2.daily={day:dl.day,n:clamp(Math.floor(dl.n),0,99999)};
@@ -894,7 +910,7 @@ function merge(srv,loc,bas){
   for(const k of ['skins','anims','pins','pucks','tables'])m[k]=[...new Set([...srv[k],...loc[k]])];
   m.open=m.open.map((v,i)=>v||loc.open[i]);
   Object.assign(m.beat,loc.beat);Object.assign(m.ach,loc.ach);
-  for(const k of ['skin','anim','pin','puck','table','target','time','opp','sound','party','replay','speed','rank'])m[k]=loc[k]!==bas[k]?loc[k]:srv[k];
+  for(const k of ['skin','anim','pin','puck','table','target','time','opp','n','duo','dlv','sound','party','replay','speed','rank'])m[k]=loc[k]!==bas[k]?loc[k]:srv[k];
   // the newer daily reward and quests win; on the same day both devices' progress counts
   const sd=srv.daily,ld=loc.daily;m.daily=ld.day>sd.day?ld:sd.day>ld.day?sd:{day:sd.day,n:Math.max(sd.n,ld.n)};
   const sq=srv.quests,lq=loc.quests;
@@ -1002,9 +1018,12 @@ let puck=pucks[0];
 const rec=[]; // the last moments of play, for the slow-motion replay
 let booted=false,builtTable='';
 // mode: 'hand' (a finger moves it), 'free' (let go, slides and stops), 'home' (glides back after a goal), 'ai' (the computer moves it)
-const mal=[0,1].map(k=>({k,x:W/2,y:home[k],tx:W/2,ty:home[k],ptx:W/2,pty:home[k],sx:W/2,sy:home[k],lx:W/2,ly:home[k],vx:0,vy:0,svx:0,svy:0,id:null,max:0,mode:'free',r:RM,r0:RM,pow:1,spd:1,spd0:1,mag:false,pin:'std'}));
+const newBot=()=>({t:0,aT:0,gx:null,eo:0,T:0,stuck:0,px:0,py:0,next:null,idle:0});
+// mallet i plays for team k=i%2 (0 blue at the top, 1 red at the bottom); 2 and 3 only in 2 against 2
+// ctl: who moves it: 'touch' (a finger on this device), 'bot' (the computer), 'net' (a player online)
+const ALL=[0,1,2,3].map(i=>({i,k:i%2,ctl:'touch',skin:'rot',x:W/2,y:HALF,tx:W/2,ty:HALF,ptx:W/2,pty:HALF,sx:W/2,sy:HALF,lx:W/2,ly:HALF,vx:0,vy:0,svx:0,svy:0,id:null,max:0,mode:'free',r:RM,r0:RM,pow:1,spd:1,spd0:1,mag:false,pin:'std',b:newBot(),L:null}));
+let mal=ALL.slice(0,2),me=ALL[0]; // me: the computer mallet that is thinking right now
 function setPin(m,id){const p=PN[id]||PN.std;Object.assign(m,{pin:p.id,r:p.r,r0:p.r,pow:p.pow,spd:p.spd,spd0:p.spd,mag:!!p.mag})}
-const bot={t:0,aT:0,gx:null,eo:0,T:0,stuck:0,px:0,py:0,next:null};
 let phase='start',before='ready',msgT=0,scorer=0,flash=[0,0],sndT=0,last=0,ac=null;
 
 function layout(){
@@ -1020,6 +1039,13 @@ function layout(){
   pauseBtn.style.left=p.x+'px';pauseBtn.style.top=p.y+'px';
   buildTable();
 }
+// where a mallet waits at the start and after a goal: inside its goal crease
+function homeOf(m){
+  if(mal.length<4)return [W/2,m.k?H-62:62];
+  return [W/2+(m.i<2?-1:1)*85,m.k?H-70:70];
+}
+function setBig(b){if(BIG===b)return;BIG=b;W=b?700:500;H=b?1120:800;GW=b?240:170;HALF=H/2;layout()}
+function setLineup(l){setBig(l.length===4);mal=ALL.slice(0,l.length);mal.forEach((m,i)=>{m.ctl=l[i];m.L=null})}
 function toScreen(x,y){return{x:T[0]*x+T[2]*y+T[4],y:T[1]*x+T[3]*y+T[5]}}
 function toWorld(sx,sy){return land?{x:(T[5]-sy)/s,y:(sx-T[4])/s}:{x:(sx-T[4])/s,y:(sy-T[5])/s}}
 
@@ -1132,6 +1158,19 @@ function moveM(m,h,f){
   m.x+=dx;m.y+=dy;m.vx=dx/h;m.vy=dy/h;
   if(inCorner(m,r)){m.vx=(m.x-ox)/h;m.vy=(m.y-oy)/h}
 }
+// 2 against 2: team mates bump into each other; a finger is stronger than a loose mallet or the computer
+function mates(){
+  for(let a=0;a<2;a++){
+    const A=mal[a],B=mal[a+2],dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy),R=A.r+B.r;
+    if(d>=R)continue;
+    const nx=d>1e-6?dx/d:1,ny=d>1e-6?dy/d:0;
+    let wa=A.mode==='hand'?0:1,wb=B.mode==='hand'?0:1;if(!wa&&!wb)wa=wb=1;
+    const o=(R-d)/(wa+wb);
+    A.x-=nx*o*wa;A.y-=ny*o*wa;B.x+=nx*o*wb;B.y+=ny*o*wb;
+    for(const [M,sg] of [[A,1],[B,-1]])if(M.mode==='free'){const vn=(M.vx*nx+M.vy*ny)*sg;if(vn>0){M.vx-=vn*nx*sg;M.vy-=vn*ny*sg}}
+    clampM(A,A.k);clampM(B,B.k);
+  }
+}
 function physics(h){
   puck.x+=puck.vx*h;puck.y+=puck.vy*h;
   // magnet pin: pulls a slow puck in its own half towards itself
@@ -1157,10 +1196,10 @@ function physics(h){
   }
   if(puck.y<-RP){goal(1);return}
   if(puck.y>H+RP){goal(0);return}
-  mal.forEach((m,k)=>{
+  for(const m of mal){
     const dx=m.x-puck.x,dy=m.y-puck.y,d=Math.hypot(dx,dy),R=m.r+RP;
-    if(d<R&&d>1e-6){m.x=puck.x+dx/d*R;m.y=puck.y+dy/d*R;clampM(m,k)}
-  });
+    if(d<R&&d>1e-6){m.x=puck.x+dx/d*R;m.y=puck.y+dy/d*R;clampM(m,m.k)}
+  }
 }
 function goal(k){
   st.score[k]++;scorer=k;flash[1-k]=1;
@@ -1171,7 +1210,7 @@ function goal(k){
   const d=k===1?1:-1,id=st.ai&&k===0?st.oppAnim:save.anim;
   (AN[id]||AN.std).play(fx,W/2,(k===1?0:H)+d*8,d,COL[k],st.ai?(land?Math.PI/2:0):(k?0:Math.PI));
   // both mallets go back into their goal crease
-  mal.forEach((m,i)=>Object.assign(m,{mode:'home',tx:W/2,ty:home[i],max:1500}));
+  for(const m of mal){const [hx,hy]=homeOf(m);Object.assign(m,{mode:'home',tx:hx,ty:hy,max:1500})}
   if(st.ai){
     if(k===1){save.st.goals++;save.st.top=Math.max(save.st.top,kmh);quest('goal');if(kmh>=55)quest('fast');if(bank){save.st.bank++;quest('bank')}}
     st.deficit=Math.max(st.deficit,st.score[0]-st.score[1]);
@@ -1240,11 +1279,12 @@ function serve(){
   const c=1-scorer;
   pucks.length=1;puck=pucks[0];rec.length=0;st.rep=null;
   Object.assign(puck,{x:W/2,y:c?HALF+HALF/2:HALF/2,vx:0,vy:0,on:true,pow:1,fire:0,spin:0,topV:0,last:null,bank:false});
-  mal.forEach((m,i)=>{
+  for(const m of mal){
     Object.assign(m,{vx:0,vy:0,max:0,ptx:m.x,pty:m.y,tx:m.x,ty:m.y});
-    m.mode=st.ai&&i===0?'ai':m.id!=null?'hand':'free';
-  });
-  Object.assign(bot,{t:.6,aT:0,gx:null,stuck:0,next:null});
+    m.mode=m.ctl==='bot'?'ai':m.id!=null?'hand':'free';
+    Object.assign(m.b,{t:.6,aT:0,gx:null,stuck:0,next:null,idle:0});
+  }
+  st.atk=[null,null];
   phase='play';
 }
 
@@ -1263,9 +1303,10 @@ function segDist(px,py,ax,ay,bx,by){
   const vx=bx-ax,vy=by-ay,l=vx*vx+vy*vy||1,t=clamp(((px-ax)*vx+(py-ay)*vy)/l,0,1);
   return Math.hypot(px-ax-vx*t,py-ay-vy*t);
 }
-function aimTo(x,y,v){const m=mal[0];m.tx=clamp(x,m.r,W-m.r);m.ty=clamp(y,m.r,HALF-m.r);m.max=v;m.acc=st.L.acc}
-function think(dt){
-  const L=st.L,m=mal[0];
+function aimTo(x,y,v){const m=me;m.tx=clamp(x,m.r,W-m.r);m.ty=clamp(y,m.r,HALF-m.r);m.max=v;m.acc=(m.L||st.L).acc}
+// role: 'solo' (1 against 1), 'atk' (goes for the puck), 'def' (guards the goal while the team mate goes)
+function think(dt,role){
+  const m=me,L=m.L||st.L,bot=m.b;
   bot.T+=dt;
   if((bot.t-=dt)>0)return;
   // after a quick tap the hand pulls back
@@ -1284,6 +1325,7 @@ function think(dt){
     const sway=Math.sin(bot.T*1.7)*6+Math.sin(bot.T*2.9)*4;
     aimTo(clamp(x+bot.eo*.6,W/2-GW/2-10,W/2+GW/2+10)+sway,70+Math.sin(bot.T*1.3)*7,L.max);
   };
+  if(role==='def'){defend();return}
   if(mine&&(sp<L.atk||puck.vy>0)){
     if(bot.stuck>2.5){
       // nothing worked for a while: poke it from where the hand is
@@ -1335,7 +1377,39 @@ function think(dt){
         aimTo(px+side*(m.r+RP+14),py-24,L.max);
       }else aimTo(bx,by,L.max);
     }
+  }else if(role==='atk'&&!mine){
+    // the team mate guards the goal: wait in front of the middle line
+    bot.aT=0;bot.gx=null;
+    aimTo(W/2+(puck.x-W/2)*.6+bot.eo*.5,HALF*.6+Math.sin(bot.T*1.5)*10,L.max);
   }else defend();
+}
+// a bot on the red side thinks on a mirrored table, so the same code plays both sides
+function flipAll(){for(const p of pucks){p.y=H-p.y;p.vy=-p.vy}for(const m of mal){m.y=H-m.y;m.vy=-m.vy;m.ty=H-m.ty}}
+// 2 against 2: whoever can reach the puck better goes for it, the other one guards the goal
+function roleOf(m,dt){
+  const mate=mal.find(o=>o!==m&&o.k===m.k);
+  if(!mate)return 'solo';
+  const cost=o=>Math.hypot(o.x-puck.x,o.y-puck.y)+(o.y>puck.y?90:0);
+  let a=st.atk[m.k];
+  if(a==null)a=cost(m)<=cost(mate)?m.i:mate.i;
+  const cur=ALL[a],other=cur===m?mate:m;
+  if(cost(other)<cost(cur)-50)a=other.i;
+  st.atk[m.k]=a;
+  // a puck that lies still in our half while the player next to us does nothing: go and get it
+  const b=m.b;
+  if(puck.y<HALF&&Math.hypot(puck.vx,puck.vy)<120)b.idle+=dt;else b.idle=0;
+  return a===m.i||b.idle>1.5?'atk':'def';
+}
+function botsStep(dt){
+  for(const m of mal){
+    if(m.ctl!=='bot'||m.mode!=='ai')continue;
+    me=m;
+    if(phase!=='play'){const [hx,hy]=homeOf(m),L=m.L||st.L;m.tx=hx;m.ty=hy;m.max=L.max;m.acc=L.acc;continue}
+    const flip=m.k===1;
+    if(flip)flipAll();
+    aiPuck();think(dt,roleOf(m,dt));puck=pucks[0];
+    if(flip)flipAll();
+  }
 }
 // with two pucks the computer looks after the more dangerous one
 function aiPuck(){
@@ -1360,7 +1434,7 @@ function recFrame(){
 }
 function step(dt){
   if(st.party&&phase==='play')powerStep(dt);
-  if(st.ai&&mal[0].mode==='ai'){if(phase==='play'){aiPuck();think(dt);puck=pucks[0]}else aimTo(W/2,home[0],st.L.max)}
+  botsStep(dt);
   for(const m of mal){
     const z=(hasPw('gross',m.k)?1.45:1)*(hasPw('mini',m.k)?.65:1);
     m.r+=(m.r0*z-m.r)*Math.min(1,dt*10);m.spd=m.spd0*(hasPw('eis',m.k)?.35:1);
@@ -1369,6 +1443,7 @@ function step(dt){
   for(const m of mal){m.sx=m.ptx;m.sy=m.pty}
   for(let i=1;i<=N;i++){
     for(const m of mal)moveM(m,h,i/N);
+    if(mal.length>2)mates();
     if(phase==='play'||phase==='ready')for(const p of pucks){if(!p.on)continue;puck=p;physics(h);if(phase!=='play'&&phase!=='ready')break}
     puck=pucks[0];
     if(pucks.length>1)puckPair(pucks[0],pucks[1]);
@@ -1402,8 +1477,10 @@ function step(dt){
 // Two players: each half's text faces its player. Against the computer: all text faces the one player.
 function say(str,k,oy,size,weight,fill,alpha){
   ctx.save();
-  ctx.translate(W/2,k?HALF+200:HALF-200);
+  const Z=W/500; // on the big table the writing grows with it
+  ctx.translate(W/2,k?HALF+200*Z:HALF-200*Z);
   ctx.rotate(st.ai?(land?Math.PI/2:0):(k?0:Math.PI));
+  ctx.scale(Z,Z);
   ctx.globalAlpha=alpha==null?1:alpha;
   ctx.font=`${weight} ${size}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.lineJoin='round';ctx.lineWidth=size/7;ctx.strokeStyle='#f3f7fa';ctx.strokeText(str,0,oy);
@@ -1431,7 +1508,6 @@ function drawMalletFx(gt){
     if(hasPw('feuer',m.k)){ctx.save();ctx.strokeStyle='#ff5a00';ctx.lineWidth=4;ctx.setLineDash([8,6]);ctx.lineDashOffset=-gt*40;ctx.beginPath();ctx.arc(m.x,m.y,m.r+8,0,TAU);ctx.stroke();ctx.restore()}
   }
 }
-const skinOf=k=>k?save.skin:(st.ai&&phase!=='start'?st.oppSkin:'blau');
 function draw(gt){
   if(builtTable!==save.table)buildTable();
   ctx.setTransform(1,0,0,1,0,0);
@@ -1452,7 +1528,7 @@ function draw(gt){
     const f=st.rep.f[Math.min(st.rep.f.length-1,Math.floor(st.rep.t))];
     ctx.save();ctx.strokeStyle='rgba(229,72,59,.6)';ctx.lineWidth=6;rr(ctx,3,3,W-6,H-6,RC-3);ctx.stroke();ctx.restore();
     for(const k of readers){say('● Wiederholung',k,-140,24,800,'#e5483b',.95);say('Tippen zum Überspringen',k,-108,15,500,INK,.7)}
-    if(f){for(const [x,y,r] of f.p)drawPuckAt(ctx,x,y,save.puck,k0,r);f.m.forEach(([x,y,r],k)=>drawMalletAt(ctx,x,y,skinOf(k),k0,gt,r))}
+    if(f){for(const [x,y,r] of f.p)drawPuckAt(ctx,x,y,save.puck,k0,r);f.m.forEach(([x,y,r],k)=>drawMalletAt(ctx,x,y,(mal[k]||mal[0]).skin,k0,gt,r))}
     return;
   }
   if(phase==='goal'){
@@ -1485,7 +1561,7 @@ function draw(gt){
     ctx.beginPath();ctx.arc(m.x,m.y,m.r+16+3*Math.sin(gt*5),0,TAU);ctx.stroke();ctx.restore();
   }
   for(const p of pucks)if(p.on)drawPuckAt(ctx,p.x,p.y,save.puck,k0,p.rot);
-  mal.forEach((m,k)=>drawMalletAt(ctx,m.x,m.y,skinOf(k),k0,gt,m.r));
+  for(const m of mal)drawMalletAt(ctx,m.x,m.y,m.skin,k0,gt,m.r);
   if(st.party&&phase!=='start')drawMalletFx(gt);
 }
 function loop(t){
@@ -1506,13 +1582,16 @@ cv.addEventListener('pointerdown',e=>{
   e.preventDefault();
   if(phase==='replay'){serve();return}
   if(phase==='paused'||phase==='start'||phase==='over')return;
-  const k=st.ai?1:(toWorld(e.clientX,e.clientY).y<HALF?0:1),m=mal[k];
+  const p=toWorld(e.clientX,e.clientY),k=st.ai?1:(p.y<HALF?0:1);
+  let m=null,best=1e9;
+  for(const o of mal)if(o.k===k&&o.ctl==='touch'&&o.id==null){const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<best){best=d;m=o}}
+  if(!m)return;
   m.id=e.pointerId;
   try{cv.setPointerCapture(e.pointerId)}catch(err){}
   if(m.mode!=='home'){m.mode='hand';m.ptx=m.x;m.pty=m.y;m.max=0;aim(m,k,e)}
   if(phase==='ready')phase='play';
 });
-cv.addEventListener('pointermove',e=>{mal.forEach((m,k)=>{if(m.id===e.pointerId&&m.mode==='hand')aim(m,k,e)})});
+cv.addEventListener('pointermove',e=>{for(const m of mal)if(m.id===e.pointerId&&m.mode==='hand')aim(m,m.k,e)});
 const release=e=>{for(const m of mal)if(m.id===e.pointerId){
   m.id=null;
   if(m.mode==='hand'){ // let go: the mallet slides on a little
@@ -1604,7 +1683,7 @@ function renderHome(){
   syncGems();
   $('ligaSub').innerHTML=ligaInfo();
   $('erfSub').textContent=`${Object.keys(save.ach).length}/${ACH.length}`;
-  $('playSub').textContent=[QOPP[save.opp].name,endName(),save.party?'Party':''].filter(Boolean).join(' · ');
+  $('playSub').textContent=[save.n===2?'2 gegen 2: '+DUO[save.duo].short:QOPP[save.opp].name,endName(),save.party?'Party':''].filter(Boolean).join(' · ');
   ensureQuests();
   const qd=save.quests.done.filter(Boolean).length,gift=save.daily.day!==today();
   $('aufgSub').textContent=gift?'Belohnung!':`${qd}/3`;$('aufgDot').hidden=!gift;
@@ -1613,10 +1692,18 @@ function renderHome(){
   paintMallet($('hSkin'),save.skin,64);
 }
 const QOPP=[...QUICK.map((q,i)=>({name:q.name,dots:'●'.repeat(i+1)+'○'.repeat(2-i),sub:`Sieg +${q.gems} ${GEM}`})),{name:'Zu zweit',dots:'',sub:'An einem Gerät'}];
+const DUO=[
+  {name:'Du + Bot gegen 2 Bots',sub:'Ein Bot spielt mit dir',short:'Du + Bot',line:['bot','touch','bot','bot']},
+  {name:'Zu zweit gegen 2 Bots',sub:'Ihr spielt zusammen auf einer Seite',short:'Zu zweit',line:['bot','touch','bot','touch']},
+  {name:'Gegeneinander, jeder mit Bot',sub:'Wie „Zu zweit“, nur 2 gegen 2',short:'Gegeneinander',line:['touch','touch','bot','bot']}];
 const endName=()=>save.time?save.time+' Minuten':save.target+' Tore';
 function renderSpiel(){
   syncGems();
+  for(const b of $('pSize').children)b.setAttribute('aria-pressed',String(+b.dataset.n===save.n));
+  $('p1').hidden=save.n===2;$('p2').hidden=save.n!==2;
   for(const b of $('pOpp').children)b.setAttribute('aria-pressed',String(+b.dataset.o===save.opp));
+  for(const b of $('pDuo').children)b.setAttribute('aria-pressed',String(+b.dataset.d===save.duo));
+  for(const b of $('pLv').children)b.setAttribute('aria-pressed',String(+b.dataset.l===save.dlv));
   markEnd($('hTarget'));
   $('hParty').setAttribute('aria-pressed',String(save.party));
 }
@@ -1817,24 +1904,30 @@ function reset(){
   Object.assign(st,{clock:save.time?save.time*60:null,golden:false,party:save.party&&st.mode!=='league',pw:[],item:null,itemT:3,pmsg:null,rep:null,kmh:0});
   pucks.length=1;puck=pucks[0];rec.length=0;
   Object.assign(puck,{x:W/2,y:HALF,vx:0,vy:0,on:true,pow:1,fire:0,rot:0,spin:0,topV:0,last:null,bank:false});
-  mal.forEach((m,k)=>Object.assign(m,{x:W/2,y:home[k],tx:W/2,ty:home[k],ptx:W/2,pty:home[k],sx:W/2,sy:home[k],lx:W/2,ly:home[k],
-    vx:0,vy:0,svx:0,svy:0,id:null,max:0,mode:st.ai&&k===0?'ai':'free'}));
-  // your pin is red; the computer brings its own; two players both use your pin so it stays fair
-  setPin(mal[1],save.pin);setPin(mal[0],st.mode==='two'?save.pin:st.ai?st.oppPin:'std');
-  Object.assign(bot,{t:0,aT:0,gx:null,stuck:0,next:null});
+  for(const m of mal){
+    const [hx,hy]=homeOf(m),bt=m.ctl==='bot';
+    Object.assign(m,{x:hx,y:hy,tx:hx,ty:hy,ptx:hx,pty:hy,sx:hx,sy:hy,lx:hx,ly:hy,vx:0,vy:0,svx:0,svy:0,id:null,max:0,mode:bt?'ai':'free',b:newBot()});
+    // players use your pin (two players both, so it stays fair); a league opponent brings its own
+    setPin(m,!bt?save.pin:m.i===0?st.oppPin:'std');
+    m.skin=m.k?(m.i<2?save.skin:'orange'):(m.i<2?(st.ai?st.oppSkin:'blau'):'hellblau');
+  }
+  st.atk=[null,null];
 }
 function show(name){
-  reset();phase='start';setPin(mal[0],'std');
+  setLineup(['touch','touch']);reset();phase='start';setPin(mal[0],'std');mal[0].skin='blau';
   menu.hidden=true;end.hidden=true;pauseBtn.hidden=true;
   for(const k in screens)screens[k].hidden=k!==name;
   RENDER[name]();
   if(name==='home')checkDaily();
 }
 function newGame(mode,a,b){
-  st.mode=mode;st.ai=mode!=='two';
-  if(mode==='quick'){const q=QUICK[a];Object.assign(st,{qi:a,L:aiAt(q.x),oppSkin:'blau',oppAnim:'std',oppPin:'std',oppName:'Computer: '+q.name})}
+  st.mode=mode;
+  // who plays where: mallets 0 and 2 are blue (top), 1 and 3 red (bottom, your side)
+  const line=mode==='duo'?DUO[a].line:mode==='two'?['touch','touch']:['bot','touch'];
+  st.ai=!line.some((c,i)=>i%2===0&&c==='touch'); // nobody plays blue on this device: everything faces you
+  if(mode==='quick'||mode==='duo'){const q=QUICK[mode==='duo'?b:a];Object.assign(st,{qi:mode==='duo'?b:a,duo:mode==='duo'?a:0,L:aiAt(q.x),oppSkin:'blau',oppAnim:'std',oppPin:'std',oppName:'Computer: '+q.name})}
   else if(mode==='league'){const o=LEAGUES[a].opp[b];Object.assign(st,{li:a,oi:b,L:aiAt(o.x),oppSkin:o.skin,oppAnim:o.anim,oppPin:o.pin,oppName:o.name})}
-  reset();phase='ready';
+  setLineup(line);reset();phase='ready';
   for(const k in screens)screens[k].hidden=true;
   menu.hidden=true;end.hidden=true;pauseBtn.hidden=false;
 }
@@ -1842,17 +1935,17 @@ const backTo=()=>show(st.mode==='league'?'liga':'spiel');
 function finish(k){
   let html='';
   quest('games');if(st.clock!=null)quest('timed');
-  if(st.mode==='two'){save.st.two++;quest('two')}
+  if(!st.ai){save.st.two++;quest('two')}
   else{
     save.st.games++;
     if(k===1){
       save.st.wins++;quest('win');
       if(st.score[0]===0){save.st.shut++;quest('shut')}
       if(st.mode==='league')quest('league');
-      if(st.mode==='quick'?st.qi===2:st.li>=2)quest('hard');
+      if(st.mode!=='league'?st.qi===2:st.li>=2)quest('hard');
       if(st.deficit>=3)save.st.comeback++;
       let g,first=false;
-      if(st.mode==='quick'){g=QUICK[st.qi].gems;if(st.qi===2)save.st.schwer++}
+      if(st.mode!=='league'){g=QUICK[st.qi].gems;if(st.qi===2)save.st.schwer++}
       else{const o=LEAGUES[st.li].opp[st.oi];g=LEAGUES[st.li].win;if(!save.beat[o.id]){first=true;g*=2;save.beat[o.id]=true}}
       save.gems+=g;html=`+${g} ${GEM}${first?' · Erster Sieg: doppelt!':''}`;
     }else html='Diesmal keine Gems – versuch es nochmal!';
@@ -1879,7 +1972,12 @@ function closeMenu(){menu.hidden=true;phase=before}
 
 $('pOpp').innerHTML=QOPP.map((o,i)=>`<button data-o="${i}"><b>${o.name}${o.dots?` <span class="dots" aria-label="Stärke ${i+1} von 3">${o.dots}</span>`:''}</b><small>${o.sub}</small></button>`).join('');
 $('pOpp').addEventListener('click',e=>{const b=e.target.closest('button');if(b){save.opp=+b.dataset.o;store();renderSpiel()}});
-$('pGo').addEventListener('click',()=>save.opp===3?newGame('two'):newGame('quick',save.opp));
+$('pDuo').innerHTML=DUO.map((o,i)=>`<button data-d="${i}"><b>${o.name}</b><small>${o.sub}${i<2?' · Sieg gibt Gems':''}</small></button>`).join('');
+$('pLv').innerHTML=QUICK.map((q,i)=>`<button data-l="${i}">${q.name}</button>`).join('');
+$('pSize').addEventListener('click',e=>{const b=e.target.closest('button');if(b){save.n=+b.dataset.n;store();renderSpiel()}});
+$('pDuo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){save.duo=+b.dataset.d;store();renderSpiel()}});
+$('pLv').addEventListener('click',e=>{const b=e.target.closest('button');if(b){save.dlv=+b.dataset.l;store();renderSpiel()}});
+$('pGo').addEventListener('click',()=>save.n===2?newGame('duo',save.duo,save.dlv):save.opp===3?newGame('two'):newGame('quick',save.opp));
 $('goPlay').addEventListener('click',()=>show('spiel'));
 $('goLiga').addEventListener('click',()=>show('liga'));
 $('goShop').addEventListener('click',()=>{shopSel=null;pLast='';show('shop')});
@@ -1967,6 +2065,7 @@ $('resume').addEventListener('click',closeMenu);
 $('quit').addEventListener('click',backTo);
 $('again').addEventListener('click',()=>{
   if($('again').dataset.next)newGame('league',st.li,st.oi+1);
+  else if(st.mode==='duo')newGame('duo',st.duo,st.qi);
   else newGame(st.mode,st.mode==='league'?st.li:st.qi,st.oi);
 });
 $('toMenu').addEventListener('click',backTo);
@@ -1979,7 +2078,19 @@ document.addEventListener('keydown',e=>{
   if(phase==='paused')closeMenu();else openMenu();
 });
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
-document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden&&(phase==='play'||phase==='goal'||phase==='replay'))openMenu();if(!document.hidden){sync();checkDaily()}});
+// the website: if a newer version is online, load it (only in the menu, never during a game)
+// veroeffentlichen.sh writes the version into the website copy
+const VERSION='09e0d68545b1';
+async function checkUpdate(){
+  if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
+  try{
+    const t=await (await fetch(location.pathname+'?neu='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VERSION='([0-9a-f]+)'/);
+    if(!m||m[1]===VERSION||phase!=='start'||sessionStorage.getItem('airhockey.neu')===m[1])return;
+    sessionStorage.setItem('airhockey.neu',m[1]);store(true);
+    location.replace(location.pathname+'?v='+m[1]);
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden&&(phase==='play'||phase==='goal'||phase==='replay'))openMenu();if(!document.hidden){sync();checkDaily();checkUpdate()}});
 
 function start(d){
   let ls=null;
@@ -1993,6 +2104,7 @@ function start(d){
   if(acc&&acc.token&&API)sync();else{booted=true;checkDaily()}
   if(document.fonts&&document.fonts.load)document.fonts.load(`800 40px Rubik`).catch(()=>{});
   requestAnimationFrame(loop);
+  setTimeout(checkUpdate,1500);
 }
 window.claude?.hot?.snapshot(()=>save);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
