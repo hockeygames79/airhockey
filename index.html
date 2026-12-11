@@ -233,6 +233,55 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (max-width:420px){.panel header h2{font-size:20px}}
 @media (max-height:430px){#home .hero{display:none}.mains{grid-template-columns:repeat(3,minmax(0,1fr))}.mains .tile.main{flex-direction:column;align-items:flex-start;gap:6px;min-height:0;padding:10px 12px}.mains .tile .ti{width:38px;height:38px;font-size:21px}.mains .tile i{display:none}.mains .tile b{font-size:17px}.opts button{min-height:56px;padding:9px 12px}}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
+/* ---------- the menus: an air hockey table of their own ---------- */
+.ico{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.2em}
+.ico.on{fill:currentColor}
+.chip{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(180deg,#2a313b,#20262e);border-color:#38414d;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.chip .ico{width:20px;height:20px}
+.chip.ic-only{width:42px;justify-content:center;padding:0}
+.chip.ic-only .ico{width:24px;height:24px}
+.screen{background:
+  radial-gradient(75% 42% at 50% -4%,rgba(37,99,235,.42),transparent 72%),
+  radial-gradient(75% 42% at 50% 104%,rgba(229,72,59,.38),transparent 72%),
+  radial-gradient(circle at 50% 50%,transparent 0 104px,rgba(255,255,255,.08) 105px 108px,transparent 109px),
+  linear-gradient(transparent calc(50% - 2px),rgba(255,255,255,.08) calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px)),
+  radial-gradient(rgba(255,255,255,.075) 1.3px,transparent 1.9px) 0 0/24px 24px,
+  #0a0e14}
+.panel{background:linear-gradient(180deg,#1e242d,#151a21);border:2px solid #3a4350;border-radius:30px;box-shadow:0 0 0 6px #0d1116,0 0 0 8px #2a313b,0 20px 44px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+.panel header{background:linear-gradient(180deg,rgba(255,255,255,.05),transparent);border-bottom-color:#2b323c}
+.card{background:linear-gradient(180deg,#1e242d,#151a21);border:2px solid #3a4350;border-radius:28px;box-shadow:0 0 0 6px #0d1116,0 0 0 8px #2a313b,0 20px 44px rgba(0,0,0,.6)}
+.hero h1{font-style:italic;text-transform:uppercase;font-size:38px;letter-spacing:.02em;background:linear-gradient(95deg,#6d9bff 0%,#ffffff 48%,#ffffff 52%,#ff7468 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:6px}
+.hero p{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:700}
+.tile.main{border:0;border-radius:20px;box-shadow:0 5px 0 rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(0,0,0,.14)}
+.tile.main:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.3)}
+.tile.gold{background:linear-gradient(180deg,#ffe27e,#f4bb24)}
+.tile.blue{background:linear-gradient(180deg,#5288ff,#2152d0)}
+.tile.green{background:linear-gradient(180deg,#38c970,#138c3c)}
+.tile .ti{border-radius:50%;width:56px;height:56px;background:radial-gradient(circle,rgba(255,255,255,.3) 0 40%,rgba(0,0,0,.16) 41% 63%,rgba(255,255,255,.22) 64% 68%,rgba(0,0,0,.14) 69%);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.tile .ti .ico{width:28px;height:28px;stroke-width:2.3}
+.tile i{display:grid;place-items:center}
+.tile i .ico{width:26px;height:26px;stroke-width:2.6}
+.dock button{background:linear-gradient(180deg,#262d37,#1b2028);border-color:#343d49;box-shadow:0 4px 0 rgba(0,0,0,.38);font-size:13px}
+.dock button>span{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,#323a47,#12161c 72%);box-shadow:inset 0 0 0 2px #3d4756,0 2px 0 rgba(0,0,0,.3)}
+.dock button>span .ico{width:26px;height:26px}
+.dock button:nth-child(1)>span{color:#ffd34d}
+.dock button:nth-child(2)>span{color:#ff7468}
+.dock button:nth-child(3)>span{color:#ffd34d}
+.dock button:nth-child(4)>span{color:#7ea6ff}
+.seg button,.tabs button{background:linear-gradient(180deg,#272e38,#1f252d);border-color:#353e4a}
+.seg button[aria-pressed=true],.tabs button[aria-pressed=true]{background:linear-gradient(180deg,#ffffff,#dfe6ee);border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.12)}
+.tile,.tog,.ach,.item,.opts button{background:linear-gradient(180deg,#262d37,#1f252d)}
+.league,.team{background:linear-gradient(180deg,#1f252e,#191e25)}
+.stars{display:inline-flex;gap:1px;color:var(--gold)}
+.stars .ico{width:14px;height:14px;stroke-width:2}
+.ach .ic .ico{width:22px;height:22px;stroke-width:2.6}
+.slot .ico{width:20px;height:20px}
+.slot button{display:inline-flex;align-items:center;gap:4px}
+.host{display:inline-flex;align-items:center;gap:3px;color:var(--gold)!important}
+.host .ico{width:15px;height:15px}
+#hAcc .ico{width:18px;height:18px}
+.lh b small{font-size:12px;color:var(--soft);font-weight:600;margin-left:6px}
+@media (max-height:430px){.tile .ti{width:40px;height:40px}.tile .ti .ico{width:21px;height:21px}.dock button>span{width:34px;height:34px}.dock button>span .ico{width:19px;height:19px}}
 </style>
 </head>
 <body>
@@ -241,19 +290,19 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 <div class="screen" id="home" hidden>
   <div class="panel" role="dialog" aria-labelledby="hh">
-    <header><span class="gems" data-gems></span><span class="grow"></span><button class="chip" id="hAcc" hidden></button><button class="chip" id="hSet" aria-label="Einstellungen">⚙️</button></header>
+    <header><span class="gems" data-gems></span><span class="grow"></span><button class="chip" id="hAcc" hidden></button><button class="chip ic-only" id="hSet" aria-label="Einstellungen" data-ic="einst"></button></header>
     <div class="scroll">
       <div class="hero"><canvas id="hSkin" aria-hidden="true"></canvas><div><h1 id="hh">Airhockey</h1><p>Schieß den Puck ins Tor!</p></div></div>
       <div class="mains">
-      <button class="tile main gold" id="goLiga"><span class="ti" aria-hidden="true">🏆</span><span><b>Liga</b><small id="ligaSub"></small></span><i aria-hidden="true">›</i></button>
-      <button class="tile main blue" id="goPlay"><span class="ti" aria-hidden="true">⚡</span><span><b>Schnelles Spiel</b><small id="playSub"></small></span><i aria-hidden="true">›</i></button>
-      <button class="tile main green" id="goOnline" hidden><span class="ti" aria-hidden="true">🌐</span><span><b>Online spielen</b><small>Mit Freunden, 1 gegen 1 oder 2 gegen 2</small></span><i aria-hidden="true">›</i></button>
+      <button class="tile main gold" id="goLiga"><span class="ti" aria-hidden="true" data-ic="liga"></span><span><b>Liga</b><small id="ligaSub"></small></span><i aria-hidden="true" data-ic="weiter"></i></button>
+      <button class="tile main blue" id="goPlay"><span class="ti" aria-hidden="true" data-ic="schnell"></span><span><b>Schnelles Spiel</b><small id="playSub"></small></span><i aria-hidden="true" data-ic="weiter"></i></button>
+      <button class="tile main green" id="goOnline" hidden><span class="ti" aria-hidden="true" data-ic="online"></span><span><b>Online spielen</b><small>Mit Freunden, 1 gegen 1 oder 2 gegen 2</small></span><i aria-hidden="true" data-ic="weiter"></i></button>
       </div>
       <nav class="dock" aria-label="Mehr">
-        <button id="goShop"><span aria-hidden="true">🛒</span>Shop<small></small></button>
-        <button id="goAufg"><span aria-hidden="true">🎁</span>Täglich<small id="aufgSub"></small><em id="aufgDot" hidden></em></button>
-        <button id="goErf"><span aria-hidden="true">🎖️</span>Erfolge<small id="erfSub"></small></button>
-        <button id="goRang"><span aria-hidden="true">📊</span>Rangliste<small></small></button>
+        <button id="goShop"><span aria-hidden="true" data-ic="shop"></span>Shop<small></small></button>
+        <button id="goAufg"><span aria-hidden="true" data-ic="geschenk"></span>Täglich<small id="aufgSub"></small><em id="aufgDot" hidden></em></button>
+        <button id="goErf"><span aria-hidden="true" data-ic="medaille"></span>Erfolge<small id="erfSub"></small></button>
+        <button id="goRang"><span aria-hidden="true" data-ic="rang"></span>Rangliste<small></small></button>
       </nav>
     </div>
   </div>
@@ -261,14 +310,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 <div class="screen" id="online" hidden>
   <div class="panel" role="dialog" aria-labelledby="ot">
-    <header><button class="chip" data-back>‹ Zurück</button><h2 id="ot">Online spielen</h2></header>
+    <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="ot">Online spielen</h2></header>
     <div class="scroll" id="oBody"></div>
   </div>
 </div>
 
 <div class="screen" id="raum" hidden>
   <div class="panel" role="dialog" aria-labelledby="rt">
-    <header><button class="chip" id="rLeave">‹ Verlassen</button><h2 id="rt">Raum</h2><span class="code" id="rCode"></span></header>
+    <header><button class="chip" id="rLeave"><span data-ic="zurueck"></span>Verlassen</button><h2 id="rt">Raum</h2><span class="code" id="rCode"></span></header>
     <div class="scroll" id="rBody"></div>
     <div class="foot"><button class="big" id="rGo">Los geht's!</button></div>
   </div>
@@ -276,7 +325,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 <div class="screen" id="spiel" hidden>
   <div class="panel" role="dialog" aria-labelledby="pt">
-    <header><button class="chip" data-back>‹ Zurück</button><h2 id="pt">Schnelles Spiel</h2><span class="gems" data-gems></span></header>
+    <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="pt">Schnelles Spiel</h2><span class="gems" data-gems></span></header>
     <div class="scroll">
       <div class="seg two" id="pSize" role="group" aria-label="Spielart"><button data-n="1">1 gegen 1</button><button data-n="2">2 gegen 2</button></div>
       <div class="grp" id="p1"><p class="lbl">Gegner</p>
@@ -295,14 +344,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 <div class="screen" id="liga" hidden>
   <div class="panel" role="dialog" aria-labelledby="lt">
-    <header><button class="chip" data-back>‹ Zurück</button><h2 id="lt">Liga</h2><span class="gems" data-gems></span></header>
+    <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="lt">Liga</h2><span class="gems" data-gems></span></header>
     <div class="scroll" id="ligaList"></div>
   </div>
 </div>
 
 <div class="screen" id="shop" hidden>
   <div class="panel" role="dialog" aria-labelledby="st">
-    <header><button class="chip" data-back>‹ Zurück</button><h2 id="st">Shop</h2><span class="gems" data-gems></span></header>
+    <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="st">Shop</h2><span class="gems" data-gems></span></header>
     <div class="tabs" id="sTabs"><button data-t="skin">Skins</button><button data-t="pin">Pins</button><button data-t="puck">Pucks</button><button data-t="table">Tische</button><button data-t="anim">Torjubel</button></div>
     <div class="prev"><canvas id="sPrev" aria-hidden="true"></canvas><div class="pbar"><div><b id="sName"></b><small id="sInfo"></small></div><button id="sAct"></button></div></div>
     <div class="scroll"><div class="grid" id="sGrid"></div></div>
@@ -311,28 +360,28 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 <div class="screen" id="erf" hidden>
   <div class="panel" role="dialog" aria-labelledby="et">
-    <header><button class="chip" data-back>‹ Zurück</button><h2 id="et">Erfolge</h2><span class="gems" data-gems></span></header>
+    <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="et">Erfolge</h2><span class="gems" data-gems></span></header>
     <div class="scroll" id="erfList"></div>
   </div>
 </div>
 
 <div class="screen" id="konto" hidden>
   <div class="panel" role="dialog" aria-labelledby="kt">
-    <header><button class="chip" data-back>‹ Zurück</button><h2 id="kt">Account</h2><span class="gems" data-gems></span></header>
+    <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="kt">Account</h2><span class="gems" data-gems></span></header>
     <div class="scroll" id="kBody"></div>
   </div>
 </div>
 
 <div class="screen" id="aufg" hidden>
   <div class="panel" role="dialog" aria-labelledby="aht">
-    <header><button class="chip" data-back>‹ Zurück</button><h2 id="aht">Täglich</h2><span class="gems" data-gems></span></header>
+    <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="aht">Täglich</h2><span class="gems" data-gems></span></header>
     <div class="scroll" id="aufgList"></div>
   </div>
 </div>
 
 <div class="screen" id="rang" hidden>
   <div class="panel" role="dialog" aria-labelledby="rht">
-    <header><button class="chip" data-back>‹ Zurück</button><h2 id="rht">Rangliste</h2><span class="gems" data-gems></span></header>
+    <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="rht">Rangliste</h2><span class="gems" data-gems></span></header>
     <div class="tabs t4" id="rTabs"><button data-t="wins">Siege</button><button data-t="goals">Tore</button><button data-t="liga">Liga</button><button data-t="top">Schuss</button></div>
     <div class="scroll" id="rList"></div>
   </div>
@@ -340,7 +389,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 <div class="screen" id="einst" hidden>
   <div class="panel" role="dialog" aria-labelledby="eht">
-    <header><button class="chip" data-back>‹ Zurück</button><h2 id="eht">Einstellungen</h2></header>
+    <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="eht">Einstellungen</h2></header>
     <div class="scroll" id="eList"></div>
   </div>
 </div>
@@ -367,6 +416,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </div>
 <div id="toasts" aria-live="polite"></div>
 <script>
+// own icons (24 x 24 line drawings): the same paths go into the menus (SVG) and onto the table (canvas)
+const ICP={liga:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8 21h8M9.5 17h5l.5 4h-6z',schnell:'M13.5 2.5 5 13.5h6.2L10 21.5l9-11.2h-6.4z',online:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.6 5.6-3.6 9s1 6.4 3.6 9M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9',shop:'M5 8h14l-1.2 12.5H6.2zM9 10V7a3 3 0 0 1 6 0v3',geschenk:'M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21M12 8.5C10 4 6 4.5 6.5 7c.3 1.3 2.7 1.5 5.5 1.5zM12 8.5c2-4.5 6-4 5.5-1.5-.3 1.3-2.7 1.5-5.5 1.5z',medaille:'M7.5 2.5 10 9M16.5 2.5 14 9M12 21.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',rang:'M3 20.5h18M4.5 20.5v-6h5v6M9.5 20.5V9.5h5v11M14.5 20.5v-8h5v8M12 3.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z',konto:'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2',einst:'M18.93 9.39L21.80 10.01L21.80 13.99L18.93 14.61L18.74 15.05L20.33 17.53L17.53 20.33L15.05 18.74L14.61 18.93L13.99 21.80L10.01 21.80L9.39 18.93L8.95 18.74L6.47 20.33L3.67 17.53L5.26 15.05L5.07 14.61L2.20 13.99L2.20 10.01L5.07 9.39L5.26 8.95L3.67 6.47L6.47 3.67L8.95 5.26L9.39 5.07L10.01 2.20L13.99 2.20L14.61 5.07L15.05 5.26L17.53 3.67L20.33 6.47L18.74 8.95zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8z',bot:'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9zM12 9V5.5M12 4.2v.1M9 14v1M15 14v1M1.5 13.5v2.5M22.5 13.5v2.5',plus:'M12 5v14M5 12h14',krone:'M4 19h16M4.5 16 3 7.5l5 3.5 4-6 4 6 5-3.5-1.5 8.5z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',zurueck:'M14.5 5.5 8 12l6.5 6.5',weiter:'M9.5 5.5 16 12l-6.5 6.5',haken:'M5 12.5l4.5 4.5L19 7.5',stern:'M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.8z',gross:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3.5 3.5l4 4M3.5 3.5h4M3.5 3.5v4M20.5 3.5l-4 4M20.5 3.5h-4M20.5 3.5v4M3.5 20.5l4-4M3.5 20.5h4M3.5 20.5v-4M20.5 20.5l-4-4M20.5 20.5h-4M20.5 20.5v-4',mini:'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 3l5 5M8 4v4H4M21 3l-5 5M16 4v4h4M3 21l5-5M8 20v-4H4M21 21l-5-5M16 20v-4h4',schild:'M12 2.8l7.5 3v5.4c0 5-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.2-7.5-10.2V5.8z',feuer:'M12 2.5c1.2 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.5-4.4 2.7-5.5.2 2 1.1 3.3 2.6 3.8-.6-3-1-6 .2-9.3z',eis:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3M4.6 10.5l3.1-.9-.8-3.2M19.4 13.5l-3.1.9.8 3.2M4.6 13.5l3.1.9-.8 3.2M19.4 10.5l-3.1-.9.8-3.2',doppel:'M8.5 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM15.5 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z'};
+const ico=(n,c)=>`<svg class="ico${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICP[n]}"/></svg>`;
+document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ico(e.dataset.ic));
 {
 // the table: 500 x 800 for 1 against 1; for 2 against 2 it is about twice the area (BIG)
 let W=500,H=800,GW=170,HALF=H/2,BIG=false;
@@ -533,8 +586,9 @@ const TABLES=[
 ];
 const TBM=Object.fromEntries(TABLES.map(x=>[x.id,x]));
 // power-ups in the party mode
-const PW={gross:{name:'Riesen-Schläger',col:'#13a89e',icon:'💪'},mini:{name:'Gegner schrumpft',col:'#7b2ff7',icon:'🐜'},schild:{name:'Schutzschild',col:'#3a86ff',icon:'🛡️'},
-  feuer:{name:'Feuerschuss',col:'#ff5a00',icon:'🔥'},eis:{name:'Gegner eingefroren',col:'#1e9fd6',icon:'❄️'},doppel:{name:'Doppel-Puck',col:'#d99a00',icon:'2×',txt:1}};
+const PW={gross:{name:'Riesen-Schläger',col:'#13a89e'},mini:{name:'Gegner schrumpft',col:'#7b2ff7'},schild:{name:'Schutzschild',col:'#3a86ff'},
+  feuer:{name:'Feuerschuss',col:'#ff5a00'},eis:{name:'Gegner eingefroren',col:'#1e9fd6'},doppel:{name:'Doppel-Puck',col:'#d99a00'}};
+const ICPATH={};const icPath=n=>ICPATH[n]||(ICPATH[n]=new Path2D(ICP[n]));
 // ways a game can end: first to n goals, or after m minutes
 const ENDS=[['t',5,'5 Tore'],['t',7,'7 Tore'],['t',10,'10 Tore'],['m',2,'2 Min.'],['m',3,'3 Min.'],['m',5,'5 Min.']];
 
@@ -772,14 +826,14 @@ const AIP=[
 function aiAt(x){x=clamp(x,0,4);const i=Math.min(3,Math.floor(x)),t=x-i,o={};for(const k in AIP[i])o[k]=lerp(AIP[i][k],AIP[i+1][k],t);return o}
 const QUICK=[{name:'Leicht',x:1,gems:5},{name:'Mittel',x:2,gems:10},{name:'Schwer',x:3,gems:20}];
 const LEAGUES=[
-  {name:'Bronze-Liga',col:'#e0965a',cost:0,win:10,opp:[['Flocke',.5,'blau'],['Kufen-Kalle',.9,'zucker'],['Bande-Berta',1.3,'punkte',0,'mauer'],['Eis-Erik',1.7,'ziel','welle']]},
-  {name:'Silber-Liga',col:'#c9d1dc',cost:60,win:20,opp:[['Schlittschuh-Sam',2,'zebra',0,'flitzer'],['Turbo-Tina',2.2,'ozean'],['Puck-Paule',2.4,'melone','konfetti'],['Kapitänin Kira',2.5,'flagge','sterne','kraft']]},
-  {name:'Gold-Liga',col:'#ffd34d',cost:150,win:30,opp:[['Nebel-Nils',2.8,'tarn',0,'mauer'],['Blitz-Bella',3,'sonne','gewitter','flitzer'],['Doktor Hypno',3.1,'hypno','pixel','magnet'],['Goldene Greta',3.2,'gold','feuerwerk','rakete']]},
-  {name:'Diamant-Liga',col:'#7fdcf5',cost:300,win:50,opp:[['Neon-Ned',3.3,'neon','welle','kraft'],['Galaxie-Gabi',3.45,'galaxie','supernova','magnet'],['Regenbogen-Rex',3.6,'regenbogen','regenbogen','rakete'],['Der Eiskönig',3.75,'eis','schnee','titan']]},
+  {name:'Bronze-Liga',col:'#e0965a',cost:0,win:10,goals:5,opp:[['Flocke',.5,'blau'],['Kufen-Kalle',.9,'zucker'],['Bande-Berta',1.3,'punkte',0,'mauer'],['Eis-Erik',1.7,'ziel','welle']]},
+  {name:'Silber-Liga',col:'#c9d1dc',cost:60,win:20,goals:5,opp:[['Schlittschuh-Sam',2,'zebra',0,'flitzer'],['Turbo-Tina',2.2,'ozean'],['Puck-Paule',2.4,'melone','konfetti'],['Kapitänin Kira',2.5,'flagge','sterne','kraft']]},
+  {name:'Gold-Liga',col:'#ffd34d',cost:150,win:30,goals:6,opp:[['Nebel-Nils',2.8,'tarn',0,'mauer'],['Blitz-Bella',3,'sonne','gewitter','flitzer'],['Doktor Hypno',3.1,'hypno','pixel','magnet'],['Goldene Greta',3.2,'gold','feuerwerk','rakete']]},
+  {name:'Diamant-Liga',col:'#7fdcf5',cost:300,win:50,goals:7,opp:[['Neon-Ned',3.3,'neon','welle','kraft'],['Galaxie-Gabi',3.45,'galaxie','supernova','magnet'],['Regenbogen-Rex',3.6,'regenbogen','regenbogen','rakete'],['Der Eiskönig',3.75,'eis','schnee','titan']]},
 ].map((L,li)=>({...L,opp:L.opp.map(([name,x,skin,anim,pin],oi)=>({id:`l${li}o${oi}`,li,oi,name,x,skin,anim:anim||'std',pin:pin||'std'}))}));
 const OPPS=LEAGUES.flatMap(L=>L.opp);
 const beaten=li=>LEAGUES[li].opp.filter(o=>save.beat[o.id]).length;
-const stars=x=>{const n=clamp(Math.round(x*1.25),1,5);return '★'.repeat(n)+'☆'.repeat(5-n)};
+const stars=x=>{const n=clamp(Math.round(x*1.25),1,5);return `<span class="stars" aria-label="Stärke ${n} von 5">${ico('stern','on').repeat(n)+ico('stern').repeat(5-n)}</span>`};
 const ACH=[
   {id:'tor1',name:'Erstes Tor',desc:'Schieß ein Tor gegen den Computer.',goal:1,val:()=>save.st.goals,gems:10},
   {id:'sieg1',name:'Erster Sieg',desc:'Gewinn ein Spiel gegen den Computer.',goal:1,val:()=>save.st.wins,skin:'eis'},
@@ -1548,7 +1602,7 @@ function drawPowers(gt){
   ctx.save();ctx.translate(it.x,it.y);
   ctx.globalAlpha=.25;ctx.fillStyle=P2.col;dot(ctx,0,0,r+10);ctx.globalAlpha=1;
   dot(ctx,0,0,r);ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();
-  ctx.rotate(land?Math.PI/2:0);ctx.fillStyle='#ffffff';ctx.font=`800 ${P2.txt?17:20}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(P2.icon,0,1);
+  ctx.rotate(land?Math.PI/2:0);ctx.scale(1.15,1.15);ctx.translate(-12,-12);ctx.strokeStyle='#ffffff';ctx.lineWidth=2.3;ctx.lineCap=ctx.lineJoin='round';ctx.stroke(icPath(it.type));
   ctx.restore();
 }
 function drawMalletFx(gt){
@@ -1809,7 +1863,7 @@ function renderOnline(){
     b.innerHTML='<p class="hint">Online spielen geht mit deinem Account. So sehen die anderen, wer du bist.</p><button class="big" id="oLogin">Anmelden oder Account erstellen</button><p class="hint" id="oMsg"></p>';
     return;
   }
-  b.innerHTML=`<button class="tile main green" id="oNew"><span class="ti" aria-hidden="true">➕</span><span><b>Raum erstellen</b><small>Du bekommst einen Code für deine Freunde</small></span><i aria-hidden="true">›</i></button>
+  b.innerHTML=`<button class="tile main green" id="oNew"><span class="ti" aria-hidden="true">${ico('plus')}</span><span><b>Raum erstellen</b><small>Du bekommst einen Code für deine Freunde</small></span><i aria-hidden="true">${ico('weiter')}</i></button>
     <p class="lbl">Oder mit einem Code beitreten</p>
     <div class="form join"><input id="oCode" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="CODE" aria-label="Raum-Code"><button class="big" id="oJoin">Beitreten</button></div>
     <p class="hint" id="oMsg"></p>
@@ -1827,9 +1881,9 @@ function renderRaum(){
     h+=`<section class="team" style="--tc:${COL[k]}"><b>Team ${k?'Rot':'Blau'}</b>`;
     R.slots.forEach((x,i)=>{
       if(i%2!==k)return;
-      if(x&&x.bot)h+=`<div class="slot"><span>🤖 Bot</span>${host?`<button data-bot="${i}" aria-label="Bot entfernen">✕</button>`:''}</div>`;
-      else if(x)h+=`<div class="slot"><span>${esc(x.name)}${x.id===me?' <small>(du)</small>':''}${x.id===R.host?' <small>· Gastgeber</small>':''}</span></div>`;
-      else h+=`<div class="slot free"><span>Frei</span><button class="go" data-sit="${i}">Hier spielen</button>${host&&R.mode===2?`<button data-bot="${i}">+ Bot</button>`:''}</div>`;
+      if(x&&x.bot)h+=`<div class="slot"><span>${ico('bot')} Bot</span>${host?`<button data-bot="${i}" aria-label="Bot entfernen">${ico('x')}</button>`:''}</div>`;
+      else if(x)h+=`<div class="slot"><span>${esc(x.name)}${x.id===me?' <small>(du)</small>':''}${x.id===R.host?` <small class="host">${ico('krone')}Gastgeber</small>`:''}</span></div>`;
+      else h+=`<div class="slot free"><span>Frei</span><button class="go" data-sit="${i}">Hier spielen</button>${host&&R.mode===2?`<button data-bot="${i}">${ico('plus')} Bot</button>`:''}</div>`;
     });
     h+='</section>';
   }
@@ -1926,7 +1980,7 @@ function renderHome(){
   const qd=save.quests.done.filter(Boolean).length,gift=save.daily.day!==today();
   $('aufgSub').textContent=gift?'Belohnung!':`${qd}/3`;$('aufgDot').hidden=!gift;
   $('goRang').hidden=!API;$('goOnline').hidden=!API;
-  $('hAcc').hidden=!API;$('hAcc').textContent=acc&&acc.token?'👤 '+acc.name:'Anmelden';
+  $('hAcc').hidden=!API;$('hAcc').innerHTML=acc&&acc.token?ico('konto')+esc(acc.name):'Anmelden';
   paintMallet($('hSkin'),save.skin,64);
 }
 const QOPP=[...QUICK.map((q,i)=>({name:q.name,dots:'●'.repeat(i+1)+'○'.repeat(2-i),sub:`Sieg +${q.gems} ${GEM}`})),{name:'Zu zweit',dots:'',sub:'An einem Gerät'}];
@@ -1950,14 +2004,14 @@ function renderLiga(){
   let h='';
   LEAGUES.forEach((L,li)=>{
     const open=save.open[li],n=beaten(li);
-    h+=`<section class="league" style="--lc:${L.col}"><div class="lh"><b>${L.name}</b><span>${open?`${n} von 4 besiegt · Sieg +${L.win} ${GEM}`:'gesperrt'}</span></div>`;
+    h+=`<section class="league" style="--lc:${L.col}"><div class="lh"><b>${L.name}<small>bis ${L.goals} Tore</small></b><span>${open?`${n} von 4 besiegt · Sieg +${L.win} ${GEM}`:'gesperrt'}</span></div>`;
     if(open){
       let nextSet=false;
       L.opp.forEach((o,oi)=>{
         const done=!!save.beat[o.id],can=oi===0||!!save.beat[L.opp[oi-1].id],next=can&&!done&&!nextSet;
         if(next)nextSet=true;
         h+=`<button class="opp${done?' done':''}${next?' next':''}" data-l="${li}" data-o="${oi}"${can?'':' disabled'}><canvas data-skin="${o.skin}"></canvas>`+
-          `<span class="on"><b>${o.name}</b><small><span aria-label="Stärke">${stars(o.x)}</span>${o.pin!=='std'?` · Pin: ${PN[o.pin].name}`:''}</small></span><span class="os">${done?'✓ Besiegt':can?'Spielen ›':'gesperrt'}</span></button>`;
+          `<span class="on"><b>${o.name}</b><small><span aria-label="Stärke">${stars(o.x)}</span>${o.pin!=='std'?` · Pin: ${PN[o.pin].name}`:''}</small></span><span class="os">${done?ico('haken')+' Besiegt':can?'Spielen ›':'gesperrt'}</span></button>`;
       });
       if(!nextSet&&n===4)h+=`<p class="hint">Alle besiegt! Du kannst jeden Gegner nochmal fordern.</p>`;
     }else if(li===0||beaten(li-1)===4){
@@ -1988,7 +2042,7 @@ function renderShop(){
   for(const b of $('sTabs').children)b.setAttribute('aria-pressed',String(b.dataset.t===shopTab));
   if(!list.some(x=>x.id===shopSel))shopSel=save[T2.cur];
   $('sGrid').innerHTML=list.map(it=>{
-    const stt=itemState(it,shopTab),lab={on:'Ausgewählt',own:'Gehört dir',ach:'🏆 Erfolg',buy:`${it.price} ${GEM}`}[stt];
+    const stt=itemState(it,shopTab),lab={on:'Ausgewählt',own:'Gehört dir',ach:ico('medaille')+' Erfolg',buy:`${it.price} ${GEM}`}[stt];
     const pic=shopTab==='skin'?`<canvas data-skin="${it.id}" data-css="56"></canvas>`:
       shopTab==='pin'?`<span class="pinbox"><canvas data-skin="${save.skin}" data-css="${Math.round(56*it.r/43)}"></canvas></span>`:
       shopTab==='puck'?`<span class="pinbox"><canvas data-puck="${it.id}"></canvas></span>`:
@@ -2004,7 +2058,7 @@ function renderShop(){
   $('sInfo').innerHTML=stt==='ach'?`Belohnung für den Erfolg „${ACHM[it.ach].name}“: ${ACHM[it.ach].desc}`+(shopTab==='pin'?pinStats(it):''):
     shopTab==='pin'?`${it.desc}${pinStats(it)}`:T2.what;
   act.disabled=stt==='on'||stt==='ach'||(stt==='buy'&&save.gems<it.price);
-  act.innerHTML=stt==='on'?'Ausgewählt ✓':stt==='own'?'Auswählen':stt==='ach'?'🏆 Erfolg':save.gems>=it.price?`Kaufen: ${it.price} ${GEM}`:`Dir fehlen ${it.price-save.gems} ${GEM}`;
+  act.innerHTML=stt==='on'?ico('haken')+' Ausgewählt':stt==='own'?'Auswählen':stt==='ach'?ico('medaille')+' Erfolg':save.gems>=it.price?`Kaufen: ${it.price} ${GEM}`:`Dir fehlen ${it.price-save.gems} ${GEM}`;
 }
 function drawPreview(dt,gt){
   const el=$('sPrev'),r=Math.min(window.devicePixelRatio||1,3),cw=el.clientWidth,ch=el.clientHeight;
@@ -2056,15 +2110,15 @@ function renderErf(){
   syncGems();
   $('erfList').innerHTML=ACH.map(a=>{
     const got=!!save.ach[a.id],v=Math.min(a.goal,a.val());
-    return `<div class="ach${got?' got':''}"><span class="ic" aria-hidden="true">${got?'✓':'★'}</span><span class="tx"><b>${a.name}</b><small>${a.desc}</small>`+
+    return `<div class="ach${got?' got':''}"><span class="ic" aria-hidden="true">${ico(got?'haken':'stern')}</span><span class="tx"><b>${a.name}</b><small>${a.desc}</small>`+
       `<span class="rw">${got?'Bekommen':'Belohnung'}: ${rewardHTML(a)}</span>`+
       (!got&&a.goal>1?`<span class="bar"><i style="width:${v/a.goal*100}%"></i></span><small>${v} von ${a.goal}</small>`:'')+`</span></div>`;
   }).join('');
 }
 let kMode='login',kAdding=false;
 const savedHTML=()=>saved.length?`<p class="lbl">${acc?'Andere Accounts':'Accounts'} auf diesem Gerät:</p><div class="accs">`+
-  saved.map(e=>`<div class="acc"><button class="tile" data-sw="${esc(e.name)}"><span><b>👤 ${esc(e.name)}</b><small>${e.token?'Tippen zum Wechseln':'Wechseln, dann neu anmelden'}</small></span></button>`+
-    `<button class="chip" data-rm="${esc(e.name)}" aria-label="${esc(e.name)} von diesem Gerät entfernen">✕</button></div>`).join('')+'</div>':'';
+  saved.map(e=>`<div class="acc"><button class="tile" data-sw="${esc(e.name)}"><span><b>${ico('konto')} ${esc(e.name)}</b><small>${e.token?'Tippen zum Wechseln':'Wechseln, dann neu anmelden'}</small></span></button>`+
+    `<button class="chip" data-rm="${esc(e.name)}" aria-label="${esc(e.name)} von diesem Gerät entfernen">${ico('x')}</button></div>`).join('')+'</div>':'';
 function renderKonto(){
   syncGems();
   const b=$('kBody');
@@ -2100,12 +2154,12 @@ function renderKonto(){
 function renderAufg(){
   syncGems();ensureQuests();
   const d=today(),claimed=save.daily.day===d,n=claimed?save.daily.n:dailyNext(),q=save.quests;
-  let h=`<section class="league" style="--lc:#ffd34d"><div class="lh"><b>Tägliche Belohnung</b><span>${claimed?'heute abgeholt ✓':`Tag ${n}`}</span></div>`+
+  let h=`<section class="league" style="--lc:#ffd34d"><div class="lh"><b>Tägliche Belohnung</b><span>${claimed?ico('haken')+' heute abgeholt':`Tag ${n}`}</span></div>`+
     `<div class="days">${daysHTML(n,claimed)}</div>`+
     (claimed?'<p class="hint">Komm morgen wieder, dann gibt es noch mehr.</p>':`<button class="buyL" id="dClaim">Abholen: +${dailyGems(n)} ${GEM}</button>`)+'</section>';
   h+='<p class="lbl">Heutige Aufgaben:</p>';
   h+=q.ids.map((id,i)=>{const Q=QM[id],got=q.done[i];
-    return `<div class="ach${got?' got':''}"><span class="ic" aria-hidden="true">${got?'✓':'★'}</span><span class="tx"><b>${Q.text}</b>`+
+    return `<div class="ach${got?' got':''}"><span class="ic" aria-hidden="true">${ico(got?'haken':'stern')}</span><span class="tx"><b>${Q.text}</b>`+
       `<span class="rw">${got?'Geschafft':'Belohnung'}: +${Q.gems} ${GEM}</span>`+
       (!got&&Q.goal>1?`<span class="bar"><i style="width:${q.p[i]/Q.goal*100}%"></i></span><small>${q.p[i]} von ${Q.goal}</small>`:'')+'</span></div>'}).join('');
   h+='<p class="hint">Jeden Tag um Mitternacht gibt es drei neue Aufgaben.</p>';
@@ -2139,7 +2193,8 @@ function paintRang(d,tab){
 const RENDER={home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,rang:renderRang,einst:renderEinst};
 function reset(){
   st.score=[0,0];st.deficit=0;scorer=0;flash=[0,0];fx.p=[];fx.e=[];
-  const R=st.mode==='net'&&net?net.room:save;st.target=R.target;st.time=R.time;
+  // the league has fixed goals to win; online the room decides; otherwise your own setting
+  const R=st.mode==='net'&&net?net.room:st.mode==='league'?{target:LEAGUES[st.li].goals,time:0}:save;st.target=R.target;st.time=R.time;
   Object.assign(st,{clock:st.time?st.time*60:null,golden:false,party:save.party&&st.mode!=='league'&&st.mode!=='net',pw:[],item:null,itemT:3,pmsg:null,rep:null,kmh:0});
   pucks.length=1;puck=pucks[0];rec.length=0;
   Object.assign(puck,{x:W/2,y:HALF,vx:0,vy:0,on:true,pow:1,fire:0,rot:0,spin:0,topV:0,last:null,bank:false});
@@ -2203,7 +2258,7 @@ function syncMenu(){
   const n=st.mode==='net'?[st.oppName,'Du']:st.ai?[st.mode==='league'?st.oppName:'Computer','Du']:['Blau','Rot'];
   $('ms').innerHTML=`<b style="color:#8db0ff">${n[0]}</b> ${st.score[0]} : ${st.score[1]} <b style="color:#ff8b7d">${n[1]}</b>`;
   markEnd($('seg'));
-  $('seg').hidden=$('seg').previousElementSibling.hidden=st.mode==='net';
+  $('seg').hidden=$('seg').previousElementSibling.hidden=st.mode==='net'||st.mode==='league';
   $('sound').textContent='Ton: '+(save.sound?'an':'aus');
 }
 function openMenu(){
@@ -2347,7 +2402,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='c753804d4899';
+const VERSION='44dc065ee797';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
