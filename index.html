@@ -132,6 +132,25 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ach .rw{font-size:13px;color:var(--gold);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .bar{height:6px;border-radius:3px;background:#3a424e;margin-top:4px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--gold)}
+/* account */
+.form{display:grid;gap:10px}
+.form label{display:grid;gap:4px;font-size:14px;color:var(--soft);font-weight:500}
+.form input{height:48px;border-radius:12px;border:1px solid var(--line);background:#14181d;color:var(--ink);padding:0 14px;font:inherit;font-size:17px;-webkit-user-select:text;user-select:text;touch-action:manipulation}
+.form input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.err{margin:0;color:#ff8b7d;font-size:14px;font-weight:700}
+.err:empty{display:none}
+.seg.two{grid-template-columns:1fr 1fr}
+.big:disabled{opacity:.6}
+.danger{background:var(--red);color:#fff}
+.who{display:flex;align-items:center;gap:12px}
+.who canvas{flex:none}
+.who b{font-size:22px;font-weight:800}
+.who small{display:block;color:var(--soft);font-size:13px}
+.badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:8px;background:var(--gold);color:#121519;font-size:12px;font-weight:800;vertical-align:4px}
+.del summary{cursor:pointer;color:var(--soft);font-size:14px;padding:6px 0}
+.del .form{margin-top:6px}
+#hAcc{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+#hAcc[hidden]{display:none}
 /* pop-up messages */
 #toasts{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);display:grid;gap:8px;pointer-events:none;width:min(420px,calc(100% - 24px))}
 .toast{background:var(--gold);color:#121519;border-radius:16px;padding:10px 14px;box-shadow:0 6px 0 rgba(0,0,0,.3);display:grid;gap:2px;animation:tin .35s ease-out}
@@ -148,7 +167,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 <div class="screen" id="home" hidden>
   <div class="panel" role="dialog" aria-labelledby="hh">
-    <header><span class="gems" data-gems></span><span class="grow"></span><button class="chip" id="hSound"></button></header>
+    <header><span class="gems" data-gems></span><span class="grow"></span><button class="chip" id="hAcc" hidden></button><button class="chip" id="hSound"></button></header>
     <div class="scroll">
       <div class="hero"><canvas id="hSkin" aria-hidden="true"></canvas><div><h1 id="hh">Airhockey</h1><p>Schieß den Puck ins Tor!</p></div></div>
       <button class="tile gold" id="goLiga"><span><b>Liga</b><small id="ligaSub"></small></span><i aria-hidden="true">›</i></button>
@@ -186,6 +205,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   </div>
 </div>
 
+<div class="screen" id="konto" hidden>
+  <div class="panel" role="dialog" aria-labelledby="kt">
+    <header><button class="chip" data-back>‹ Zurück</button><h2 id="kt">Account</h2><span class="gems" data-gems></span></header>
+    <div class="scroll" id="kBody"></div>
+  </div>
+</div>
+
 <div class="sheet" id="menu" hidden>
   <div class="card" role="dialog" aria-labelledby="mt">
     <h2 id="mt">Pause</h2>
@@ -211,7 +237,7 @@ const srand=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
 const cv=$('c'),ctx=cv.getContext('2d');
 const off=document.createElement('canvas'),oc=off.getContext('2d');
 const pauseBtn=$('pause'),menu=$('menu'),end=$('end');
-const screens={home:$('home'),liga:$('liga'),shop:$('shop'),erf:$('erf')};
+const screens={home:$('home'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto')};
 const home=[62,H-62]; // mallets start inside their goal crease
 let dpr=1,s=1,land=false,T=[1,0,0,1,0,0];
 
@@ -514,7 +540,129 @@ function fix(d){
   return s2;
 }
 let save=defSave();
-function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+function store(quiet){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}if(!quiet)queueSync()}
+
+/* ---------- accounts: one save for all devices (only on the website) ---------- */
+// The password never leaves the device: only a key derived from it (PBKDF2, 200 000 rounds) goes to the server.
+const SERVER='https://airhockey-konten.airhockey-konten.workers.dev/api/'; // the account server (Cloudflare Worker in ./server)
+const LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const API=LOCAL?location.origin+'/api/':location.hostname==='hockeygames79.github.io'?SERVER:'';
+const ACC_KEY='airhockey.konto',BASE_KEY='airhockey.basis',TE=new TextEncoder();
+const NAME_RE=/^[A-Za-z0-9ÄÖÜäöüß_-]{3,16}$/;
+let acc=null,base=defSave(),syncBusy=false,syncAgain=false,syncTimer=0,syncMsg='';
+const canon=x=>{const f=fix(x);for(const k of ['skins','anims','pins'])f[k].sort();return JSON.stringify(f)};
+const same=(a,b)=>canon(a)===canon(b);
+function keepAcc(){try{
+  if(acc){localStorage.setItem(ACC_KEY,JSON.stringify(acc));localStorage.setItem(BASE_KEY,JSON.stringify(base))}
+  else{localStorage.removeItem(ACC_KEY);localStorage.removeItem(BASE_KEY)}
+}catch(e){}}
+function loadAcc(){try{
+  const a=JSON.parse(localStorage.getItem(ACC_KEY)||'null');
+  if(a&&typeof a.name==='string'){acc={name:a.name,token:typeof a.token==='string'?a.token:null,admin:!!a.admin,rev:Number.isFinite(a.rev)?a.rev:0};base=fix(JSON.parse(localStorage.getItem(BASE_KEY)||'null'))}
+}catch(e){acc=null}}
+async function deriveKey(name,pw){
+  const k=await crypto.subtle.importKey('raw',TE.encode(pw),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:TE.encode('airhockey-konto-v1:'+name.toLowerCase()),iterations:200000,hash:'SHA-256'},k,256);
+  return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+async function api(path,method,body){
+  const h={};if(body)h['Content-Type']='application/json';if(acc&&acc.token)h.Authorization='Bearer '+acc.token;
+  let r;
+  try{r=await fetch(API+path,{method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'})}
+  catch(e){throw Object.assign(new Error('Keine Verbindung zum Server. Bist du online?'),{offline:true})}
+  let d={};try{d=await r.json()}catch(e){}
+  if(!r.ok&&r.status!==409)throw Object.assign(new Error(d.error||'Fehler '+r.status),{status:r.status});
+  return Object.assign(d,{status:r.status});
+}
+// three-way merge: the server's save plus everything that changed on this device since the last sync
+function merge(srv,loc,bas){
+  const m=fix(srv),add=(a,b,c)=>Math.max(0,a+b-c);
+  m.gems=add(srv.gems,loc.gems,bas.gems);
+  for(const k in m.st)m.st[k]=add(srv.st[k],loc.st[k],bas.st[k]);
+  for(const k of ['skins','anims','pins'])m[k]=[...new Set([...srv[k],...loc[k]])];
+  m.open=m.open.map((v,i)=>v||loc.open[i]);
+  Object.assign(m.beat,loc.beat);Object.assign(m.ach,loc.ach);
+  for(const k of ['skin','anim','pin','target','sound'])m[k]=loc[k]!==bas[k]?loc[k]:srv[k];
+  return fix(m);
+}
+// admin account: everything unlocked
+function adminFix(){
+  if(!acc||!acc.admin)return false;
+  let ch=false;
+  for(const [list,key] of [[SKINS,'skins'],[ANIMS,'anims'],[PINS,'pins']])for(const it of list)if(!it.hidden&&!save[key].includes(it.id)){save[key].push(it.id);ch=true}
+  if(save.open.some(v=>!v)){save.open=save.open.map(()=>true);ch=true}
+  return ch;
+}
+function setSync(st2){
+  syncMsg=st2;const el=$('kSync');
+  if(el)el.textContent={busy:'Speichert …',ok:'Gespeichert ✓',off:'Offline – wird später gespeichert'}[st2]||'Angemeldet';
+}
+function refresh(){
+  if(phase!=='start')return;
+  for(const k in screens)if(!screens[k].hidden){
+    if(k==='konto'&&document.activeElement&&document.activeElement.tagName==='INPUT')setSync(syncMsg);
+    else RENDER[k]();
+  }
+}
+function queueSync(){if(!acc||!acc.token||!API)return;clearTimeout(syncTimer);syncTimer=setTimeout(sync,1500)}
+async function sync(){
+  if(!acc||!acc.token||!API)return;
+  if(syncBusy){syncAgain=true;return}
+  syncBusy=true;setSync('busy');
+  try{
+    for(let i=0;i<5;i++){
+      const mine=JSON.parse(JSON.stringify(save)),changed=!same(mine,base);
+      const r=changed?await api('save','PUT',{save:mine,rev:acc.rev}):await api('save','GET');
+      if(typeof r.admin==='boolean')acc.admin=r.admin;
+      if(r.status===409||(!changed&&r.rev!==acc.rev)){
+        // another device saved in between: combine both
+        const srv=fix(r.save);save=merge(srv,save,base);base=srv;acc.rev=r.rev;
+        adminFix();store(true);keepAcc();refresh();
+        if(same(save,base))break;
+        continue;
+      }
+      if(changed){acc.rev=r.rev;base=fix(mine)}
+      keepAcc();
+      if(adminFix()){store(true);refresh();continue}
+      break;
+    }
+    setSync(same(save,base)?'ok':'busy');
+  }catch(e){
+    if(e.status===401){acc.token=null;keepAcc();setSync('');toast('<b>Bitte melde dich neu an</b><span>Dein Spielstand auf diesem Gerät bleibt erhalten.</span>');refresh()}
+    else setSync('off');
+  }finally{
+    syncBusy=false;
+    if(syncAgain){syncAgain=false;queueSync()}
+  }
+}
+async function doAuth(mode,name,pw,pw2){
+  name=name.trim();
+  if(!NAME_RE.test(name))throw new Error('Der Name braucht 3 bis 16 Zeichen: Buchstaben, Zahlen, _ oder -.');
+  if(pw.length<6)throw new Error('Das Passwort braucht mindestens 6 Zeichen.');
+  if(mode==='new'&&pw!==pw2)throw new Error('Die beiden Passwörter sind nicht gleich.');
+  const key=await deriveKey(name,pw),old=acc;
+  // progress on this device only goes along if it is guest progress or belongs to this same account
+  const mine=!old||old.name.toLowerCase()===name.toLowerCase();
+  acc=null; // ask without the old token
+  let r;
+  try{r=await api(mode==='new'?'register':'login','POST',mode==='new'?{name,key,save:mine?save:defSave()}:{name,key})}
+  catch(e){acc=old;throw e}
+  acc={name:r.name,token:r.token,admin:!!r.admin,rev:r.rev};
+  const srv=fix(r.save);
+  save=mode==='login'&&mine?merge(srv,save,old?base:defSave()):srv;base=srv;
+  adminFix();keepAcc();store();
+}
+async function doLogout(){
+  await sync();
+  if(!same(save,base))throw new Error('Dein Spielstand ist noch nicht gespeichert. Geh online und versuch es nochmal.');
+  try{await api('logout','POST',{})}catch(e){}
+  acc=null;base=defSave();save=defSave();store(true);keepAcc();
+}
+async function doDelete(pw){
+  const key=await deriveKey(acc.name,pw);
+  await api('delete','POST',{key});
+  acc=null;base=defSave();save=defSave();store(true);keepAcc();
+}
 
 /* ---------- game state ---------- */
 let st={score:[0,0],mode:'two',ai:false,qi:1,li:0,oi:0,L:aiAt(2),oppSkin:'blau',oppAnim:'std',oppPin:'std',oppName:'',deficit:0};
@@ -890,6 +1038,7 @@ function renderHome(){
   $('ligaSub').innerHTML=ligaInfo();
   $('erfSub').textContent=`${Object.keys(save.ach).length} von ${ACH.length} geschafft`;
   $('hSound').textContent=save.sound?'Ton: an':'Ton: aus';
+  $('hAcc').hidden=!API;$('hAcc').textContent=acc&&acc.token?'👤 '+acc.name:'Anmelden';
   paintMallet($('hSkin'),save.skin,64);
 }
 function renderLiga(){
@@ -988,7 +1137,35 @@ function renderErf(){
       (!got&&a.goal>1?`<span class="bar"><i style="width:${v/a.goal*100}%"></i></span><small>${v} von ${a.goal}</small>`:'')+`</span></div>`;
   }).join('');
 }
-const RENDER={home:renderHome,liga:renderLiga,shop:renderShop,erf:renderErf};
+let kMode='login';
+function renderKonto(){
+  syncGems();
+  const b=$('kBody');
+  if(acc&&acc.token){
+    b.innerHTML=`<div class="who"><canvas id="kSkin" aria-hidden="true"></canvas><div><b id="kWho"></b>${acc.admin?'<span class="badge">Admin</span>':''}<small id="kSync"></small></div></div>`+
+      `<p class="hint">Dein Spielstand wird automatisch gespeichert. Melde dich auf einem anderen Gerät mit demselben Namen und Passwort an, dann hast du dort alles auch.</p>`+
+      (acc.admin?`<p class="hint">Admin-Modus: Alle Skins, Pins, Tor-Animationen und Ligen sind freigeschaltet.</p>`:'')+
+      `<p class="err" id="kErr" role="alert"></p><button class="big alt" id="kOut">Abmelden</button>`+
+      `<p class="hint">Beim Abmelden wird dieses Gerät zurückgesetzt. Im Account bleibt alles gespeichert.</p>`+
+      `<details class="del"><summary>Account löschen</summary><form id="kDel" class="form" novalidate><label>Passwort zur Bestätigung<input id="kDelPw" type="password" autocomplete="current-password" maxlength="64"></label>`+
+      `<p class="err" id="kDelErr" role="alert"></p><button class="big danger" type="submit">Account für immer löschen</button></form></details>`;
+    $('kWho').textContent=acc.name;setSync(syncMsg);paintMallet($('kSkin'),save.skin,48);
+  }else{
+    const nw=kMode==='new';
+    b.innerHTML=(acc?`<p class="hint">Du warst als <b id="kOld"></b> angemeldet. Bitte melde dich neu an.</p>`:'')+
+      `<div class="seg two" id="kTabs"><button data-m="login" aria-pressed="${!nw}">Anmelden</button><button data-m="new" aria-pressed="${nw}">Neuer Account</button></div>`+
+      `<form id="kForm" class="form" novalidate>`+
+      `<label>Benutzername<input id="kName" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16"></label>`+
+      `<label>Passwort<input id="kPw" type="password" autocomplete="${nw?'new-password':'current-password'}" maxlength="64"></label>`+
+      (nw?`<label>Passwort nochmal<input id="kPw2" type="password" autocomplete="new-password" maxlength="64"></label>`:'')+
+      `<p class="err" id="kErr" role="alert"></p><button class="big" type="submit" id="kGo">${nw?'Account erstellen':'Anmelden'}</button></form>`+
+      (nw?`<p class="hint">Name: 3 bis 16 Zeichen (Buchstaben, Zahlen, _ oder -), am besten nicht dein echter Name. Passwort: mindestens 6 Zeichen. Nimm keins, das du schon woanders benutzt, und merk es dir gut: Es kann nicht zurückgesetzt werden. Dein bisheriger Spielstand kommt mit in den Account.</p>`
+        :`<p class="hint">Nach dem Anmelden hast du deinen Spielstand auf allen Geräten. Was du auf diesem Gerät schon gespielt hast, kommt dazu.</p>`)+
+      (acc?`<button class="chip" id="kForget">Anderen Account benutzen</button><p class="hint">Dann wird dieses Gerät zurückgesetzt. Was hier noch nicht gespeichert war, geht verloren.</p>`:'');
+    if(acc){$('kOld').textContent=acc.name;$('kName').value=acc.name}
+  }
+}
+const RENDER={home:renderHome,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto};
 function reset(){
   st.score=[0,0];st.deficit=0;scorer=0;flash=[0,0];fx.p=[];fx.e=[];
   Object.assign(puck,{x:W/2,y:HALF,vx:0,vy:0,on:true,pow:1,fire:0});
@@ -1055,6 +1232,35 @@ $('goLiga').addEventListener('click',()=>show('liga'));
 $('goShop').addEventListener('click',()=>{shopSel=null;pLast='';show('shop')});
 $('goErf').addEventListener('click',()=>show('erf'));
 $('hSound').addEventListener('click',()=>{save.sound=!save.sound;store();renderHome()});
+$('hAcc').addEventListener('click',()=>{kMode='login';show('konto')});
+$('kBody').addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.parentElement&&t.parentElement.id==='kTabs'){kMode=t.dataset.m;renderKonto();$('kName').focus();return}
+  if(t.id==='kForget'){acc=null;base=defSave();save=defSave();store(true);keepAcc();renderKonto();return}
+  if(t.id==='kOut'){
+    t.disabled=true;t.textContent='Speichert …';
+    try{await doLogout();toast('<b>Abgemeldet</b><span>Dein Spielstand ist im Account gespeichert.</span>');show('home')}
+    catch(err){$('kErr').textContent=err.message;t.disabled=false;t.textContent='Abmelden'}
+  }
+});
+$('kBody').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=e.target,btn=f.querySelector('button[type=submit]'),label=btn.textContent;
+  btn.disabled=true;btn.textContent='Einen Moment …';
+  try{
+    if(f.id==='kForm'){
+      await doAuth(kMode,$('kName').value,$('kPw').value,kMode==='new'?$('kPw2').value:'');
+      toast(`<b>${kMode==='new'?'Account erstellt':'Angemeldet'}</b><span>Hallo ${acc.name}! Dein Spielstand ist jetzt auf allen Geräten.</span>`,'buy');
+      checkAch();show('home');
+    }else if(f.id==='kDel'){
+      await doDelete($('kDelPw').value);
+      toast('<b>Account gelöscht</b><span>Alle Daten auf dem Server sind weg.</span>');show('home');
+    }
+  }catch(err){
+    const el=f.querySelector('.err');if(el)el.textContent=err.message;
+    btn.disabled=false;btn.textContent=label;
+  }
+});
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>show('home')));
 $('ligaList').addEventListener('click',e=>{
   const o=e.target.closest('.opp');
@@ -1100,16 +1306,18 @@ document.addEventListener('keydown',e=>{
   if(phase==='paused')closeMenu();else openMenu();
 });
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
-document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden&&(phase==='play'||phase==='goal'))openMenu()});
+document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden&&(phase==='play'||phase==='goal'))openMenu();if(!document.hidden)sync()});
 
 function start(d){
   let ls=null;
   try{ls=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   save=fix(ls||(d&&typeof d==='object'&&'gems' in d?d:null));
   if(d&&!ls&&[5,7,10].includes(+d.target))save.target=+d.target;
+  loadAcc();adminFix();
   layout();
   show('home');
   checkAch();
+  sync();
   if(document.fonts&&document.fonts.load)document.fonts.load(`800 40px Rubik`).catch(()=>{});
   requestAnimationFrame(loop);
 }
