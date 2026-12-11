@@ -376,6 +376,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .prow.got{opacity:.75}
 .prow .pp{width:48px;height:48px;display:grid;place-items:center;flex:none}
 .prow .pp .sw{width:40px;height:40px}
+.prow .pp .pttl{color:#ffd34d}.prow .pp .pttl .ico{width:24px;height:24px}
 .prow .pgem .gem{width:30px;height:27px}
 .prow .tx{flex:1;display:grid;gap:2px;min-width:0}
 .prow .tx b{font-weight:800;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
@@ -932,6 +933,33 @@ const P={
       c.save();c.translate(x,y);c.rotate(a+sg*Math.PI/2+sg*.5);c.beginPath();c.ellipse(0,0,r*.06,r*.15,0,0,TAU);c.fill();c.restore()}
     c.fillStyle=gd;starPath(c,0,-r*.62,r*.13,5,.45);c.fill();
     c.font=`800 ${r*.62}px Rubik, sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=gd;c.fillText('S1',0,r*.07)},
+  orca:()=>(c,r)=>{c.save();c.beginPath();c.arc(0,0,r,0,TAU);c.clip();
+    const g=c.createLinearGradient(0,-r,0,r);g.addColorStop(0,'#1a7fb0');g.addColorStop(1,'#063a5c');c.fillStyle=g;c.fillRect(-r,-r,2*r,2*r);
+    c.fillStyle='rgba(200,240,255,.35)';for(const [x,y,z] of [[.62,-.62,.05],[.74,-.44,.035],[.5,-.78,.03],[-.6,.62,.04]])dot(c,x*r,y*r,z*r*2);
+    const X=v=>v*r;
+    // body seen from the side, swimming to the right, with the tail on the left
+    const body=()=>{c.beginPath();c.moveTo(X(.74),X(.06));c.bezierCurveTo(X(.72),X(-.26),X(.25),X(-.36),X(-.28),X(-.2));c.bezierCurveTo(X(-.48),X(-.14),X(-.6),X(-.06),X(-.66),X(-.02));
+      c.lineTo(X(-.9),X(-.26));c.quadraticCurveTo(X(-.8),X(.02),X(-.92),X(.24));c.lineTo(X(-.64),X(.08));
+      c.bezierCurveTo(X(-.4),X(.24),X(.25),X(.36),X(.74),X(.06));c.closePath()};
+    c.fillStyle='#0b0d12';body();c.fill();
+    c.beginPath();c.moveTo(X(-.02),X(-.3));c.quadraticCurveTo(X(-.06),X(-.6),X(-.2),X(-.82));c.quadraticCurveTo(X(.12),X(-.6),X(.2),X(-.32));c.closePath();c.fill();
+    c.save();body();c.clip();c.fillStyle='#f4f8fb';c.beginPath();c.ellipse(X(.22),X(.3),X(.56),X(.17),-.08,0,TAU);c.fill();
+    c.beginPath();c.ellipse(X(.4),X(-.1),X(.15),X(.06),-.25,0,TAU);c.fill();
+    c.fillStyle='rgba(185,195,208,.8)';c.beginPath();c.ellipse(X(-.17),X(-.22),X(.17),X(.05),.15,0,TAU);c.fill();c.restore();
+    c.fillStyle='#0b0d12';c.beginPath();c.ellipse(X(.24),X(.2),X(.13),X(.05),.7,0,TAU);c.fill();
+    c.restore();c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=r*.05;c.beginPath();c.arc(0,0,r*.95,0,TAU);c.stroke()},
+  jelly:()=>(c,r)=>{c.save();c.beginPath();c.arc(0,0,r,0,TAU);c.clip();
+    const g=c.createRadialGradient(0,-r*.1,0,0,0,r);g.addColorStop(0,'#1d2a78');g.addColorStop(1,'#060a2a');c.fillStyle=g;c.fillRect(-r,-r,2*r,2*r);
+    c.fillStyle='rgba(140,220,255,.35)';for(const [x,y,z] of [[-.62,-.5,.05],[.66,-.3,.04],[-.5,.55,.035],[.55,.62,.05],[.1,-.85,.03]])dot(c,x*r,y*r,z*r*2);
+    c.shadowColor='#ff7be5';c.shadowBlur=r*.35;c.lineCap='round';
+    for(let i=0;i<5;i++){const x0=(-.36+i*.18)*r;c.strokeStyle=i%2?'rgba(255,170,240,.9)':'rgba(170,140,255,.9)';c.lineWidth=r*.055;c.beginPath();c.moveTo(x0,r*.05);
+      for(let t=1;t<=6;t++)c.lineTo(x0+Math.sin(t*1.3+i)*r*.07,r*.05+t*r*.12);c.stroke()}
+    const b=c.createRadialGradient(0,-r*.2,r*.05,0,-r*.05,r*.6);b.addColorStop(0,'#ffe3fb');b.addColorStop(.5,'#ff8be8');b.addColorStop(1,'#b46bff');
+    c.fillStyle=b;c.beginPath();c.moveTo(-r*.52,r*.08);c.bezierCurveTo(-r*.55,-r*.55,r*.55,-r*.55,r*.52,r*.08);
+    for(let i=0;i<=6;i++)c.quadraticCurveTo(r*(.52-i*.173+.087),r*.2,r*(.52-(i+1)*.173),r*.08);c.closePath();c.fill();
+    c.shadowBlur=0;c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.ellipse(-r*.17,-r*.25,r*.12,r*.06,-.5,0,TAU);c.fill();
+    c.restore();const gd=c.createLinearGradient(-r,-r,r,r);gd.addColorStop(0,'#8a6510');gd.addColorStop(.5,'#ffe9a0');gd.addColorStop(1,'#b88a1e');
+    c.strokeStyle=gd;c.lineWidth=r*.08;c.beginPath();c.arc(0,0,r*.92,0,TAU);c.stroke()},
   bolt:()=>(c,r)=>{disc(c,r,'#1b1f4b');c.strokeStyle='#ffd34d';c.lineWidth=r*.08;c.beginPath();c.arc(0,0,r*.86,0,TAU);c.stroke();
     poly(c,[[.15,-.75],[-.35,.08],[-.02,.08],[-.18,.75],[.38,-.12],[.05,-.12]].map(([x,y])=>[x*r,y*r]),'#ffd34d')},
 };
@@ -970,6 +998,8 @@ const SKINS=[
   {id:'nordlicht',name:'Nordlicht',pass:'s1',lvl:10,p:P.aurora()},
   {id:'frostkrone',name:'Frostkrone',pass:'s1',lvl:25,p:P.crown()},
   {id:'champ1',name:'Saison-1-Champion',pass:'s1',lvl:30,p:P.champ1()},
+  {id:'orca',name:'Orca',pass:'s2',lvl:10,p:P.orca()},
+  {id:'leuchtqualle',name:'Leuchtqualle',pass:'s2',lvl:30,p:P.jelly()},
   {id:'blau',name:'Klassik Blau',hidden:true,p:P.plain('#2563eb','#1a44a8')},
   {id:'hellblau',name:'Hellblau',hidden:true,p:P.plain('#60a5fa','#1d4ed8')},
   {id:'orange',name:'Orange',hidden:true,p:P.plain('#fb923c','#c2410c')},
@@ -993,11 +1023,13 @@ function wkGet(id){
 }
 const skinOf=id=>SK[id]||wkGet(id)||SK.rot;
 // the free season pass: points from every game, 30 levels with rewards
-const PASS_SEASONS=[{id:'s1',name:'Saison 1',from:'2027-01-01',to:'2027-02-28'}];
+const PASS_SEASONS=[{id:'s1',name:'Saison 1',from:'2027-01-01',to:'2027-02-28'},{id:'s2',name:'Saison 2 · Ozean',from:'2027-03-01',to:'2027-04-30'}];
 const PASS_M=Object.fromEntries(PASS_SEASONS.map(x=>[x.id,x]));
 const PASS_XP=200,PASS_MAX=30;
-const PASS_ITEMS={s1:{5:['puck','sternschnuppe'],10:['skin','nordlicht'],15:['anim','eisblitz'],20:['table','eispalast'],25:['skin','frostkrone'],30:['skin','champ1']}};
-function passReward(sid,n){const it=(PASS_ITEMS[sid]||{})[n]||null;return {g:n===PASS_MAX?100:it?0:10+5*Math.floor((n-1)/5),item:it}}
+const PASS_ITEMS={s1:{5:['puck','sternschnuppe'],10:['skin','nordlicht'],15:['anim','eisblitz'],20:['table','eispalast'],25:['skin','frostkrone'],30:['skin','champ1']},
+  s2:{5:['puck','perle'],10:['skin','orca'],15:[['anim','riesenwelle'],['title','wellenreiter']],20:['pin','hai'],25:['table','tiefsee'],30:[['skin','leuchtqualle'],['title','ozeanchamp']]}};
+// one level can give several things (e.g. a goal animation and a title)
+function passReward(sid,n){const x=(PASS_ITEMS[sid]||{})[n],items=!x?[]:Array.isArray(x[0])?x:[x];return {g:n===PASS_MAX?100:items.length?0:10+5*Math.floor((n-1)/5),items}}
 const passLvl=xp=>Math.min(PASS_MAX,Math.floor(xp/PASS_XP));
 // pins: the mallet itself. r = size, pow = extra power on a strike, spd = top speed; g/k/t are the 1–5 bars in the shop
 const PINS=[
@@ -1008,6 +1040,7 @@ const PINS=[
   {id:'rakete',name:'Rakete',price:250,r:31,pow:1.35,spd:1.2,g:2,k:5,t:4,desc:'Harte Schüsse mit Feuerschweif.'},
   {id:'magnet',name:'Magnet',price:300,r:34,pow:1.05,spd:1,mag:1,g:3,k:3,t:3,desc:'Zieht langsame Pucks in deiner Hälfte an.'},
   {id:'titan',name:'Titan',ach:'gold',r:40,pow:1.3,spd:1.1,g:4,k:5,t:4,desc:'Groß, stark und schnell.'},
+  {id:'hai',name:'Hai',pass:'s2',lvl:20,r:30,pow:1.25,spd:1.3,wet:1,g:2,k:4,t:5,desc:'Klein und sehr schnell, schießt hart und zieht einen Wasserschweif.'},
 ];
 const PN=Object.fromEntries(PINS.map(x=>[x.id,x]));
 // pucks: each paints the top of the puck (radius r, centre 0,0)
@@ -1050,6 +1083,10 @@ const PUCKS=[
   {id:'wasserball',name:'Wasserball',lim:'so27',price:80,p:(c,r)=>{const cols=['#e63946','#ffffff','#1d70d6','#ffd23f','#ffffff','#2a9d4f'];
     for(let i=0;i<6;i++){c.fillStyle=cols[i];c.beginPath();c.moveTo(0,0);c.arc(0,0,r,i*TAU/6-Math.PI/2,(i+1)*TAU/6-Math.PI/2);c.closePath();c.fill()}
     c.fillStyle='#ffffff';dot(c,0,0,r*.2);c.strokeStyle='rgba(0,0,0,.12)';c.lineWidth=r*.04;c.beginPath();c.arc(0,0,r*.2,0,TAU);c.stroke()}},
+  {id:'perle',name:'Perle',pass:'s2',lvl:5,glow:'#e9dcff',p:(c,r)=>{const g=c.createRadialGradient(-r*.35,-r*.35,0,0,0,r);g.addColorStop(0,'#ffffff');g.addColorStop(.45,'#f1ecf7');g.addColorStop(.8,'#d6cbe6');g.addColorStop(1,'#a99cc4');disc(c,r,g);
+    c.save();c.beginPath();c.arc(0,0,r,0,TAU);c.clip();c.globalAlpha=.35;
+    for(const [col,o] of [['#ffb3d9',.15],['#a0e7ff',.32],['#d4ffb0',.5]]){c.strokeStyle=col;c.lineWidth=r*.12;c.beginPath();c.arc(r*.2,r*.25,r*(.55+o),Math.PI*1.05,Math.PI*1.6);c.stroke()}
+    c.restore();c.globalAlpha=1;c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.ellipse(-r*.32,-r*.38,r*.2,r*.12,-.6,0,TAU);c.fill();dot(c,r*.35,r*.3,r*.06)}},
   {id:'sternschnuppe',name:'Sternschnuppe',pass:'s1',lvl:5,glow:'#ffd34d',p:(c,r)=>{const g=c.createRadialGradient(-r*.3,-r*.3,0,0,0,r);g.addColorStop(0,'#2b3f8f');g.addColorStop(1,'#0b1235');disc(c,r,g);
     c.strokeStyle='rgba(255,211,77,.65)';c.lineCap='round';for(const [o,w] of [[-.18,.09],[0,.12],[.18,.07]]){c.lineWidth=r*w;c.beginPath();c.moveTo(-r*.85,r*(.6+o));c.lineTo(-r*.05,r*(.05+o*.4));c.stroke()}
     c.fillStyle='#ffd34d';starPath(c,r*.18,-r*.12,r*.46,5,.45);c.fill();c.fillStyle='#fff6cf';starPath(c,r*.18,-r*.12,r*.2,5,.45);c.fill()}},
@@ -1112,6 +1149,21 @@ function beachPaint(c){const g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,
   c.fillStyle='#ff7f50';for(const [x,y] of [[118,180],[378,630]]){starPath(c,x,y,16,5,.42);c.fill()}
   c.fillStyle='#fff3e0';for(const [x,y] of [[392,214],[124,606],[300,96]]){c.beginPath();c.arc(x,y,9,Math.PI,0);c.closePath();c.fill()}}
 // falling snow over a table (drawn every frame, in table units)
+function deepPaint(c){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a4f73');g.addColorStop(.5,'#06324f');g.addColorStop(1,'#0a4f73');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.save();c.globalCompositeOperation='lighter';for(const [x,w,a] of [[.18,70,.07],[.42,110,.05],[.7,80,.07],[.9,60,.05]]){const l=c.createLinearGradient(0,0,0,H);l.addColorStop(0,`rgba(180,240,255,${a})`);l.addColorStop(.5,`rgba(180,240,255,${a*.5})`);l.addColorStop(1,`rgba(180,240,255,${a})`);
+    c.fillStyle=l;c.beginPath();c.moveTo(x*W-w*.3,0);c.lineTo(x*W+w*.3,0);c.lineTo(x*W+w*.9-60,H);c.lineTo(x*W-w*.9-60,H);c.closePath();c.fill()}c.restore();
+  const R=srand(83);
+  const weed=(x,y,h,dir,col)=>{c.strokeStyle=col;c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(x,y);for(let t=1;t<=8;t++)c.lineTo(x+Math.sin(t*.9+x)*12,y+dir*t*h/8);c.stroke()};
+  for(const [x,y,dir] of [[22,0,1],[40,0,1],[W-26,0,1],[W-44,0,1],[24,H,-1],[44,H,-1],[W-24,H,-1],[W-46,H,-1]])weed(x,y,70+R()*60,dir,R()<.5?'#1f8a5b':'#2fa36d');
+  const coral=(x,y,dir,col)=>{c.strokeStyle=col;c.lineWidth=6;c.lineCap='round';const br=(x0,y0,a,l,d)=>{if(d>3)return;const x1=x0+Math.cos(a)*l,y1=y0+Math.sin(a)*l;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();br(x1,y1,a-.45,l*.7,d+1);br(x1,y1,a+.45,l*.7,d+1)};br(x,y,dir*-Math.PI/2,26,0)};
+  coral(78,0,-1,'#ff7b9c');coral(W-82,H,1,'#ff9f5a');coral(W-90,0,-1,'#c77dff');coral(84,H,1,'#ff7b9c');
+  const fish=(x,y,s,col,f)=>{c.save();c.translate(x,y);c.scale(f*s,s);c.fillStyle=col;c.beginPath();c.ellipse(0,0,12,6,0,0,TAU);c.fill();c.beginPath();c.moveTo(-10,0);c.lineTo(-19,-7);c.lineTo(-19,7);c.closePath();c.fill();c.fillStyle='#06324f';dot(c,6,-1.5,1.4);c.restore()};
+  for(let i=0;i<9;i++)fish(30+R()*(W-60),40+R()*(H-80),.6+R()*.5,'rgba(120,210,240,.22)',R()<.5?1:-1);
+  c.fillStyle='rgba(255,255,255,.14)';for(let i=0;i<40;i++)dot(c,R()*W,R()*H,.8+R()*1.4)}
+function drawBubbles(c,gt){c.save();rr(c,0,0,W,H,RC);c.clip();c.lineWidth=1.4;
+  for(let i=0;i<30;i++){const sp=22+(i*29%26),y=H+10-((i*83.1+gt*sp)%(H+20)),x=(i*61.3)%W+Math.sin(gt*1.3+i)*9,z=2+(i%4)*1.3;
+    c.globalAlpha=.35+(i%3)*.12;c.strokeStyle='#bff3ff';c.beginPath();c.arc(x,y,z,0,TAU);c.stroke();c.fillStyle='#ffffff';dot(c,x-z*.35,y-z*.35,z*.25)}
+  c.globalAlpha=1;c.restore()}
 function drawSnow(c,gt){c.save();rr(c,0,0,W,H,RC);c.clip();c.fillStyle='#ffffff';
   for(let i=0;i<48;i++){const sp=16+(i*37%23),y=((i*97.3+gt*sp)%(H+20))-10,x=(i*53.7)%W+Math.sin(gt*.8+i)*14;c.globalAlpha=.5+(i%5)*.1;dot(c,x,y,1.4+(i%4)*.5)}
   c.globalAlpha=1;c.restore()}
@@ -1125,6 +1177,7 @@ const TABLES=[
   {id:'weltraum',name:'Weltraum',price:200,paint:spacePaint,dark:1,ink:'#cfd8ff',rail:['#1b1a3a','#0b0a1c']},
   {id:'lava',name:'Lavafeld',ach:'treue',paint:lavaPaint,dark:1,glow:1,ink:'#ffb02e',rail:['#3a0a00','#160400']},
   {id:'gold',name:'Gold',ach:'golden',paint:goldPaint,ink:'#6e4f0a',dots:'rgba(110,79,10,.22)',rail:['#8a6510','#4a3608']},
+  {id:'tiefsee',name:'Tiefsee',pass:'s2',lvl:25,paint:deepPaint,dark:1,bubbles:1,ink:'#8fe3ff',dots:'rgba(255,255,255,.06)',rail:['#1f6f8b','#0b3a4f']},
   {id:'eispalast',name:'Eispalast',pass:'s1',lvl:20,paint:palacePaint,ink:'#2a6fb0',dots:'rgba(60,120,170,.16)',rail:['#f4fbff','#8fb8d8']},
   {id:'winternacht',name:'Winternacht',lim:'w26',price:150,paint:winterPaint,dark:1,snow:1,ink:'#bfe0ff',dots:'rgba(255,255,255,.07)',rail:['#f2f7fb','#a9c0d6']},
   {id:'fruehling',name:'Frühlingswiese',lim:'o27',price:150,paint:springPaint,ink:'#4f9a35',dots:'rgba(60,120,40,.14)',rail:['#ffd6e7','#e48fb4']},
@@ -1258,6 +1311,8 @@ function updFX(f,dt){
 }
 const SHAPE={
   dot:(c,q)=>{c.fillStyle=q.col;dot(c,q.x,q.y,q.size)},
+  bubble:(c,q)=>{c.strokeStyle=q.col;c.lineWidth=Math.max(1,q.size*.25);c.beginPath();c.arc(q.x,q.y,q.size,0,TAU);c.stroke();c.fillStyle='rgba(255,255,255,.8)';dot(c,q.x-q.size*.35,q.y-q.size*.35,q.size*.25)},
+  drop:(c,q)=>{c.save();c.translate(q.x,q.y);c.rotate(Math.atan2(q.vy,q.vx)-Math.PI/2);c.fillStyle=q.col;c.beginPath();c.arc(0,0,q.size,0,Math.PI);c.lineTo(0,-q.size*2.2);c.closePath();c.fill();c.restore()},
   smoke:(c,q)=>{c.fillStyle=q.col;c.globalAlpha*=.4;dot(c,q.x,q.y,q.size)},
   rect:(c,q)=>{c.save();c.translate(q.x,q.y);c.rotate(q.rot);c.scale(1,Math.cos(q.t*q.fl));c.fillStyle=q.col;c.fillRect(-q.size,-q.size*.6,q.size*2,q.size*1.2);c.restore()},
   square:(c,q)=>{const z=Math.max(3,Math.round(q.size/3)*3);c.fillStyle=q.col;c.fillRect(Math.round(q.x/6)*6-z/2,Math.round(q.y/6)*6-z/2,z,z)},
@@ -1371,6 +1426,16 @@ const ANIMS=[
     ring(f,x,y,{dur:.7,r1:260,col:'#ffd34d',w:10});
     burst(f,x,y,d,28,{cols:['#e5383b','#1f8a4c','#2563eb','#b14dff'],shape:'gift',v:[250,850],s:[8,13],l:[1.4,2.1],drag:2,vr:4,spread:1.2});
     burst(f,x,y,d,44,{cols:['#ffd34d','#fff4b0','#ffffff'],shape:'star',v:[200,950],s:[3,7],l:[.8,1.4],drag:2.2,vr:5,spread:1.4})}},
+  {id:'riesenwelle',name:'Riesenwelle',pass:'s2',lvl:15,cols:['#0077b6','#48cae4','#ffffff'],play(f,x,y,d){
+    tint(f,d,'#03304d',1.8,.55);
+    // a big wave rolls from the goal over the half of the table, with a white foam crest
+    addE(f,{dur:1.5,draw(c,k){const e=1-(1-k)*(1-k),front=y+d*e*(HALF+120),a=k<.75?1:(1-k)/.25;c.globalAlpha=a;
+      const gw=c.createLinearGradient(0,y,0,front);gw.addColorStop(0,'rgba(0,119,182,.75)');gw.addColorStop(1,'rgba(72,202,228,.85)');c.fillStyle=gw;
+      c.beginPath();c.moveTo(-RAIL,y);for(let X=-RAIL;X<=W+RAIL;X+=12)c.lineTo(X,front-d*Math.sin(X/38+k*9)*16);c.lineTo(W+RAIL,y);c.closePath();c.fill();
+      c.strokeStyle='#ffffff';c.lineWidth=9;c.lineCap='round';c.beginPath();for(let X=-RAIL;X<=W+RAIL;X+=12){const Y=front-d*Math.sin(X/38+k*9)*16;X>-RAIL?c.lineTo(X,Y):c.moveTo(X,Y)}c.stroke()}});
+    ring(f,x,y,{dur:.6,r1:240,col:'#ffffff',w:10});
+    burst(f,x,y,d,40,{cols:['#ffffff','#caf0f8','#90e0ef','#48cae4'],shape:'drop',v:[300,1000],s:[3,6],l:[.7,1.3],drag:1.6,spread:1.4});
+    burst(f,x,y,d,30,{cols:['#ffffff','#bff3ff'],shape:'bubble',v:[80,420],s:[4,9],l:[1.2,2],drag:1.4,spread:1.6})}},
   {id:'eisblitz',name:'Eisblitz',pass:'s1',lvl:15,cols:['#e9f8ff','#5ac8fa','#2a6fb0'],play(f,x,y,d){
     tint(f,d,'#bfe9ff',1.2,.55);
     ring(f,x,y,{dur:.45,r1:200,col:'#ffffff',w:12});ring(f,x,y,{dur:.8,r1:330,col:'#5ac8fa',w:6});
@@ -1469,6 +1534,8 @@ const TITLES=[
   {id:'silbersieger',name:'Silber-Sieger',how:'Besieg alle Gegner der Silber-Liga.',ok:()=>beaten(1)>=4},
   {id:'goldsieger',name:'Gold-Sieger',how:'Besieg alle Gegner der Gold-Liga.',ok:()=>beaten(2)>=4},
   {id:'eiskoenig',name:'Eiskönig-Bezwinger',how:'Besieg den Eiskönig in der Diamant-Liga.',ok:()=>!!save.beat.l3o3},
+  {id:'wellenreiter',name:'Wellenreiter',pass:'s2',lvl:15,how:'Gibt es nur im Saison-Pass: Saison 2 (1. März bis 30. April 2027), Stufe 15.',ok:()=>false},
+  {id:'ozeanchamp',name:'Ozean-Champion',pass:'s2',lvl:30,how:'Gibt es nur im Saison-Pass: Saison 2 (1. März bis 30. April 2027), Stufe 30.',ok:()=>false},
   {id:'saison1',name:'Saison-1-Held',how:'Erreiche Stufe 30 im Saison-Pass (Saison 1).',ok:()=>save.pass.s==='s1'&&passLvl(save.pass.xp)>=PASS_MAX},
   {id:'scharfschuetze',name:'Scharfschütze',how:'Hol 40 Punkte im Zielscheiben-Training.',ok:()=>save.trb.ziel>=40},
   {id:'torwartwand',name:'Torwart-Wand',how:'Halte 30 Schüsse im Torwart-Training.',ok:()=>save.trb.torwart>=30},
@@ -1658,6 +1725,7 @@ function adminFix(){
   let ch=false;
   for(const [list,key] of [[SKINS,'skins'],[ANIMS,'anims'],[PINS,'pins'],[PUCKS,'pucks'],[TABLES,'tables']])for(const it of list)if(!it.hidden&&!save[key].includes(it.id)){save[key].push(it.id);ch=true}
   if(save.open.some(v=>!v)){save.open=save.open.map(()=>true);ch=true}
+  for(const t of TITLES)if(t.pass&&!save.titles.includes(t.id)){save.titles.push(t.id);ch=true}
   return ch;
 }
 function setSync(st2){
@@ -1746,7 +1814,7 @@ async function doDelete(pw){
 let st={score:[0,0],mode:'two',ai:false,qi:1,li:0,oi:0,L:aiAt(2),oppSkin:'blau',oppAnim:'std',oppPin:'std',oppName:'',deficit:0,
   clock:null,golden:false,party:false,pw:[],item:null,itemT:0,pmsg:null,rep:null,kmh:0,hue:0};
 // last: which mallet touched it last; bank: it bounced off a side wall since then; topV: its top speed since then
-const newPuck=o=>Object.assign({x:W/2,y:HALF,vx:0,vy:0,on:true,pow:1,fire:0,rot:0,spin:0,topV:0,last:null,bank:false},o);
+const newPuck=o=>Object.assign({x:W/2,y:HALF,vx:0,vy:0,on:true,pow:1,fire:0,wet:0,rot:0,spin:0,topV:0,last:null,bank:false},o);
 const pucks=[newPuck()]; // a second puck only comes with the power-up "Doppel-Puck"
 let puck=pucks[0];
 const rec=[]; // the last moments of play, for the slow-motion replay
@@ -1757,7 +1825,7 @@ const newBot=()=>({t:0,aT:0,gx:null,eo:0,T:0,stuck:0,px:0,py:0,next:null,idle:0}
 // ctl: who moves it: 'touch' (a finger on this device), 'bot' (the computer), 'net' (a player online)
 const ALL=[0,1,2,3].map(i=>({i,k:i%2,ctl:'touch',skin:'rot',x:W/2,y:HALF,tx:W/2,ty:HALF,ptx:W/2,pty:HALF,sx:W/2,sy:HALF,lx:W/2,ly:HALF,vx:0,vy:0,svx:0,svy:0,id:null,max:0,mode:'free',r:RM,r0:RM,pow:1,spd:1,spd0:1,mag:false,pin:'std',b:newBot(),L:null}));
 let mal=ALL.slice(0,2),me=ALL[0]; // me: the computer mallet that is thinking right now
-function setPin(m,id){const p=PN[id]||PN.std;Object.assign(m,{pin:p.id,r:p.r,r0:p.r,pow:p.pow,spd:p.spd,spd0:p.spd,mag:!!p.mag})}
+function setPin(m,id){const p=PN[id]||PN.std;Object.assign(m,{pin:p.id,r:p.r,r0:p.r,pow:p.pow,spd:p.spd,spd0:p.spd,mag:!!p.mag,wet:!!p.wet})}
 let phase='start',before='ready',msgT=0,scorer=0,flash=[0,0],sndT=0,last=0,ac=null;
 
 function layout(){
@@ -1850,6 +1918,7 @@ function hitM(m){
   puck.vx+=(j+extra)*nx+.08*vt*ny;puck.vy+=(j+extra)*ny-.08*vt*nx;
   m.vx-=j*im*nx;m.vy-=j*im*ny;
   if(m.pow>=1.3&&push>450)puck.fire=Math.max(puck.fire,.5);
+  if(m.wet&&push>320)puck.wet=Math.max(puck.wet||0,.6);
   puck.last=m.k;puck.lm=m.i;puck.bank=false;puck.topV=0;puck.hits=(puck.hits||0)+1;puck.spin=clamp(puck.spin*.3+vt*.012,-14,14);
   return imp;
 }
@@ -2060,7 +2129,7 @@ function collect(it,p){
 function serve(){
   const c=1-scorer;
   pucks.length=1;puck=pucks[0];rec.length=0;st.rep=null;
-  Object.assign(puck,{x:W/2,y:c?HALF+HALF/2:HALF/2,vx:0,vy:0,on:true,pow:1,fire:0,spin:0,topV:0,last:null,bank:false});
+  Object.assign(puck,{x:W/2,y:c?HALF+HALF/2:HALF/2,vx:0,vy:0,on:true,pow:1,fire:0,wet:0,spin:0,topV:0,last:null,bank:false});
   for(const m of mal){
     Object.assign(m,{vx:0,vy:0,max:0,ptx:m.x,pty:m.y,tx:m.x,ty:m.y});
     m.mode=m.ctl==='bot'?'ai':m.id!=null?'hand':'free';
@@ -2244,6 +2313,7 @@ function step(dt){
     if(sp>0){const ns=Math.max(0,sp*Math.exp(-.42*dt)-14*dt);p.vx*=ns/sp;p.vy*=ns/sp}
     p.rot+=p.spin*dt;p.spin*=Math.exp(-1.2*dt);
     if(!p.on)continue;
+    if(p.wet>0){p.wet-=dt;for(let i=0;i<2;i++)addP(fx,{x:p.x+rnd(-7,7),y:p.y+rnd(-7,7),vx:rnd(-45,45)-p.vx*.08,vy:rnd(-45,45)-p.vy*.08,drag:3,size:rnd(2.5,5.5),life:rnd(.3,.55),col:pick(['#48cae4','#90e0ef','#ffffff','#0096c7']),shape:i?'dot':'bubble'})}
     if(p.fire>0){p.fire-=dt;for(let i=0;i<2;i++)addP(fx,{x:p.x+rnd(-6,6),y:p.y+rnd(-6,6),vx:rnd(-40,40),vy:rnd(-40,40),drag:3,size:rnd(3,6),life:rnd(.25,.45),col:pick(['#ff5a00','#ffb02e','#ffe066'])})}
     if(tr&&sp>260)addP(fx,{x:p.x+rnd(-5,5),y:p.y+rnd(-5,5),vx:rnd(-30,30),vy:rnd(-30,30),drag:3,size:rnd(3,5.5),life:rnd(.25,.4),
       col:tr==='rainbow'?`hsl(${(st.hue+=9)%360},90%,60%)`:pick(tr)});
@@ -2322,6 +2392,7 @@ function draw(gt){
   ctx.setTransform(T[0]*dpr,T[1]*dpr,T[2]*dpr,T[3]*dpr,T[4]*dpr,T[5]*dpr);
   ctx.drawImage(off,-RAIL,-RAIL,W+2*RAIL,H+2*RAIL);
   if((TBM[save.table]||TBM.std).snow)drawSnow(ctx,gt);
+  if((TBM[save.table]||TBM.std).bubbles)drawBubbles(ctx,gt);
   for(const k of [0,1])if(flash[k]>0){
     const y=k?H:0,a0=k?Math.PI:0;
     ctx.globalAlpha=flash[k]*.45;ctx.fillStyle=COL[k];
@@ -2883,6 +2954,7 @@ const onlineBack=()=>show(ot&&ot.s?'oturnier':'online');
 const NEWS_UPD=[
   {id:'zuschauen',day:'2026-12-11',t:'Neu: Zuschauen',x:'Unter „Online spielen“ siehst du laufende Spiele und kannst live zuschauen.',go:'online'},
   {id:'etappe5',day:'2026-12-11',t:'Neu: Training und Turniere',x:'Übe Ziele, Bandentore und Paraden. Hol dir Pokale gegen Bots oder im Online-Turnier mit Freunden.',go:'train'},
+  {id:'saison2',day:'2026-12-11',t:'Vorschau: Saison 2 · Ozean',x:'Ab 1. März 2027 im Saison-Pass: Orca, Leuchtqualle, der Tisch Tiefsee, der Pin Hai und zwei neue Titel.',go:'shop:lim'},
   {id:'news',day:'2026-12-11',t:'Neu: Neuigkeiten',x:'Hier siehst du, wer dich in der Rangliste überholt hat und was neu im Shop ist.'}];
 const RLN={wins:'Siege',goals:'Tore',liga:'Liga',top:'Schuss',rang:'Rang'};
 const nw={srv:[],who:'',at:0,busy:false,seen:0};
@@ -2904,7 +2976,7 @@ function newsItems(){
   for(const S of [ADV_SEA,...SEASONS,...PASS_SEASONS.map(x=>PASS_SEA[x.id])]){
     const t=dayMs(S.from);if(seaState(S)!=='now'||now-t>14*864e5)continue;
     if(S.adv)out.push({at:t,ic:'kalender',col:'#e5483b',t:'Der Adventskalender ist offen',x:'Jeden Tag ein Türchen bis zum 24. Dezember, mit Gems und Skins.',go:'advent'});
-    else if(S.pass)out.push({at:t,ic:'pass',col:'#c58bff',t:`Der ${S.name} hat begonnen`,x:'Sammle mit jedem Spiel Punkte und hol dir die Belohnungen.',go:'pass'});
+    else if(S.pass)out.push({at:t,ic:'pass',col:'#c58bff',t:`Neue Saison im Pass: ${S.name.replace('Saison-Pass: ','')}`,x:'Sammle mit jedem Spiel Punkte und hol dir die Belohnungen.',go:'pass'});
     else out.push({at:t,ic:'shop',col:'#c58bff',t:`Neu im Shop: ${S.name}`,x:`Limitierte Sachen, ${seaLeft(S)}.`,go:'shop:lim'});
   }
   const wi=wkCur();
@@ -3323,20 +3395,24 @@ function advHome(){
   $('advSub2').textContent=w.length?`${w.length} ${w.length>1?'warten':'wartet'}`:a.d.length>=24?'alle offen':'morgen';
   $('advSub').textContent=w.length>1?`${w.length} Türchen warten auf dich!`:w.length?`Türchen ${w[0]} wartet auf dich!`:a.d.length>=24?'Alle Türchen offen. Frohe Weihnachten!':'Morgen wartet das nächste Türchen';
 }
-const KIND_NAME={skin:'Skin',puck:'Puck',table:'Tisch',anim:'Torjubel',pin:'Pin'};
+const KIND_NAME={skin:'Skin',puck:'Puck',table:'Tisch',anim:'Torjubel',pin:'Pin',title:'Titel'};
+const passThing=([k,id])=>k==='title'?TM[id]:SHOP[k].map[id];
 const passCur=()=>PASS_SEASONS.find(S=>seaState(S)==='now')||null;
 function claimPass(n){
   const p=save.pass;if(!PASS_M[p.s]||n>passLvl(p.xp)||p.got.includes(n))return null;
-  const r=passReward(p.s,n);p.got.push(n);p.got.sort((a,b)=>a-b);save.gems+=r.g;let it=null;
-  if(r.item){const T2=SHOP[r.item[0]];it=T2.map[r.item[1]];if(!save[T2.own].includes(it.id))save[T2.own].push(it.id)}
-  snd('buy');store();checkAch();return {g:r.g,it};
+  const r=passReward(p.s,n);p.got.push(n);p.got.sort((a,b)=>a-b);save.gems+=r.g;const its=[];
+  for(const [k,id] of r.items){
+    if(k==='title'){if(!save.titles.includes(id))save.titles.push(id);its.push({name:`Titel „${TM[id].name}“`})}
+    else{const T2=SHOP[k],it=T2.map[id];if(!save[T2.own].includes(it.id))save[T2.own].push(it.id);its.push(it)}
+  }
+  snd('buy');store();checkAch();return {g:r.g,its};
 }
 function passToast(g,its){toast(`<b>Saison-Pass</b><span>${[g?`+${g} ${GEM}`:'',...its.map(x=>x.name)].filter(Boolean).join(' · ')}</span>`,'buy')}
 // when a season is over, rewards you reached but did not pick up come to you anyway
 function passSettle(){
   const p=save.pass;if(!booted||!PASS_M[p.s]||seaState(PASS_M[p.s])!=='past')return;
   const lv=passLvl(p.xp),left=[];for(let n=1;n<=lv;n++)if(!p.got.includes(n))left.push(n);
-  if(!left.length)return;let g=0;const its=[];for(const n of left){const x=claimPass(n);if(x){g+=x.g;if(x.it)its.push(x.it)}}
+  if(!left.length)return;let g=0;const its=[];for(const n of left){const x=claimPass(n);if(x){g+=x.g;its.push(...x.its)}}
   toast(`<b>${PASS_M[p.s].name} ist vorbei</b><span>Deine Belohnungen: ${[g?`+${g} ${GEM}`:'',...its.map(x=>x.name)].filter(Boolean).join(' · ')}</span>`,'buy');
 }
 function passState(){passSettle();const S=passCur();if(S&&save.pass.s!==S.id)save.pass={s:S.id,xp:0,got:[]};return save.pass}
@@ -3375,6 +3451,8 @@ function passAdd(n){
   return n;
 }
 function passPic(kind,it){
+  if(kind==='title')return `<span class="pgem pttl">${ico('stern')}</span>`;
+  if(kind==='pin')return `<canvas data-skin="${save.skin}"></canvas>`;
   return kind==='skin'?`<canvas data-skin="${it.id}"></canvas>`:kind==='puck'?`<canvas data-puck="${it.id}"></canvas>`:kind==='table'?`<canvas data-table="${it.id}"></canvas>`:
     `<span class="sw" style="background:conic-gradient(${[...it.cols,it.cols[0]].join(',')})"></span>`;
 }
@@ -3388,10 +3466,11 @@ function renderPass(first){
     `<p class="hint">Punkte bekommst du für jedes Spiel: Sieg 50, Niederlage 20, online 60 oder 25, dazu 3 für jedes eigene Tor. Jede Tagesaufgabe bringt 30, die tägliche Belohnung 20.</p>`+
     (ready.length>1?`<button class="buyL" id="passAll">Alle abholen (${ready.length})</button>`:'')+'</section>';
   for(let n=1;n<=PASS_MAX;n++){
-    const r=passReward(p.s,n),got=p.got.includes(n),reach=n<=lv,it=r.item?SHOP[r.item[0]].map[r.item[1]]:null;
-    const pic=it?passPic(r.item[0],it):`<span class="pgem">${GEM}</span>`;
+    const r=passReward(p.s,n),got=p.got.includes(n),reach=n<=lv,its=r.items.map(x=>[x[0],passThing(x)]).filter(x=>x[1]),it=its.length?its[0][1]:null;
+    const pic=it?passPic(its[0][0],it):`<span class="pgem">${GEM}</span>`;
+    const what=its.map(([k,x])=>`${KIND_NAME[k]} „${x.name}“`).join(' + ');
     h+=`<div class="prow${reach?' reach':''}${reach&&!got?' ready':''}${got?' got':''}" data-row="${n}"><span class="pn">${n}</span><span class="pp">${pic}</span>`+
-      `<span class="tx"><b>${it?`${KIND_NAME[r.item[0]]} „${it.name}“`:''}${r.g?`${it?' + ':''}${r.g} ${GEM}`:''}</b>${it?'<small>Gibt es nur im Saison-Pass</small>':''}</span>`+
+      `<span class="tx"><b>${what}${r.g?`${it?' + ':''}${r.g} ${GEM}`:''}</b>${it?`<small>${its[0][0]==='pin'?esc(it.desc):'Gibt es nur im Saison-Pass'}</small>`:''}</span>`+
       (got?`<span class="st">${ico('haken')} Erhalten</span>`:reach?`<button data-n="${n}">Abholen</button>`:`<span class="st">Stufe ${n}</span>`)+'</div>';
   }
   el.innerHTML=h;
@@ -3540,7 +3619,7 @@ function limGroups(){
   const out=[],ci=wkCur();
   if(ci>=0){const items=[],ws=SK['wk'+ci],o=wkOffer();if(ws)items.push(['skin',ws]);if(o&&!save[SHOP[o.k].own].includes(o.it.id))items.push([o.k,o.it]);if(items.length)out.push({S:wkSea(ci),st:'now',items})}
   const gs=[ADV_SEA,...SEASONS,...PASS_SEASONS.map(S=>PASS_SEA[S.id])].map(S=>({S,st:seaState(S),items:[]}));
-  for(const kind of ['skin','puck','table','anim'])for(const it of SHOP[kind].list()){if(it.wk!=null)continue;const S=limOf(it);if(S)gs.find(g=>g.S===S).items.push([kind,it])}
+  for(const kind of ['skin','pin','puck','table','anim'])for(const it of SHOP[kind].list()){if(it.wk!=null)continue;const S=limOf(it);if(S)gs.find(g=>g.S===S).items.push([kind,it])}
   for(const g of gs)if(g.st==='past')g.items=g.items.filter(([k,it])=>save[SHOP[k].own].includes(it.id));
   const old=SKINS.filter(x=>x.wk!=null&&x.wk!==ci&&save.skins.includes(x.id));
   if(old.length)gs.push({S:{id:'wkalt',name:'Frühere Wochen-Skins',from:'9999',to:'9999',wk:true},st:'past',items:old.map(x=>['skin',x])});
@@ -3569,7 +3648,8 @@ const itemBtn=(kind,it,sel,lim)=>{const stt=itemState(it,kind),deal=stt==='buy'&
   return `<button class="item is-${stt}${deal?' is-deal':''}" data-id="${it.id}"${lim?` data-k="${kind}"`:''} aria-pressed="${sel}"${stt==='own'?' aria-label="'+it.name+', gehört dir"':''}>${stt==='own'?`<i class="ok">${ico('haken')}</i>`:''}${itemPic(kind,it)}<b>${it.name}</b><small>${itemLab(kind,it,stt)}</small></button>`};
 // the normal tabs are split into sections, each with how many of it you have
 const SECTS=[['Shop','shop',x=>!x.ach&&!x.adv&&!x.lim&&!x.pass&&x.wk==null],['Erfolge','medaille',x=>!!x.ach],['Adventskalender','kalender',x=>!!x.adv],['Limitiert','stern',x=>!!x.lim],['Saison-Pass','pass',x=>!!x.pass],['Wochen-Skins','shop',x=>x.wk!=null]];
-function itemInfo(kind,it,stt){
+function itemInfo(kind,it,stt){return itemInfo0(kind,it,stt)+(kind==='pin'&&it.pass?pinStats(it):'')}
+function itemInfo0(kind,it,stt){
   if(stt==='ach')return `Belohnung für den Erfolg „${ACHM[it.ach].name}“: ${ACHM[it.ach].desc}`+(kind==='pin'?pinStats(it):'');
   if(stt==='adv')return `Gibt es nur im Adventskalender ${it.adv}, hinter Türchen ${it.door}.`;
   if(it.pass){const S=PASS_M[it.pass];if(seaState(S)==='soon')return `Belohnung im Saison-Pass (${S.name}), Stufe ${it.lvl}. Die Saison startet am ${fmtLong(S.from)}.`;return seaState(S)==='now'?`Belohnung im Saison-Pass (${S.name}), Stufe ${it.lvl}. ${seaLeft(S)[0].toUpperCase()+seaLeft(S).slice(1)}.`:`Belohnung im Saison-Pass (${S.name}), Stufe ${it.lvl}. Gibt es nicht mehr.`}
@@ -3632,6 +3712,7 @@ function drawPreview(dt,gt){
     c.setTransform(0,-ps,ps,0,ox,oy+W*ps);
     c.drawImage(tableImg(ID,ps),-RAIL,-RAIL,tw,th);
     if(TBM[ID].snow)drawSnow(c,gt);
+    if(TBM[ID].bubbles)drawBubbles(c,gt);
     drawMalletAt(c,W/2,home[0],'blau',ps,gt);drawMalletAt(c,W/2,home[1],save.skin,ps,gt,PN[save.pin].r);
     drawPuckAt(c,W/2+90*Math.sin(gt*.9),HALF+60*Math.sin(gt*1.3),save.puck,ps,gt*2);
   }else if(K==='puck'){
@@ -3757,7 +3838,7 @@ function reset(){
   const R=st.mode==='net'&&net?net.room:st.mode==='league'?{target:LEAGUES[st.li].goals,time:0}:st.mode==='cup'?{target:rGoals(st.cr),time:0}:save;st.target=R.target;st.time=R.time;
   Object.assign(st,{clock:st.time?st.time*60:null,golden:false,party:save.party&&st.mode!=='league'&&st.mode!=='net'&&st.mode!=='cup'&&st.mode!=='train',pw:[],item:null,itemT:3,pmsg:null,rep:null,kmh:0});
   pucks.length=1;puck=pucks[0];rec.length=0;
-  Object.assign(puck,{x:W/2,y:HALF,vx:0,vy:0,on:true,pow:1,fire:0,rot:0,spin:0,topV:0,last:null,bank:false});
+  Object.assign(puck,{x:W/2,y:HALF,vx:0,vy:0,on:true,pow:1,fire:0,wet:0,rot:0,spin:0,topV:0,last:null,bank:false});
   for(const m of mal){
     const [hx,hy]=homeOf(m),bt=m.ctl==='bot';
     Object.assign(m,{x:hx,y:hy,tx:hx,ty:hy,ptx:hx,pty:hy,sx:hx,sy:hy,lx:hx,ly:hy,vx:0,vy:0,svx:0,svy:0,id:null,max:0,mode:bt?'ai':'free',b:newBot()});
@@ -3804,7 +3885,7 @@ function trSpawn(){
 function trOut(text,col){for(const p of pucks){p.on=false;p.vx=p.vy=0}tr.wait=.7;tr.still=0;if(text)tr.msg={text,col,t:1.1}}
 function trBack(){
   const m=mal[0],x=m.x<W/2?W*.68:W*.32;
-  Object.assign(puck,{x,y:H*.68,vx:0,vy:0,on:true,pow:1,fire:0,spin:0,topV:0,last:null,bank:false});
+  Object.assign(puck,{x,y:H*.68,vx:0,vy:0,on:true,pow:1,fire:0,wet:0,spin:0,topV:0,last:null,bank:false});
   ring(fx,x,H*.68,{dur:.4,r0:6,r1:42,col:COL[1],w:4});
 }
 // goalkeeper drill: where the cannon shoots next (it turns there before it fires)
@@ -4202,8 +4283,8 @@ $('tuGo').addEventListener('click',()=>{
 $('goProf').addEventListener('click',()=>show('profil'));$('goProf').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show('profil')}});$('hLv').addEventListener('click',()=>show('profil'));
 $('profBody').addEventListener('click',e=>{const b=e.target.closest('[data-title]');if(!b||b.disabled)return;save.title=b.dataset.title;store();renderProfil();if(net&&net.ws&&net.ws.readyState===1)netSend(meInfo())});$('goPass2').addEventListener('click',()=>show('pass'));
 $('passList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.id==='passAll'){const r=passReady();let g=0;const its=[];for(const n of r){const x=claimPass(n);if(x){g+=x.g;if(x.it)its.push(x.it)}}passToast(g,its);renderPass()}
-  else if(b.dataset.n){const x=claimPass(+b.dataset.n);if(x){passToast(x.g,x.it?[x.it]:[]);renderPass()}}});
+  if(b.id==='passAll'){const r=passReady();let g=0;const its=[];for(const n of r){const x=claimPass(n);if(x){g+=x.g;its.push(...x.its)}}passToast(g,its);renderPass()}
+  else if(b.dataset.n){const x=claimPass(+b.dataset.n);if(x){passToast(x.g,x.its);renderPass()}}});
 $('goErf').addEventListener('click',()=>show('erf'));
 fillEnd($('hTarget'));fillEnd($('seg'));
 $('hTarget').addEventListener('click',e=>{if(pickEnd(e))renderSpiel()});
@@ -4327,7 +4408,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='e2d453985098';
+const VERSION='ce7ce7f00b45';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
