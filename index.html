@@ -1766,6 +1766,7 @@ async function sync(){
       const r=changed?await api('save','PUT',{save:mine,rev:acc.rev}):await api('save','GET');
       if(acc!==me)return;
       if(typeof r.admin==='boolean')acc.admin=r.admin;
+      if(typeof r.name==='string'&&NAME_RE.test(r.name)&&r.name!==acc.name){const o=acc.name;accRenamed(r.name);toast(`<b>Neuer Name</b><span>${esc(o)} heißt jetzt ${esc(r.name)}.</span>`)}
       if(r.status===409||(!changed&&r.rev!==acc.rev)){
         // another device saved in between: combine both
         const srv=fix(r.save);save=merge(srv,save,base);base=srv;acc.rev=r.rev;
@@ -1801,7 +1802,7 @@ async function doAuth(mode,name,pw,pw2){
   const mine=!old||old.name.toLowerCase()===name.toLowerCase();
   acc=null; // ask without the old token
   let r;
-  try{r=await api(mode==='new'?'register':'login','POST',mode==='new'?{name,key,save:mine?save:defSave()}:{name,key})}
+  try{r=await api(mode==='new'?'register':'login','POST',mode==='new'?{name,key,save:mine?save:defSave()}:{name,key});if(r.status!==200||typeof r.name!=='string')throw new Error(r.error||'Das hat nicht geklappt. Versuch es nochmal.')}
   catch(e){acc=old;throw e}
   if(old&&!mine)stash(old,oldSave,oldBase); // the other account stays on this device, ready to switch back
   const ent=takeSaved(r.name);keepSaved(); // this account was in the list already: keep what it had played
@@ -1818,6 +1819,28 @@ async function doLogout(){
   if(!same(save,base))throw new Error('Dein Spielstand ist noch nicht gespeichert. Geh online und versuch es nochmal.');
   try{await api('logout','POST',{})}catch(e){}
   acc=null;base=defSave();save=defSave();store(true);keepAcc();
+}
+// a new name: the key comes from name and password, so the device sends the key for the old and for the new name
+async function doRename(nm,pw){
+  nm=String(nm||'').trim();
+  if(!NAME_RE.test(nm))throw new Error('Der Name braucht 3 bis 16 Zeichen: Buchstaben, Zahlen, _ oder -.');
+  if(nm===acc.name)throw new Error('So heißt du schon.');
+  if(!pw)throw new Error('Gib zur Bestätigung dein Passwort ein.');
+  await settle();
+  const [key,newKey]=await Promise.all([deriveKey(acc.name,pw),deriveKey(nm,pw)]);
+  const r=await api('rename','POST',{name:nm,key,newKey});
+  if(r.status!==200||typeof r.name!=='string')throw new Error(r.error||'Das hat nicht geklappt. Versuch es nochmal.');
+  accRenamed(r.name);
+}
+// the account has a new name (here or on another device): everything that remembers the name follows
+function accRenamed(nm){
+  if(!acc||!nm||nm===acc.name)return;
+  const old=acc.name;
+  try{const t=localStorage.getItem('airhockey.turnier.'+old);if(t!=null){localStorage.setItem('airhockey.turnier.'+nm,t);localStorage.removeItem('airhockey.turnier.'+old)}}catch(e){}
+  acc.name=nm;keepAcc();
+  fr={list:[],inv:[],at:0,err:''};nw.srv=[];nw.who='';
+  for(const k in rCache)delete rCache[k];
+  frPoll();refresh();
 }
 async function doDelete(pw){
   const key=await deriveKey(acc.name,pw);
@@ -3190,6 +3213,7 @@ const NEWS_UPD=[
   {id:'zuschauen',day:'2026-12-11',t:'Neu: Zuschauen',x:'Unter „Online spielen“ siehst du laufende Spiele und kannst live zuschauen.',go:'online'},
   {id:'etappe5',day:'2026-12-11',t:'Neu: Training und Turniere',x:'Übe Ziele, Bandentore und Paraden. Hol dir Pokale gegen Bots oder im Online-Turnier mit Freunden.',go:'train'},
   {id:'saison2',day:'2026-12-11',t:'Vorschau: Saison 2 · Ozean',x:'Ab 1. März 2027 im Saison-Pass: Orca, Leuchtqualle, der Tisch Tiefsee, der Pin Hai und zwei neue Titel.',go:'shop:lim'},
+  {id:'umbenennen',day:'2026-12-11',t:'Neu: Namen ändern',x:'Im Account-Menü kannst du deinen Benutzernamen einmal im Monat ändern. Freunde und Rangliste bleiben.',go:'konto'},
   {id:'sprachchat',day:'2026-12-11',t:'Neu: Sprachchat mit Freunden',x:'Im Online-Raum auf „Sprachchat beitreten“ tippen. Das Mikrofon bleibt aus, bis du es einschaltest.',go:'online'},
   {id:'news',day:'2026-12-11',t:'Neu: Neuigkeiten',x:'Hier siehst du, wer dich in der Rangliste überholt hat und was neu im Shop ist.'}];
 const RLN={wins:'Siege',goals:'Tore',liga:'Liga',top:'Schuss',rang:'Rang'};
@@ -3999,6 +4023,8 @@ const savedHTML=()=>saved.length?`<p class="lbl">${acc?'Andere Accounts':'Accoun
 function renderKonto(){
   syncGems();
   const b=$('kBody');
+  // saving in the background draws this screen again: open sections and typed words stay
+  const keep={open:[...b.querySelectorAll('details')].map(d=>d.open),v:['kRenName','kRenPw','kDelPw'].map(id=>$(id)?$(id).value:'')};
   if(acc&&acc.token&&!kAdding){
     b.innerHTML=`<div class="who"><canvas id="kSkin" aria-hidden="true"></canvas><div><b id="kWho"></b>${acc.admin?'<span class="badge">Admin</span>':''}<small id="kSync"></small></div></div>`+
       `<p class="hint">Dein Spielstand wird automatisch gespeichert. Melde dich auf einem anderen Gerät mit demselben Namen und Passwort an, dann hast du dort alles auch.</p>`+
@@ -4008,9 +4034,16 @@ function renderKonto(){
       `<p class="hint">Mehrere Accounts auf einem Gerät: Du wechselst mit einem Tipp, ohne dich abzumelden. Jeder behält seinen eigenen Spielstand.</p>`+
       `<button class="big alt" id="kOut">Abmelden</button>`+
       `<p class="hint">Beim Abmelden wird dieses Gerät zurückgesetzt. Im Account bleibt alles gespeichert.</p>`+
+      `<details class="del"><summary>Namen ändern</summary><form id="kRen" class="form" novalidate>`+
+      `<label>Neuer Name<input id="kRenName" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16"></label>`+
+      `<label>Passwort zur Bestätigung<input id="kRenPw" type="password" autocomplete="current-password" maxlength="64"></label>`+
+      `<p class="err" id="kRenErr" role="alert"></p><button class="big" type="submit">Namen ändern</button>`+
+      `<p class="hint">Freunde, Rangliste, Ranglisten-Punkte und Spielstand bleiben. Ändern geht einmal im Monat. Dein alter Name bleibt 30 Tage für dich reserviert, damit sich niemand als du ausgibt. Danach meldest du dich mit dem neuen Namen an, dein Passwort bleibt gleich.</p></form></details>`+
       `<details class="del"><summary>Account löschen</summary><form id="kDel" class="form" novalidate><label>Passwort zur Bestätigung<input id="kDelPw" type="password" autocomplete="current-password" maxlength="64"></label>`+
       `<p class="err" id="kDelErr" role="alert"></p><button class="big danger" type="submit">Account für immer löschen</button></form></details>`;
     $('kWho').textContent=acc.name;setSync(syncMsg);paintMallet($('kSkin'),save.skin,48);
+    b.querySelectorAll('details').forEach((d,i)=>{if(keep.open[i])d.open=true});
+    ['kRenName','kRenPw','kDelPw'].forEach((id,i)=>{if($(id)&&keep.v[i])$(id).value=keep.v[i]});
   }else{
     const nw=kMode==='new';
     b.innerHTML=(kAdding?`<p class="hint">Melde einen weiteren Account an. <b id="kOld"></b> bleibt auf diesem Gerät, du kannst jederzeit zurückwechseln.</p>`:
@@ -4583,6 +4616,11 @@ $('kBody').addEventListener('submit',async e=>{
       await doAuth(kMode,$('kName').value,$('kPw').value,kMode==='new'?$('kPw2').value:'');kAdding=false;
       toast(`<b>${kMode==='new'?'Account erstellt':'Angemeldet'}</b><span>Hallo ${acc.name}! Dein Spielstand ist jetzt auf allen Geräten.</span>`,'buy');
       checkAch();show('home');
+    }else if(f.id==='kRen'){
+      const o=acc.name;
+      await doRename($('kRenName').value,$('kRenPw').value);
+      toast(`<b>Name geändert</b><span>${esc(o)} heißt jetzt ${esc(acc.name)}. Freunde und Rangliste sind mitgekommen.</span>`,'buy');
+      renderKonto();return;
     }else if(f.id==='kDel'){
       await doDelete($('kDelPw').value);
       toast('<b>Account gelöscht</b><span>Alle Daten auf dem Server sind weg.</span>');show('home');
@@ -4648,7 +4686,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='149775a47332';
+const VERSION='f450536b3d37';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
