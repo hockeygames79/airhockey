@@ -508,6 +508,16 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
 .mains .tile.half b{font-size:17px}.mains .tile.half>i{display:none}
 .tile.purple{background:linear-gradient(180deg,#9b6bff,#5b2fd0);color:#fff}
 .tile.teal{background:linear-gradient(180deg,#27c2b8,#0f8582);color:#fff}
+.tile.own{background:linear-gradient(180deg,#3b3220,#2a2416);border-color:#a8822a;color:#ffe9a0}
+.tile.own small{color:#e9d49a}
+.tile.rank.locked{opacity:.75}
+.ustat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.ustat span{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:12px;background:#2a313b;border:1px solid var(--line);font-size:12px;color:var(--soft);text-align:center}
+.ustat b{font-size:22px;color:var(--ink)}
+.usrch{display:flex;gap:8px;margin:8px 0}
+.usrch input{flex:1;min-width:0}
+.fr .adm{font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:8px;margin-left:6px;background:#a8822a;color:#121519;vertical-align:2px}
+.fr .nm small+small{display:block}
 .tile.red{background:linear-gradient(180deg,#ff6a5c,#c42f2a);color:#fff}
 .tile.purple small,.tile.teal small,.tile.red small{color:rgba(255,255,255,.86)}
 @media (max-height:430px){.mains{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.mains>.tile,.mains>.tile.half{grid-column:auto}.mains .tile.half .ti{width:38px;height:38px}.mains .tile small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mains .tile b{font-size:16px;line-height:1.15}}
@@ -733,6 +743,12 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
   </div>
 </div>
 
+<div class="screen" id="uebers" hidden>
+  <div class="panel" role="dialog" aria-labelledby="uht">
+    <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="uht">Übersicht</h2><span class="gems" data-gems></span></header>
+    <div class="scroll" id="uBody"></div>
+  </div>
+</div>
 <div class="screen" id="rang" hidden>
   <div class="panel" role="dialog" aria-labelledby="rht">
     <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="rht">Rangliste</h2><span class="gems" data-gems></span></header>
@@ -800,7 +816,7 @@ const srand=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
 const cv=$('c'),ctx=cv.getContext('2d');
 const off=document.createElement('canvas'),oc=off.getContext('2d');
 const pauseBtn=$('pause'),menu=$('menu'),end=$('end');
-const screens={home:$('home'),online:$('online'),raum:$('raum'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),advent:$('advent'),pass:$('pass'),profil:$('profil'),freunde:$('freunde'),rang:$('rang'),einst:$('einst'),train:$('train'),turnier:$('turnier'),oturnier:$('oturnier'),news:$('news')};
+const screens={uebers:$('uebers'),home:$('home'),online:$('online'),raum:$('raum'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),advent:$('advent'),pass:$('pass'),profil:$('profil'),freunde:$('freunde'),rang:$('rang'),einst:$('einst'),train:$('train'),turnier:$('turnier'),oturnier:$('oturnier'),news:$('news')};
 const KMH=.036,REPSPEED=.4; // km/h per unit/s (1 unit = 1 cm); replay speed
 let dpr=1,s=1,land=false,T=[1,0,0,1,0,0];
 
@@ -1676,7 +1692,7 @@ function keepAcc(){try{if(ot&&ot.who!==(acc&&acc.name))otClose()}catch(e){}try{
 }catch(e){}}
 function loadAcc(){try{
   const a=JSON.parse(localStorage.getItem(ACC_KEY)||'null');
-  if(a&&typeof a.name==='string'){acc={name:a.name,token:typeof a.token==='string'?a.token:null,admin:!!a.admin,rev:Number.isFinite(a.rev)?a.rev:0};base=fix(JSON.parse(localStorage.getItem(BASE_KEY)||'null'))}
+  if(a&&typeof a.name==='string'){acc={name:a.name,token:typeof a.token==='string'?a.token:null,admin:!!a.admin,owner:!!a.owner,rev:Number.isFinite(a.rev)?a.rev:0};base=fix(JSON.parse(localStorage.getItem(BASE_KEY)||'null'))}
 }catch(e){acc=null}}
 // other accounts on this device, each with its own save, so you can switch without logging out
 const LIST_KEY='airhockey.konten',MAX_SAVED=6;
@@ -1688,7 +1704,7 @@ function loadSaved(){try{
 }catch(e){saved=[]}}
 function keepSaved(){try{saved.length?localStorage.setItem(LIST_KEY,JSON.stringify(saved)):localStorage.removeItem(LIST_KEY)}catch(e){}}
 function takeSaved(name){const i=saved.findIndex(e=>e.name.toLowerCase()===name.toLowerCase());return i<0?null:saved.splice(i,1)[0]}
-function stash(a,sv,bs){takeSaved(a.name);saved.unshift({name:a.name,token:a.token,admin:a.admin,rev:a.rev,save:fix(sv),base:fix(bs)});saved.length=Math.min(saved.length,MAX_SAVED);keepSaved()}
+function stash(a,sv,bs){takeSaved(a.name);saved.unshift({name:a.name,token:a.token,admin:a.admin,owner:!!a.owner,rev:a.rev,save:fix(sv),base:fix(bs)});saved.length=Math.min(saved.length,MAX_SAVED);keepSaved()}
 // let a running save finish first, so it cannot land in the wrong account
 async function settle(){clearTimeout(syncTimer);if(acc&&acc.token)await sync();while(syncBusy)await new Promise(r=>setTimeout(r,80))}
 async function switchTo(name){
@@ -1696,7 +1712,7 @@ async function switchTo(name){
   const e=takeSaved(name);if(!e)return;
   const guest=!acc;
   if(acc)stash(acc,save,base);
-  acc={name:e.name,token:e.token,admin:e.admin,rev:e.rev};
+  acc={name:e.name,token:e.token,admin:e.admin,owner:!!e.owner,rev:e.rev};
   // what a guest played here comes along, like when logging in
   save=guest?merge(e.save,save,defSave()):e.save;base=e.base;
   adminFix();keepAcc();keepSaved();store(true);
@@ -1781,6 +1797,7 @@ async function sync(){
       const r=changed?await api('save','PUT',{save:mine,rev:acc.rev}):await api('save','GET');
       if(acc!==me)return;
       if(typeof r.admin==='boolean')acc.admin=r.admin;
+      acc.owner=!!r.owner;
       if(typeof r.name==='string'&&NAME_RE.test(r.name)&&r.name!==acc.name){const o=acc.name;accRenamed(r.name);toast(`<b>Neuer Name</b><span>${esc(o)} heißt jetzt ${esc(r.name)}.</span>`)}
       if(r.status===409||(!changed&&r.rev!==acc.rev)){
         // another device saved in between: combine both
@@ -1821,7 +1838,7 @@ async function doAuth(mode,name,pw,pw2){
   catch(e){acc=old;throw e}
   if(old&&!mine)stash(old,oldSave,oldBase); // the other account stays on this device, ready to switch back
   const ent=takeSaved(r.name);keepSaved(); // this account was in the list already: keep what it had played
-  acc={name:r.name,token:r.token,admin:!!r.admin,rev:r.rev};
+  acc={name:r.name,token:r.token,admin:!!r.admin,owner:!!r.owner,rev:r.rev};
   const srv=fix(r.save);
   if(mode==='login'&&mine)save=merge(srv,save,old?base:defSave());
   else if(mode==='login'&&ent)save=merge(srv,ent.save,ent.base);
@@ -2656,7 +2673,10 @@ function loadRang(){
   rkAt=Date.now();
   api('rang','GET').then(d=>{rk=d;if(!screens.online.hidden&&!srch&&!(net&&net.room&&net.room.rang))renderOnline();if(!screens.profil.hidden)renderProfil()}).catch(()=>{rkAt=0});
 }
+const RANK_LV=5;
 function rankTile(){
+  const lv=lvOf(save.xp).lv;
+  if(lv<RANK_LV)return `<button class="tile main rank locked" id="oRank" style="--tc:#8a94a3"><span class="ti" aria-hidden="true">${ico('schloss')}</span><span><b>Ranglisten-Spiel</b><small>Ab Stufe ${RANK_LV} · du bist Stufe ${lv}</small><span class="rkbar"><i style="width:${Math.min(100,lv/RANK_LV*100)}%"></i></span></span></button>`;
   const v=rk?rk.pts:0,T=tierOf(v),nx=T.next;
   const sub=rk?`${tierTag(v)} · ${v} Punkte${nx?` · noch ${nx.min-v} bis ${nx.n}`:''}`:'Gegen echte Spieler, Bronze bis Champion';
   return `<button class="tile main rank" id="oRank" style="--tc:${T.c}"><span class="ti" aria-hidden="true">${ico('rang')}</span><span><b>Ranglisten-Spiel</b><small>${sub}</small>${rk&&nx?`<span class="rkbar"><i style="width:${(v-T.min)/(nx.min-T.min)*100}%"></i></span>`:''}</span><i aria-hidden="true">${ico('weiter')}</i></button>`;
@@ -3219,7 +3239,7 @@ function renderOnline(){
     b.innerHTML=`<div class="srch"><span class="spin" aria-hidden="true"></span><b>Gegner gefunden!</b><span class="vs">${esc(rankOpp.name)}</span><span>${tierTag(rankOpp.pts)} · ${rankOpp.pts} Punkte</span><span class="hint">Gleich geht's los …</span></div><p class="hint" id="oMsg"></p>`;
     return;
   }
-  b.innerHTML=rankTile()+`<button class="tile main teal" id="oFr"><span class="ti" aria-hidden="true">${ico('freunde')}</span><span><b>Freunde</b><small id="oFrSub">${frSub()}</small></span>${frIn().length||frNew().length?'<em></em>':''}<i aria-hidden="true">${ico('weiter')}</i></button>`+`<button class="tile main green" id="oNew"><span class="ti" aria-hidden="true">${ico('plus')}</span><span><b>Raum erstellen</b><small>Du bekommst einen Code für deine Freunde</small></span><i aria-hidden="true">${ico('weiter')}</i></button><button class="tile main purple" id="oTur"><span class="ti" aria-hidden="true">${ico('turnier')}</span><span><b>${ot&&ot.s?'Zurück zu deinem Turnier':'Online-Turnier'}</b><small>${ot&&ot.s?'Code '+esc(ot.code)+' · '+(ot.s.phase==='lobby'?'Warteraum':ot.s.phase==='run'?'läuft gerade':'vorbei'):'Mit Freunden, 4 oder 8 Plätze, Bots füllen auf'}</small></span><i aria-hidden="true">${ico('weiter')}</i></button>
+  b.innerHTML=(acc.owner?`<button class="tile own" id="oOwner"><span class="ti" aria-hidden="true">${ico('krone')}</span><span><b>Übersicht</b><small>Alle Spieler und Spiele · nur für dich</small></span></button>`:'')+rankTile()+`<button class="tile main teal" id="oFr"><span class="ti" aria-hidden="true">${ico('freunde')}</span><span><b>Freunde</b><small id="oFrSub">${frSub()}</small></span>${frIn().length||frNew().length?'<em></em>':''}<i aria-hidden="true">${ico('weiter')}</i></button>`+`<button class="tile main green" id="oNew"><span class="ti" aria-hidden="true">${ico('plus')}</span><span><b>Raum erstellen</b><small>Du bekommst einen Code für deine Freunde</small></span><i aria-hidden="true">${ico('weiter')}</i></button><button class="tile main purple" id="oTur"><span class="ti" aria-hidden="true">${ico('turnier')}</span><span><b>${ot&&ot.s?'Zurück zu deinem Turnier':'Online-Turnier'}</b><small>${ot&&ot.s?'Code '+esc(ot.code)+' · '+(ot.s.phase==='lobby'?'Warteraum':ot.s.phase==='run'?'läuft gerade':'vorbei'):'Mit Freunden, 4 oder 8 Plätze, Bots füllen auf'}</small></span><i aria-hidden="true">${ico('weiter')}</i></button>
     <p class="lbl">Oder mit einem Code beitreten</p>
     <div class="form join"><input id="oCode" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="CODE" aria-label="Raum-Code"><button class="big" id="oJoin">Beitreten</button></div>
     <p class="hint" id="oMsg"></p>
@@ -3227,6 +3247,58 @@ function renderOnline(){
     <p class="lbl">Live: Spiele zum Zuschauen</p><div id="oLive" class="livelist">${liveHTML()}</div>`;
   liveLoad();
 }
+// the owner's overview: every player and every running online game (only the server decides who may see it)
+const own={d:null,at:0,busy:false,err:'',tab:'spiele',q:'',sort:'seen'};
+function ownLoad(force){
+  if(!API||!acc||!acc.owner||own.busy||(!force&&Date.now()-own.at<8000))return;
+  own.busy=true;
+  api('owner','GET').then(d=>{own.d=d;own.err=''}).catch(e=>{own.err=e.message})
+    .finally(()=>{own.busy=false;own.at=Date.now();if(!screens.uebers.hidden)renderUebers()});
+}
+setInterval(()=>{if(!document.hidden&&!screens.uebers.hidden)ownLoad(true)},10000);
+const dDate=t=>{const d=new Date(t);return `${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`};
+function renderUebers(){
+  syncGems();
+  const b=$('uBody'),d=own.d;
+  if(!acc||!acc.owner){b.innerHTML='<p class="hint">Diese Übersicht gibt es nur für den Besitzer des Spiels.</p>';return}
+  ownLoad();
+  if(!d){b.innerHTML=`<p class="hint">${own.err?esc(own.err):'Lädt …'}</p>`;return}
+  const q=b.querySelector('#uQ'),typing=q&&document.activeElement===q;
+  if(typing){$('uList').innerHTML=ownList();return}
+  b.innerHTML=`<div class="ustat"><span><b>${d.players.length}</b>Spieler</span><span><b>${d.online}</b>gerade online</span><span><b>${d.today}</b>neu heute</span><span><b>${d.games.length}</b>Spiele laufen</span></div>`+
+    `<div class="tabs" id="uTabs"><button data-t="spiele" aria-pressed="${own.tab==='spiele'}">Spiele (${d.games.length})</button><button data-t="spieler" aria-pressed="${own.tab==='spieler'}">Spieler (${d.players.length})</button></div>`+
+    (own.tab==='spieler'?`<div class="form usrch"><input id="uQ" placeholder="Name suchen" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Name suchen" value="${esc(own.q)}"></div>`+
+      `<div class="tabs" id="uSort">${[['seen','Zuletzt aktiv'],['lv','Stufe'],['wins','Siege'],['neu','Neueste']].map(([k,n])=>`<button data-s="${k}" aria-pressed="${own.sort===k}">${n}</button>`).join('')}</div>`:'')+
+    `<div id="uList">${ownList()}</div><p class="hint">Wird alle 10 Sekunden neu geladen. Nur dein Account sieht diese Seite.</p>`;
+}
+function ownList(){
+  const d=own.d,now=Date.now();
+  if(own.tab==='spiele'){
+    if(!d.games.length)return '<p class="hint">Gerade läuft kein Online-Spiel.</p>';
+    return d.games.map(g=>{
+      const min=Math.max(1,Math.round((now-g.since)/60000)),me=g.names.includes(acc.name);
+      return `<div class="fr"><span class="od live"></span><span class="nm"><b>${liveNames(g)}</b><small>${g.rang===2?'Turnier-Spiel':g.rang?'Ranglisten-Spiel':g.mode===2?'2 gegen 2':'1 gegen 1'} · seit ${min} Min.${g.zus?` · ${g.zus} ${g.zus===1?'Zuschauer':'Zuschauer'}`:''}${g.pub?'':' · Zuschauen ausgeschaltet'}</small></span>${g.pub&&!me?`<button class="go" data-watch="${esc(g.code)}">Zuschauen</button>`:''}</div>`;
+    }).join('');
+  }
+  const qq=own.q.trim().toLowerCase();
+  const L=d.players.filter(p=>!qq||p.name.toLowerCase().includes(qq)).map(p=>({...p,lv:lvOf(p.xp).lv}));
+  const S={seen:(a,b)=>b.seen-a.seen,lv:(a,b)=>b.xp-a.xp,wins:(a,b)=>b.wins-a.wins,neu:(a,b)=>b.created-a.created}[own.sort];
+  L.sort(S);
+  if(!L.length)return '<p class="hint">Niemand gefunden.</p>';
+  return L.slice(0,300).map(p=>{
+    const on=p.seen>now-3*60000,live=d.games.some(g=>g.names.includes(p.name));
+    return `<div class="fr"><span class="od${live?' live':on?' on':''}"></span><span class="nm"><b>${esc(p.name)}${p.admin>=2?'<em class="adm">Besitzer</em>':p.admin?'<em class="adm">Admin</em>':''}</b>`+
+      `<small>Stufe ${p.lv} · ${p.gems} ${GEM} · ${p.wins} Siege · ${p.games} Spiele${p.rang!=null?` · ${p.rang} Ranglisten-Punkte`:''}</small>`+
+      `<small>dabei seit ${dDate(p.created)} · ${live?'spielt gerade':on?'online':p.seen?agoTxt(p.seen).replace(' online',' aktiv'):'noch nie aktiv'}</small></span></div>`;
+  }).join('')+(L.length>300?`<p class="hint">Es werden die ersten 300 von ${L.length} angezeigt. Such nach einem Namen.</p>`:'');
+}
+$('uBody').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.t){own.tab=t.dataset.t;renderUebers();return}
+  if(t.dataset.s){own.sort=t.dataset.s;renderUebers();return}
+  if(t.dataset.watch)watchStart(t.dataset.watch);
+});
+$('uBody').addEventListener('input',e=>{if(e.target.id==='uQ'){own.q=e.target.value;$('uList').innerHTML=ownList()}});
 // running online games others may watch (the server keeps the list)
 const live={list:[],at:0,err:false,busy:false};
 const liveNames=g=>[0,1].map(k=>g.names.filter((n,i)=>i%2===k).map(esc).join(' + ')).join(' gegen ');
@@ -4146,7 +4218,7 @@ function paintRang(d,tab){
   h+=`<p class="hint">${{rang:'Punkte aus Ranglisten-Spielen gegen echte Spieler (Online spielen). Bronze, Silber ab 100, Gold ab 250, Platin ab 450, Diamant ab 700, Champion ab 1000. Wer einmal Silber erreicht hat, fällt nicht mehr darunter.',xp:'Die Stufe aus allen Spielen, Aufgaben und Belohnungen.',wins:'Siege gegen den Computer.',goals:'Tore gegen den Computer.',liga:'Besiegte Liga-Gegner (höchstens 16).',top:'Das härteste Tor gegen den Computer.'}[tab]} Es zählt, was im Account gespeichert ist.</p>`;
   $('rList').innerHTML=h;
 }
-const RENDER={home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,advent:renderAdvent,pass:()=>renderPass(true),profil:renderProfil,freunde:renderFreunde,rang:renderRang,einst:renderEinst,train:renderTrain,turnier:renderTur,oturnier:renderOT,news:renderNews};
+const RENDER={uebers:renderUebers,home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,advent:renderAdvent,pass:()=>renderPass(true),profil:renderProfil,freunde:renderFreunde,rang:renderRang,einst:renderEinst,train:renderTrain,turnier:renderTur,oturnier:renderOT,news:renderNews};
 function reset(){
   st.score=[0,0];st.shown=0;st.deficit=0;scorer=0;flash=[0,0];fx.p=[];fx.e=[];
   // the league has fixed goals to win; online the room decides; otherwise your own setting
@@ -4556,7 +4628,11 @@ $('oBody').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.id==='oLogin'){kMode='login';kAdding=false;show('konto');return}
   if(t.id==='oNew'){oMsg('Verbinde …');netOpen(newCode(),true);return}
-  if(t.id==='oRank'){startSearch();return}
+  if(t.id==='oRank'){
+    if(lvOf(save.xp).lv<RANK_LV){oMsg(`Ranglisten-Spiele gibt es ab Stufe ${RANK_LV}. Spiel gegen den Computer oder mit Freunden, dann steigst du auf.`);return}
+    t.disabled=true;settle().catch(()=>{}).then(()=>{t.disabled=false;startSearch()});return;
+  }
+  if(t.id==='oOwner'){show('uebers');return}
   if(t.id==='oFr'){show('freunde');return}
   if(t.dataset.watch){watchStart(t.dataset.watch,t.dataset.focus);return}
   if(t.id==='oStop'){stopSearch();renderOnline();return}
@@ -4734,7 +4810,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='3ff553f83e99';
+const VERSION='af4a6e8aa8a3';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
