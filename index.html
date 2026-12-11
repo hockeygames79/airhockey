@@ -2018,7 +2018,9 @@ function physics(h){
   // power-up "Tor zugemauert" closes the goal
   const gs=puck.y<HALF?0:1,mouth=Math.abs(puck.x-W/2)<GW/2,shut=mouth&&hasPw('mauer',gs);
   if(mouth&&!shut){
-    if(puck.y<0||puck.y>H){const lim=GW/2-RP;puck.x=clamp(puck.x,W/2-lim,W/2+lim)}
+    if(puck.y<0||puck.y>H){const lim=GW/2-RP;puck.x=clamp(puck.x,W/2-lim,W/2+lim);
+      // over the goal line it always slides in: a slow puck must never come to rest in the goal mouth
+      if(puck.y<0&&puck.vy>-160)puck.vy=-160;else if(puck.y>H&&puck.vy<160)puck.vy=160}
   }else{
     const hitGoal=v=>snd(shut?'block':'wall',v);
     if(puck.y<RP){puck.y=RP;if(puck.vy<0){puck.vy=bo(-puck.vy);puck.vx*=.98;if(fl&&!mouth)boing();if(mouth)hitGoal(puck.vy);else snd(fl?'boing':'wall',puck.vy)}}
@@ -2043,13 +2045,20 @@ function scoreAt(k){
   if(st.mode==='train'){trainGoal(k);return}
   if(st.mode==='net'){
     // online the puck only counts on the device that runs it; everybody else waits for its message
-    if(!net.game.auth){puck.vx=puck.vy=0;puck.y=clamp(puck.y,-RP,H+RP);return}
-    netEvent({goal:netK(k),kmh:Math.round(puck.topV*KMH)});
+    const g=net.game,kmh=Math.round(puck.topV*KMH);
+    if(!g.auth||g.watch){puck.vx=puck.vy=0;puck.y=clamp(puck.y,-RP,H+RP);return}
+    // one device is the referee (the host): every goal goes through it, so all devices always show the same score
+    if(!netHost()){
+      if(!g.req){g.req=.001;g.reqM={goal:netK(k),kmh,req:1,n:st.score[0]+st.score[1]};netEvent(g.reqM)}
+      puck.vx=puck.vy=0;puck.y=clamp(puck.y,-RP,H+RP);return;
+    }
+    const s2=[...st.score];s2[k]++;
+    netEvent({goal:netK(k),kmh,sc:[s2[netK(0)],s2[netK(1)]]});
   }
   goal(k);
 }
 function goal(k){
-  st.score[k]++;scorer=k;flash[1-k]=1;
+  st.score[k]++;st.shown=st.score[0]+st.score[1];scorer=k;flash[1-k]=1;
   const kmh=Math.round(puck.topV*KMH),bank=puck.bank&&puck.last===k;st.kmh=kmh;
   for(const p of pucks){p.on=false;p.vx=p.vy=0}
   pucks.length=1;puck=pucks[0];
@@ -2848,7 +2857,8 @@ function netGame(m){
     const side=y>HALF?1:0;
     if(netLeadOf(side)){
       // the puck comes into our half: from now on we run it (from where we already see it)
-      if(!g.auth){g.auth=true;if(Math.hypot(puck.x-x,puck.y-y)>90)Object.assign(puck,{x,y,vx,vy})}
+      // (a puck we had stopped behind a goal line to wait takes the other device's place and speed)
+      if(!g.auth){g.auth=true;if(Math.hypot(puck.x-x,puck.y-y)>90||puck.y<0||puck.y>H||!puck.vx&&!puck.vy)Object.assign(puck,{x,y,vx,vy})}
     }else if(!g.auth){
       const d=Math.hypot(puck.x-x,puck.y-y),f=d>40?1:.35;
       puck.x+=(x-puck.x)*f;puck.y+=(y-puck.y)*f;puck.vx=vx;puck.vy=vy;
@@ -2862,7 +2872,19 @@ function netGame(m){
     if(m.ck!=null&&st.clock!=null&&Math.abs(st.clock-m.ck)>1.5)st.clock=m.ck;
     if(m.gd)st.golden=true;
   }
-  if(m.goal!=null&&phase==='play')goal(netK(m.goal)),st.kmh=m.kmh||st.kmh;
+  if(m.goal!=null){
+    const k=netK(m.goal);
+    if(m.req){
+      // a goal seen on another device: the referee counts it (once, and only while the game runs) and tells everybody
+      if(netHost()&&!g.watch&&phase==='play'&&(m.n==null||m.n===st.score[0]+st.score[1])){puck.topV=(m.kmh||0)/KMH;const s2=[...st.score];s2[k]++;netEvent({goal:m.goal,kmh:m.kmh,sc:[s2[netK(0)],s2[netK(1)]]});goal(k)}
+    }else if(phase!=='over'&&phase!=='start'){
+      // the referee's goal: take its score as it is, so no device can be off by a goal
+      g.req=0;
+      const sc=m.sc?[m.sc[netK(0)],m.sc[netK(1)]]:null;
+      if(!sc||sc[0]+sc[1]>(st.shown||0)){if(sc){sc[k]=Math.max(0,sc[k]-1);st.score=sc}goal(k);st.kmh=m.kmh||st.kmh}
+      else st.score=sc; // this goal was shown already: only the numbers are put right
+    }
+  }
   if(m.golden&&!st.golden&&phase==='play'){st.golden=true;st.clock=0;st.pmsg={text:'Golden Goal: Das nächste Tor gewinnt!',k:-1,t:2.4,col:'#b8860b'};snd('ach')}
   if(m.over&&phase!=='over'&&phase!=='start'){
     st.score=[m.over[netK(0)],m.over[netK(1)]];st.clock=0;
@@ -2879,6 +2901,7 @@ function netStep(dt){
     if(m.mode==='free')m.mode='hand';
   }
   if(phase!=='play'){g.auth=false;return}
+  if(g.req){g.req+=dt;if(g.req>1.2){g.req=.001;netEvent(g.reqM)}puck.vx=puck.vy=0}
   const side=puck.y>HALF?1:0;
   g.heard+=dt;
   // nobody has said anything about the puck for a while and it is in our half: take it
@@ -3833,7 +3856,7 @@ function paintRang(d,tab){
 }
 const RENDER={home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,advent:renderAdvent,pass:()=>renderPass(true),profil:renderProfil,freunde:renderFreunde,rang:renderRang,einst:renderEinst,train:renderTrain,turnier:renderTur,oturnier:renderOT,news:renderNews};
 function reset(){
-  st.score=[0,0];st.deficit=0;scorer=0;flash=[0,0];fx.p=[];fx.e=[];
+  st.score=[0,0];st.shown=0;st.deficit=0;scorer=0;flash=[0,0];fx.p=[];fx.e=[];
   // the league has fixed goals to win; online the room decides; otherwise your own setting
   const R=st.mode==='net'&&net?net.room:st.mode==='league'?{target:LEAGUES[st.li].goals,time:0}:st.mode==='cup'?{target:rGoals(st.cr),time:0}:save;st.target=R.target;st.time=R.time;
   Object.assign(st,{clock:st.time?st.time*60:null,golden:false,party:save.party&&st.mode!=='league'&&st.mode!=='net'&&st.mode!=='cup'&&st.mode!=='train',pw:[],item:null,itemT:3,pmsg:null,rep:null,kmh:0});
@@ -4408,7 +4431,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='ce7ce7f00b45';
+const VERSION='48f3b1c61a2b';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
