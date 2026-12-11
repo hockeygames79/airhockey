@@ -518,6 +518,13 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
 .mt .sc{font-weight:800;font-variant-numeric:tabular-nums;color:var(--soft);min-width:46px;text-align:center}
 .mt .w{font-weight:800}.mt .l{color:#8792a0}.mt .me{color:#ff8b7d;font-weight:800}
 .mt.now{box-shadow:0 0 0 2px var(--gold)}
+.mtlive{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 2px;font-size:13px;color:var(--soft)}
+.mtlive i{width:9px;height:9px;border-radius:50%;background:#e5483b;box-shadow:0 0 0 3px rgba(229,72,59,.25)}
+.mtlive button{padding:5px 12px;font-size:13px}
+.mt small{color:#8792a0;font-weight:600}
+.otcode{display:grid;gap:2px;text-align:center;padding:12px;border-radius:16px;border:1px solid var(--line);border-top:4px solid #8b5cf6;background:linear-gradient(180deg,#2b2540,#1f1b2d)}
+.otcode small{color:var(--soft);font-size:13px;font-weight:600}.otcode b{font-size:34px;letter-spacing:6px}
+.otleave{display:block;margin:14px auto 0;background:none;border:0;color:#8792a0;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -596,6 +603,14 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
     <header><button class="chip" id="tuBack"><span data-ic="zurueck"></span>Zurück</button><h2 id="tut">Turnier</h2><span class="gems" data-gems></span></header>
     <div class="scroll" id="tuBody"></div>
     <div class="foot" id="tuFoot" hidden><button class="big" id="tuGo">Spiel starten</button></div>
+  </div>
+</div>
+
+<div class="screen" id="oturnier" hidden>
+  <div class="panel" role="dialog" aria-labelledby="ott">
+    <header><button class="chip" id="otBack"><span data-ic="zurueck"></span>Zurück</button><h2 id="ott">Online-Turnier</h2><span class="code" id="otCode"></span></header>
+    <div class="scroll" id="otBody"></div>
+    <div class="foot" id="otFoot"><button class="big" id="otGo">Turnier starten</button></div>
   </div>
 </div>
 
@@ -724,7 +739,7 @@ const srand=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
 const cv=$('c'),ctx=cv.getContext('2d');
 const off=document.createElement('canvas'),oc=off.getContext('2d');
 const pauseBtn=$('pause'),menu=$('menu'),end=$('end');
-const screens={home:$('home'),online:$('online'),raum:$('raum'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),advent:$('advent'),pass:$('pass'),profil:$('profil'),freunde:$('freunde'),rang:$('rang'),einst:$('einst'),train:$('train'),turnier:$('turnier')};
+const screens={home:$('home'),online:$('online'),raum:$('raum'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),advent:$('advent'),pass:$('pass'),profil:$('profil'),freunde:$('freunde'),rang:$('rang'),einst:$('einst'),train:$('train'),turnier:$('turnier'),oturnier:$('oturnier')};
 const KMH=.036,REPSPEED=.4; // km/h per unit/s (1 unit = 1 cm); replay speed
 let dpr=1,s=1,land=false,T=[1,0,0,1,0,0];
 
@@ -1386,6 +1401,7 @@ const ACH=[
   {id:'bande8',name:'Bandengenie',desc:'Schieß 8 Bandentore in einem Bandentraining.',goal:8,val:()=>save.trb.bande,gems:30},
   {id:'parade20',name:'Torwart-Held',desc:'Halte 20 Schüsse im Torwart-Training.',goal:20,val:()=>save.trb.torwart,gems:40},
   {id:'pokal1',name:'Pokalsieger',desc:'Gewinn ein Turnier.',goal:1,val:()=>save.st.cup0+save.st.cup1+save.st.cup2,gems:50},
+  {id:'opokal',name:'Online-Champion',desc:'Gewinn ein Online-Turnier.',goal:1,val:()=>save.st.otur,gems:80},
   {id:'goldpokal',name:'Goldener Pokal',desc:'Gewinn den Gold-Pokal.',goal:1,val:()=>save.st.cup2,gems:120},
 ];
 const ACHM=Object.fromEntries(ACH.map(a=>[a.id,a]));
@@ -1453,7 +1469,7 @@ const rewardHTML=a=>[a.gems&&`+${a.gems} ${GEM}`,a.skin&&`Skin „${SK[a.skin].n
 /* ---------- saved progress (stays on this device) ---------- */
 function defSave(){return{v:1,gems:0,skins:['rot'],skin:'rot',anims:['std'],anim:'std',pins:['std'],pin:'std',pucks:['std'],puck:'std',tables:['std'],table:'std',
   open:LEAGUES.map((_,i)=>i===0),beat:{},ach:{},
-  st:{goals:0,wins:0,games:0,two:0,shut:0,comeback:0,schwer:0,buys:0,top:0,golden:0,bank:0,power:0,quests:0,days:0,train:0,tur:0,cup0:0,cup1:0,cup2:0},
+  st:{goals:0,wins:0,games:0,two:0,shut:0,comeback:0,schwer:0,buys:0,top:0,golden:0,bank:0,power:0,quests:0,days:0,train:0,tur:0,cup0:0,cup1:0,cup2:0,otur:0},
   daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[]},xp:0,titles:[],title:'neuling',
   target:7,time:0,opp:1,n:1,duo:0,dlv:1,party:false,sound:true,replay:true,speed:true,rank:true,zusch:true,trb:{ziel:0,bande:0,torwart:0}}}
 const SHOP_KEYS=['skin','pin','puck','table','anim'];
@@ -1514,7 +1530,7 @@ const NAME_RE=/^[A-Za-z0-9ÄÖÜäöüß_-]{3,16}$/;
 let acc=null,base=defSave(),syncBusy=false,syncAgain=false,syncTimer=0,syncMsg='';
 const canon=x=>{const f=fix(x);for(const k of ['skins','anims','pins','pucks','tables'])f[k].sort();return JSON.stringify(f)};
 const same=(a,b)=>canon(a)===canon(b);
-function keepAcc(){try{
+function keepAcc(){try{if(ot&&ot.who!==(acc&&acc.name))otClose()}catch(e){}try{
   if(acc){localStorage.setItem(ACC_KEY,JSON.stringify(acc));localStorage.setItem(BASE_KEY,JSON.stringify(base))}
   else{localStorage.removeItem(ACC_KEY);localStorage.removeItem(BASE_KEY)}
 }catch(e){}}
@@ -2480,6 +2496,7 @@ function frShow(){
   if($('onDot'))$('onDot').hidden=!(ask||inv);
   if($('onSub'))$('onSub').textContent=inv?'Du hast eine Einladung!':ask?`${ask} Freundschaftsanfrage${ask>1?'n':''}`:on?`${on} Freund${on>1?'e':''} online`:'Mit Freunden, 1 gegen 1 oder 2 gegen 2';
   if(!screens.freunde.hidden)renderFreunde();
+  if(!screens.oturnier.hidden&&ot&&ot.s&&ot.s.phase==='lobby')renderOT();
   if(!screens.online.hidden&&!srch&&!rankOpp&&$('oFr'))$('oFrSub').textContent=frSub();
   invBar();
 }
@@ -2495,7 +2512,8 @@ $('invBar').addEventListener('click',e=>{
   const code=t.dataset.inv||t.dataset.no,name=t.dataset.n;invSeen.add(name+code);
   api('freunde/absagen','POST',{name}).catch(()=>{});
   $('invBar').hidden=true;
-  if(t.dataset.inv){stopSearch();show('online');oMsg('Verbinde …');netOpen(code,false)}
+  if(t.dataset.inv&&/^T/.test(code)){stopSearch();if(!(ot&&ot.code===code))otOpen(code,false);show('oturnier')}
+  else if(t.dataset.inv){stopSearch();show('online');oMsg('Verbinde …');netOpen(code,false)}
   else frShow();
 });
 const agoTxt=t=>{if(!t)return 'noch nie online';const m=Math.floor((Date.now()-t)/60000);return m<60?`vor ${Math.max(1,m)} Min. online`:m<1440?`vor ${Math.floor(m/60)} Std. online`:`vor ${Math.floor(m/1440)} Tag${m>=2880?'en':''} online`};
@@ -2567,8 +2585,9 @@ function netGone(){
   const n=net,inGame=!!(n&&n.game&&phase!=='start'&&phase!=='over');
   if(n&&n.neu&&!n.room&&/vergeben/.test(n.err)&&n.tries<4){netOpen(newCode(),true,n.tries+1);return}
   const err=n&&n.err,wasWatch=!!(n&&n.watch);netClose();
-  if(wasWatch){live.at=Math.min(live.at,1);if(inGame||!screens.raum.hidden)show('online');toast(`<b>Zuschauen beendet</b><span>${esc(err||'Die Verbindung zum Spiel ist weg.')}</span>`);return}
-  if(inGame){toast('<b>Verbindung getrennt</b><span>Das Online-Spiel ist vorbei.</span>');show('online')}
+  if(wasWatch){live.at=Math.min(live.at,1);if(inGame||!screens.raum.hidden)onlineBack();toast(`<b>Zuschauen beendet</b><span>${esc(err||'Die Verbindung zum Spiel ist weg.')}</span>`);return}
+  if(inGame){toast('<b>Verbindung getrennt</b><span>Das Online-Spiel ist vorbei.</span>');onlineBack()}
+  else if(!screens.oturnier.hidden){if(err)toast(`<b>Turnier-Spiel</b><span>${esc(err)}</span>`);renderOT()}
   else if(rankOpp){rankOpp=null;show('online');oMsg(err||'Der Gegner ist nicht gekommen. Such einfach nochmal.')}
   else if(!screens.raum.hidden){show('online');oMsg(err||'Die Verbindung zum Raum ist weg.')}
   else oMsg(err||'Keine Verbindung zum Server. Versuch es nochmal.');
@@ -2608,17 +2627,20 @@ function netMsg(d){
     watchUI();
     if(net.inviteTo){const n=net.inviteTo;net.inviteTo='';api('freunde/einladen','POST',{name:n,code:m.code}).then(()=>toast(`<b>Einladung gesendet</b><span>${esc(n)} bekommt sie gleich.</span>`)).catch(x=>toast(`<b>Einladung ging nicht</b><span>${esc(x.message)}</span>`))}
     if(m.rang){if(!net.game&&!screens.online.hidden)renderOnline();return}
+    if(m.tur){if(!net.game&&!screens.oturnier.hidden)renderOT();return}
     if(!screens.raum.hidden)renderRaum();
     else if(!net.game&&!screens.online.hidden)show('raum');
     return;
   }
   if(m.t==='los'){netStart(m);return}
-  if(m.t==='weg'&&net.watch){if(net.game&&phase!=='start'){toast(`<b>${esc(m.name)} hat das Spiel verlassen</b><span>Das Spiel ist vorbei.</span>`);net.game=null;st.mode='quick';st.watch=false;show('raum')}return}
+  if(m.t==='weg'&&net.watch){if(net.game&&phase!=='start'){toast(`<b>${esc(m.name)} hat das Spiel verlassen</b><span>Das Spiel ist vorbei.</span>`);net.game=null;st.mode='quick';st.watch=false;if(net.room&&net.room.tur){netClose();onlineBack()}else show('raum')}return}
   if(m.t==='weg'){if(net.game&&phase!=='over'&&phase!=='start'){
     if(net.room&&net.room.rang){toast(`<b>${esc(m.name)} hat das Spiel verlassen</b><span>Der Sieg zählt für dich.</span>`);net.game=null;st.mode='quick';rankOpp=null;show('online')}
+    else if(net.room&&net.room.tur){toast(`<b>${esc(m.name)} hat das Spiel verlassen</b><span>Du bist eine Runde weiter!</span>`);net.game=null;st.mode='quick';netClose();show('oturnier')}
     else{toast(`<b>${esc(m.name)} hat das Spiel verlassen</b><span>Zurück im Raum.</span>`);net.game=null;st.mode='quick';show('raum')}
   }return}
   if(m.t==='rangErgebnis'){rangResult(m);return}
+  if(m.t==='turErgebnis'){turResult(m);return}
   if(m.t==='chat'){chatShow(m.id,m.name,m.i,false);return}
   if(m.t==='fehler'){if(m.bleib)toast(`<b>${esc(m.text)}</b>`);else{net.err=m.text;oMsg(m.text)}}
 }
@@ -2635,12 +2657,12 @@ function netStart(m,mid){
   const line=[],info=[];
   R.slots.forEach((x,i)=>{const j=flip?i^1:i;info[j]=x;line[j]=x.bot?(lead[i%2]===net.me?'bot':'net'):x.id===net.me?'touch':'net'});
   st.mode='net';st.ai=true;st.hflip=flip;
-  const q=QUICK[R.lv]||QUICK[1],other=info.filter((x,j)=>j%2===0).map(x=>x.bot?'Bot':x.name);
+  const q=QUICK[R.lv]||QUICK[1],other=info.filter((x,j)=>j%2===0).map(x=>x.bot?x.name||'Bot':x.name);
   Object.assign(st,{qi:R.lv,L:aiAt(q.x),oppSkin:'blau',oppAnim:'std',oppPin:'std',oppName:other.join(' + ')});
   setLineup(line);reset();
-  st.watch=watch;st.teams=[0,1].map(k=>info.filter((x,j)=>j%2===k).map(x=>x.bot?'Bot':x.name).join(' + '));
+  st.watch=watch;st.teams=[0,1].map(k=>info.filter((x,j)=>j%2===k).map(x=>x.bot?x.name||'Bot':x.name).join(' + '));
   for(const mm of mal){
-    const x=info[mm.i];mm.nm=x.bot?'Bot':x.id===net.me?'':x.name;mm.pid=x.bot?0:x.id;mm.say='';
+    const x=info[mm.i];mm.nm=x.bot?x.name||'Bot':x.id===net.me?'':x.name;mm.pid=x.bot?0:x.id;mm.say='';
     // the plain red skin on the other team is shown blue, so the teams look different
     if(!x.bot){setPin(mm,PN[x.pin]?x.pin:'std');mm.skin=x.id===net.me?save.skin:(SK[x.skin]||wkGet(x.skin))&&!(x.skin==='rot'&&!mm.k)?x.skin:mm.k?'rot':'blau'}
     else{setPin(mm,'std');mm.skin=mm.k?'orange':'hellblau'}
@@ -2751,11 +2773,11 @@ function renderOnline(){
     b.innerHTML=`<div class="srch"><span class="spin" aria-hidden="true"></span><b>Gegner gefunden!</b><span class="vs">${esc(rankOpp.name)}</span><span>${tierTag(rankOpp.pts)} · ${rankOpp.pts} Punkte</span><span class="hint">Gleich geht's los …</span></div><p class="hint" id="oMsg"></p>`;
     return;
   }
-  b.innerHTML=rankTile()+`<button class="tile main teal" id="oFr"><span class="ti" aria-hidden="true">${ico('freunde')}</span><span><b>Freunde</b><small id="oFrSub">${frSub()}</small></span>${frIn().length||frNew().length?'<em></em>':''}<i aria-hidden="true">${ico('weiter')}</i></button>`+`<button class="tile main green" id="oNew"><span class="ti" aria-hidden="true">${ico('plus')}</span><span><b>Raum erstellen</b><small>Du bekommst einen Code für deine Freunde</small></span><i aria-hidden="true">${ico('weiter')}</i></button>
+  b.innerHTML=rankTile()+`<button class="tile main teal" id="oFr"><span class="ti" aria-hidden="true">${ico('freunde')}</span><span><b>Freunde</b><small id="oFrSub">${frSub()}</small></span>${frIn().length||frNew().length?'<em></em>':''}<i aria-hidden="true">${ico('weiter')}</i></button>`+`<button class="tile main green" id="oNew"><span class="ti" aria-hidden="true">${ico('plus')}</span><span><b>Raum erstellen</b><small>Du bekommst einen Code für deine Freunde</small></span><i aria-hidden="true">${ico('weiter')}</i></button><button class="tile main purple" id="oTur"><span class="ti" aria-hidden="true">${ico('turnier')}</span><span><b>${ot&&ot.s?'Zurück zu deinem Turnier':'Online-Turnier'}</b><small>${ot&&ot.s?'Code '+esc(ot.code)+' · '+(ot.s.phase==='lobby'?'Warteraum':ot.s.phase==='run'?'läuft gerade':'vorbei'):'Mit Freunden, 4 oder 8 Plätze, Bots füllen auf'}</small></span><i aria-hidden="true">${ico('weiter')}</i></button>
     <p class="lbl">Oder mit einem Code beitreten</p>
-    <div class="form join"><input id="oCode" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="CODE" aria-label="Raum-Code"><button class="big" id="oJoin">Beitreten</button></div>
+    <div class="form join"><input id="oCode" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="CODE" aria-label="Raum-Code"><button class="big" id="oJoin">Beitreten</button></div>
     <p class="hint" id="oMsg"></p>
-    <p class="hint">Im Raum sucht sich jeder einen Platz aus. Bei 2 gegen 2 können Bots freie Plätze übernehmen.</p>
+    <p class="hint">Im Raum sucht sich jeder einen Platz aus. Bei 2 gegen 2 können Bots freie Plätze übernehmen. Turnier-Codes fangen mit T an.</p>
     <p class="lbl">Live: Spiele zum Zuschauen</p><div id="oLive" class="livelist">${liveHTML()}</div>`;
   liveLoad();
 }
@@ -2768,7 +2790,7 @@ function liveHTML(){
   if(!L.length)return `<p class="hint">${live.err?'Die Live-Liste ist gerade nicht erreichbar.':'Gerade läuft kein Online-Spiel. Schau später nochmal vorbei.'}</p>`;
   return L.map(g=>{
     const min=Math.max(1,Math.round((Date.now()-g.since)/60000)),focus=g.names.find(n=>fr.list.some(f=>f.ok&&f.name===n))||'';
-    return `<div class="fr"><span class="od live"></span><span class="nm"><b>${liveNames(g)}</b><small>${g.rang?'Ranglisten-Spiel':g.mode===2?'2 gegen 2':'1 gegen 1'} · seit ${min} Min.${g.zus?` · ${g.zus} ${g.zus===1?'Zuschauer':'Zuschauer'}`:''}${g.freund?' · Freund':''}</small></span><button class="go" data-watch="${esc(g.code)}" data-focus="${esc(focus)}">Zuschauen</button></div>`;
+    return `<div class="fr"><span class="od live"></span><span class="nm"><b>${liveNames(g)}</b><small>${g.rang===2?'Turnier-Spiel':g.rang?'Ranglisten-Spiel':g.mode===2?'2 gegen 2':'1 gegen 1'} · seit ${min} Min.${g.zus?` · ${g.zus} ${g.zus===1?'Zuschauer':'Zuschauer'}`:''}${g.freund?' · Freund':''}</small></span><button class="go" data-watch="${esc(g.code)}" data-focus="${esc(focus)}">Zuschauen</button></div>`;
   }).join('');
 }
 function liveLoad(force){
@@ -2780,8 +2802,183 @@ function liveLoad(force){
 setInterval(()=>{if(!document.hidden&&screens.online&&!screens.online.hidden&&!srch)liveLoad(true)},10000);
 function watchStart(code,focus){
   if(!acc||!acc.token){show('online');return}
-  stopSearch();show('online');oMsg('Verbinde …');netOpen(code,false,0,{focus:focus||''});
+  stopSearch();show(ot&&ot.s?'oturnier':'online');oMsg('Verbinde …');netOpen(code,false,0,{focus:focus||''});
 }
+const onlineBack=()=>show(ot&&ot.s?'oturnier':'online');
+/* ---------- online tournament ---------- */
+// one socket to the tournament (it keeps the plan); every match with a person is a room the server sets up
+let ot=null,otTry=0;
+const newTCode=()=>'T'+newCode();
+const otRounds=n=>n===4?['Halbfinale','Finale']:['Viertelfinale','Halbfinale','Finale'];
+function otSend(o){if(ot&&ot.ws.readyState===1)try{ot.ws.send(JSON.stringify(o))}catch(e){}}
+function otOpen(code,neu,tries,old){
+  otClose();
+  let ws;
+  try{ws=new WebSocket(API.replace(/^http/,'ws')+'turnier/'+code+(neu?'?neu=1':''),['airhockey',acc.token])}catch(e){oMsg('Keine Verbindung zum Server.');return}
+  ot={ws,code,s:old||null,err:'',neu,tries:tries||0,pingT:0,warn:'',re:false,who:acc.name,invd:new Set()};
+  const me=ot;
+  ws.onopen=()=>{otSend(meInfo());me.pingT=setInterval(()=>otSend({t:'ping',c:0}),20000)};
+  ws.onmessage=e=>{if(ot===me)otMsg(e.data)};
+  ws.onclose=()=>{if(ot===me)otGone()};
+}
+function otClose(){
+  clearTimeout(otTry);
+  if(!ot)return;
+  const o=ot;ot=null;clearInterval(o.pingT);o.ws.onclose=null;try{o.ws.close()}catch(e){}
+}
+function otGone(){
+  const o=ot;if(!o)return;
+  clearInterval(o.pingT);
+  if(o.neu&&!o.s&&/vergeben/.test(o.err)&&o.tries<4){ot=null;otOpen(newTCode(),true,o.tries+1);return}
+  // lost on the way (the server said nothing): try again a few times
+  if(!o.err&&o.s&&o.s.phase!=='done'&&o.tries<6){
+    o.re=true;otTry=setTimeout(()=>{if(ot===o)otOpen(o.code,false,o.tries+1,o.s)},1500*(o.tries+1));
+    if(!screens.oturnier.hidden)renderOT();return;
+  }
+  ot=null;
+  if(!screens.oturnier.hidden){show('online');oMsg(o.err||'Die Verbindung zum Turnier ist weg.')}
+  else if(o.err)toast(`<b>Turnier</b><span>${esc(o.err)}</span>`);
+}
+function otMsg(d){
+  let m;try{m=JSON.parse(d)}catch(e){return}
+  if(m.t==='turnier'){
+    const was=ot.s;ot.s=m;ot.tries=0;ot.re=false;
+    if(m.phase==='done'&&(!was||was.phase!=='done'||was.end!==m.end))otPrize(m);
+    if(!screens.oturnier.hidden)renderOT();
+    else if(!screens.online.hidden)renderOnline();
+    otCheck();
+    return;
+  }
+  if(m.t==='fehler'){if(m.bleib)toast(`<b>${esc(m.text)}</b>`);else{ot.err=m.text;oMsg(m.text)}}
+}
+const otMeIdx=s=>s.ents.findIndex(e=>!e.bot&&e.n===(acc&&acc.name));
+// your match is ready: go there (from the plan, the menus, an end screen or while watching; never out of a running game)
+function otMine(){
+  const s=ot&&ot.s;if(!s||s.phase!=='run')return null;
+  const i=otMeIdx(s);if(i<0)return null;
+  return s.m.find(x=>x.st==='play'&&x.ok&&!x.los&&(x.a===i||x.b===i))||null;
+}
+function otCheck(){
+  const x=otMine();if(!x||(net&&net.code===x.code))return;
+  const s=ot.s,i=otMeIdx(s),o=s.ents[x.a===i?x.b:x.a];
+  // while you play (or still look at your last result) you only get told; the end screen's button takes you there
+  const busy=!(net&&net.watch)&&(['ready','count','play','goal','replay','paused'].includes(phase)||(phase==='over'&&!end.hidden));
+  if(busy){
+    if(phase==='over'&&st.mode==='net'){$('again').textContent='Zum nächsten Spiel';setRangGain((net&&net.turRes?turTxt(net.turRes)+' ':'Turnier: ')+'Dein nächstes Spiel wartet!')}
+    if(ot.warn!==x.code){ot.warn=x.code;toast(`<b>Dein Turnier-Spiel wartet!</b><span>Gegen ${esc(o.n)}. Geh ins Turnier, sonst zählt es als verloren.</span>`)}
+    return;
+  }
+  toast(`<b>Dein Spiel geht los!</b><span>Gegen ${esc(o.n)}</span>`);
+  netOpen(x.code,false);
+  show('oturnier');
+}
+const turTxt=m=>m.sieger!==(acc&&acc.name)?'Turnier: Leider ausgeschieden.':m.fin?'Turnier: Du hast den Pokal gewonnen!':'Turnier: Du bist eine Runde weiter!';
+function turResult(m){
+  const won=m.sieger===(acc&&acc.name),x=ot&&ot.s&&ot.s.m.find(y=>y.code&&y.code===net.code);
+  m.fin=!!(x&&x.r===otRounds(ot.s.size).length-1);
+  if(!net.game||phase==='start'){
+    // the match never started: the other side did not come
+    toast(won?'<b>Du bist eine Runde weiter!</b><span>Dein Gegner ist nicht gekommen.</span>':'<b>Ausgeschieden</b><span>Du bist nicht rechtzeitig zu deinem Spiel gekommen.</span>');
+    netClose();if(!screens.oturnier.hidden)renderOT();return;
+  }
+  // the result can come before this device has seen the last goal
+  net.turRes=m;
+  if(phase==='over')setRangGain(turTxt(m));
+}
+function otPrize(s){
+  const i=otMeIdx(s);if(i<0)return;
+  const key=s.code+':'+s.end;let paid=[];
+  try{paid=JSON.parse(localStorage.getItem('airhockey.otpaid')||'[]')}catch(e){}
+  if(!Array.isArray(paid))paid=[];
+  if(paid.includes(key))return;
+  paid.push(key);try{localStorage.setItem('airhockey.otpaid',JSON.stringify(paid.slice(-30)))}catch(e){}
+  const fin=s.m[s.m.length-1];
+  if(s.sieger===acc.name){save.gems+=100;save.st.otur++;snd('ach');toast(`<b>Turnier gewonnen!</b><span>+100 ${GEM} und der Pokal</span>`,'ach')}
+  else if(fin.a===i||fin.b===i){save.gems+=30;toast(`<b>Zweiter Platz!</b><span>+30 ${GEM}</span>`)}
+  else return;
+  store();checkAch();syncGems();
+}
+function renderOT(){
+  syncGems();
+  const body=$('otBody'),go=$('otGo'),foot=$('otFoot');
+  if(!ot){show('online');return}
+  const s=ot.s;$('otCode').textContent=ot.code&&s?ot.code:'';
+  if(!s){body.innerHTML='<div class="srch"><span class="spin" aria-hidden="true"></span><b>Verbinde mit dem Turnier …</b></div>';foot.hidden=true;return}
+  const me=acc.name,host=s.host===me&&s.phase==='lobby',lvN=(QUICK[s.lv]||QUICK[1]).name;
+  let h=ot.re?'<p class="hint" role="status">Verbindung kurz weg, verbinde neu …</p>':'';
+  if(s.phase==='lobby'){
+    h+=`<div class="otcode"><small>Turnier-Code</small><b>${esc(s.code)}</b><small>Deine Freunde geben ihn unter „Online spielen“ ein.</small></div>`;
+    h+=`<p class="lbl">Spieler (${s.mem.length} von ${s.size})</p><section class="team" style="--tc:#8b5cf6">`;
+    for(const p of s.mem)h+=`<div class="slot"><span>${esc(p.name)}${p.name===me?' <small>(du)</small>':''}${p.name===s.host?` <small class="host">${ico('krone')}Gastgeber</small>`:''}${p.lv?`<small class="ttl">Stufe ${+p.lv}${TM[p.title]?' · '+TM[p.title].name:''}</small>`:''}</span></div>`;
+    const free=s.size-s.mem.length;
+    if(free)h+=`<div class="slot free"><span>${free} ${free===1?'Platz':'Plätze'} frei: Bots füllen sie auf</span></div>`;
+    h+='</section>';
+    if(host){
+      h+=`<p class="lbl">Plätze</p><div class="seg" id="otSize">${[4,8].map(n=>`<button data-size="${n}" aria-pressed="${s.size===n}">${n} Plätze</button>`).join('')}</div>`;
+      h+=`<p class="lbl">Stärke der Bots</p><div class="seg" id="otLv">${QUICK.map((q,i)=>`<button data-lv="${i}" aria-pressed="${s.lv===i}">${q.name}</button>`).join('')}</div>`;
+    }else h+=`<p class="hint">${s.size} Plätze · Bots: ${lvN}</p>`;
+    h+=`<p class="hint">K.-o.-Turnier: Spiele bis 3 Tore, das Finale bis 5. Sieg im Turnier: +100 ${GEM}, zweiter Platz +30 ${GEM}.</p>`;
+    const inv=fr.list.filter(f=>f.ok&&f.on&&!s.mem.some(p=>p.name===f.name));
+    if(Date.now()-fr.at>15000)frPoll();
+    if(inv.length)h+=`<p class="lbl">Freunde einladen</p>`+inv.map(f=>`<div class="fr"><span class="od on"></span><span class="nm"><b>${esc(f.name)}</b><small>online</small></span><button class="go" data-otinv="${esc(f.name)}"${ot.invd.has(f.name)?' disabled>Eingeladen':'>Einladen'}</button></div>`).join('');
+    h+=`<button class="otleave" id="otLeave">Turnier verlassen</button>`;
+    body.innerHTML=h;
+    foot.hidden=false;
+    go.disabled=!host||s.mem.length<2;
+    go.textContent=!host?'Der Gastgeber startet das Turnier':s.mem.length<2?'Warte auf mindestens einen Freund …':'Turnier starten';
+    return;
+  }
+  // the plan
+  const R=otRounds(s.size),i=otMeIdx(s),nm=k=>k<0?'?':k===i?'Du':esc(s.ents[k].n);
+  const mine=i<0?null:s.m.find(x=>(x.a===i||x.b===i)&&x.st!=='done'),lost=i>=0&&s.m.some(x=>x.st==='done'&&(x.a===i||x.b===i)&&x.w!==i);
+  if(s.phase==='done'){
+    h+=`<div class="turnext won" style="--lc:#8b5cf6"><b>${s.sieger===me?'Du hast das Turnier gewonnen!':esc(s.sieger)+' gewinnt das Turnier!'}</b><span>${i<0?'Du hast zugeschaut.':s.sieger===me?`+100 ${GEM} und der Pokal`:s.m[s.m.length-1].a===i||s.m[s.m.length-1].b===i?`Zweiter Platz: +30 ${GEM}`:'Gut gespielt!'}</span></div>`;
+  }else if(i<0)h+=`<div class="turnext" style="--lc:#8b5cf6"><b>Du schaust dem Turnier zu</b><span>Laufende Spiele kannst du live ansehen.</span></div>`;
+  else if(lost)h+=`<div class="turnext" style="--lc:#8b5cf6"><b>Ausgeschieden</b><span>Schau den anderen zu, wer den Pokal holt.</span></div>`;
+  else if(mine){
+    const r=R[mine.r],opp=mine.a===i?mine.b:mine.a;
+    if(opp<0){
+      const off=q=>s.size-(s.size>>q),k=s.m.indexOf(mine)-off(mine.r),feed=mine.r?s.m[off(mine.r-1)+2*k+(mine.a===i?1:0)]:null;
+      h+=`<div class="turnext" style="--lc:#8b5cf6"><small>${r} · bis ${mine.r===R.length-1?5:3} Tore</small><b>Du wartest auf deinen Gegner</b><span>${feed?`Sieger aus ${nm(feed.a)} gegen ${nm(feed.b)}`:''}</span></div>`;
+    }else h+=`<div class="turnext" style="--lc:#8b5cf6"><small>${r} · bis ${mine.r===R.length-1?5:3} Tore</small><b>Du gegen ${nm(opp)}</b><span>${mine.st==='play'?(net&&net.code===mine.code?(net.room?'Warte auf deinen Gegner …':'Verbinde mit deinem Spiel …'):mine.ok?'Dein Spiel geht gleich los':'Der Raum wird vorbereitet …'):''}</span></div>`;
+  }
+  R.forEach((name,r)=>{
+    h+=`<section class="rnd"><h3>${name}</h3>`;
+    s.m.forEach(x=>{
+      if(x.r!==r)return;
+      const cl=(k,sd)=>[k===i&&k>=0?'me':'',x.st==='done'?(x.w===k?'w':'l'):''].join(' ');
+      const sc=x.st==='done'?(x.s?x.s[0]+' : '+x.s[1]:x.why==='weg'?'<small>kampflos</small>':'–'):x.los?'<small>läuft</small>':'–';
+      h+=`<div class="mt${x===mine?' now':''}"><span class="a ${cl(x.a,0)}">${nm(x.a)}</span><span class="sc">${sc}</span><span class="b ${cl(x.b,1)}">${nm(x.b)}</span></div>`;
+      if(x.st==='play'&&x.los&&x.code&&x!==mine){const f=[x.a,x.b].map(k=>s.ents[k]).find(e=>e&&!e.bot);h+=`<p class="mtlive"><i aria-hidden="true"></i>Läuft gerade<button class="chip" data-otw="${esc(x.code)}" data-f="${esc(f?f.n:'')}">Zuschauen</button></p>`}
+    });
+    h+='</section>';
+  });
+  h=`<div class="brk">${h}</div>`;
+  if(s.phase!=='done'&&i>=0&&!lost)h+=`<p class="hint">Bleib in der Nähe: Wenn dein nächstes Spiel losgeht, kommst du automatisch hin. Du hast dafür etwa eine Minute.</p>`;
+  h+=`<button class="otleave" id="otLeave">${s.phase==='done'||i<0||lost?'Turnier schließen':'Turnier verlassen'}</button>`;
+  body.innerHTML=h;
+  foot.hidden=s.phase!=='done';
+  go.disabled=false;go.textContent='Fertig';
+}
+$('otBack').addEventListener('click',()=>show('online'));
+$('otGo').addEventListener('click',()=>{
+  const s=ot&&ot.s;if(!s)return;
+  if(s.phase==='lobby'){otSend({t:'start'});return}
+  otClose();show('online');
+});
+$('otBody').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t||!ot)return;
+  if(t.dataset.size){otSend({t:'regeln',size:+t.dataset.size});return}
+  if(t.dataset.lv){otSend({t:'regeln',lv:+t.dataset.lv});return}
+  if(t.dataset.otw){watchStart(t.dataset.otw,t.dataset.f);return}
+  if(t.dataset.otinv){const n=t.dataset.otinv;ot.invd.add(n);t.disabled=true;t.textContent='Eingeladen';api('freunde/einladen','POST',{name:n,code:ot.code}).then(()=>toast(`<b>Einladung gesendet</b><span>${esc(n)} bekommt sie gleich.</span>`)).catch(x=>toast(`<b>Einladung ging nicht</b><span>${esc(x.message)}</span>`));return}
+  if(t.id==='otLeave'){
+    const s=ot.s,i=s?otMeIdx(s):-1,inIt=s&&s.phase==='run'&&i>=0&&!s.m.some(x=>x.st==='done'&&(x.a===i||x.b===i)&&x.w!==i);
+    otClose();show('online');
+    if(inIt)toast('<b>Turnier verlassen</b><span>Deine nächsten Spiele zählen als verloren. Mit dem Code kommst du zurück.</span>');
+  }
+});
+
 function renderRaum(){
   syncGems();
   const R=net&&net.room;if(!R){show('online');return}
@@ -3404,7 +3601,7 @@ function paintRang(d,tab){
   h+=`<p class="hint">${{rang:'Punkte aus Ranglisten-Spielen gegen echte Spieler (Online spielen). Bronze, Silber ab 100, Gold ab 250, Platin ab 450, Diamant ab 700, Champion ab 1000.',xp:'Die Stufe aus allen Spielen, Aufgaben und Belohnungen.',wins:'Siege gegen den Computer.',goals:'Tore gegen den Computer.',liga:'Besiegte Liga-Gegner (höchstens 16).',top:'Das härteste Tor gegen den Computer.'}[tab]} Es zählt, was im Account gespeichert ist.</p>`;
   $('rList').innerHTML=h;
 }
-const RENDER={home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,advent:renderAdvent,pass:()=>renderPass(true),profil:renderProfil,freunde:renderFreunde,rang:renderRang,einst:renderEinst,train:renderTrain,turnier:renderTur};
+const RENDER={home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,advent:renderAdvent,pass:()=>renderPass(true),profil:renderProfil,freunde:renderFreunde,rang:renderRang,einst:renderEinst,train:renderTrain,turnier:renderTur,oturnier:renderOT};
 function reset(){
   st.score=[0,0];st.deficit=0;scorer=0;flash=[0,0];fx.p=[];fx.e=[];
   // the league has fixed goals to win; online the room decides; otherwise your own setting
@@ -3722,6 +3919,7 @@ function show(name){
   for(const k in screens)screens[k].hidden=k!==name;
   RENDER[name]();
   if(name==='home')checkDaily();
+  if(ot)setTimeout(otCheck,0);
 }
 function newGame(mode,a,b){
   st.mode=mode;st.hflip=false;
@@ -3735,7 +3933,7 @@ function newGame(mode,a,b){
   for(const k in screens)screens[k].hidden=true;
   menu.hidden=true;end.hidden=true;pauseBtn.hidden=false;
 }
-const backTo=()=>{setRangGain('');if(st.mode==='net'||(net&&net.watch)){netClose();show('online')}else{if(st.mode==='cup')tuView='bracket';show(st.mode==='league'?'liga':st.mode==='train'?'train':st.mode==='cup'?'turnier':'spiel')}};
+const backTo=()=>{setRangGain('');if(st.mode==='net'||(net&&net.watch)){netClose();onlineBack()}else{if(st.mode==='cup')tuView='bracket';show(st.mode==='league'?'liga':st.mode==='train'?'train':st.mode==='cup'?'turnier':'spiel')}};
 function finish(k){
   if(st.watch){watchOver(k);return}
   let html='';
@@ -3769,6 +3967,7 @@ function finish(k){
   if(st.mode==='cup')$('again').textContent='Zum Spielplan';
   setRangGain('');
   if(st.mode==='net'&&net&&net.room&&net.room.rang){$('again').textContent='Nochmal suchen';$('toMenu').textContent='Zurück';setRangGain('Rangliste: Punkte werden gezählt …');netSend({t:'ende',s:[st.score[netK(0)],st.score[netK(1)]]})}
+  else if(st.mode==='net'&&net&&net.room&&net.room.tur){$('again').textContent='Zum Spielplan';$('toMenu').textContent='Menü';setRangGain(net.turRes?turTxt(net.turRes):'Turnier: Ergebnis wird eingetragen …');netSend({t:'ende',s:[st.score[netK(0)],st.score[netK(1)]]})}
   else if(st.mode==='net'){$('again').textContent='Zurück in den Raum';netSend({t:'ende'})}
   end.hidden=false;
 }
@@ -3777,7 +3976,7 @@ function watchOver(k){
   const w=st.teams[k]||'';
   $('reward').innerHTML=`${esc(w)} ${w.includes(' + ')?'gewinnen':'gewinnt'} ${st.score[k]} : ${st.score[1-k]}`;$('reward').hidden=false;
   $('passGain').hidden=true;setRangGain('');
-  $('again').textContent=net&&net.room&&net.room.rang?'Zur Live-Liste':'Weiter zuschauen';$('again').dataset.next='';$('toMenu').textContent='Verlassen';
+  $('again').textContent=net&&net.room&&net.room.tur&&ot&&ot.s?'Zum Spielplan':net&&net.room&&(net.room.rang||net.room.tur)?'Zur Live-Liste':'Weiter zuschauen';$('again').dataset.next='';$('toMenu').textContent='Verlassen';
   end.hidden=false;watchUI();
 }
 function syncMenu(){
@@ -3813,9 +4012,11 @@ $('oBody').addEventListener('click',e=>{
   if(t.id==='oFr'){show('freunde');return}
   if(t.dataset.watch){watchStart(t.dataset.watch,t.dataset.focus);return}
   if(t.id==='oStop'){stopSearch();renderOnline();return}
+  if(t.id==='oTur'){if(ot&&ot.s){show('oturnier');return}otOpen(newTCode(),true);show('oturnier');return}
   if(t.id==='oJoin'){
     const c=($('oCode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-    if(!/^[A-Z2-9]{4}$/.test(c)){oMsg('Der Code hat 4 Zeichen, zum Beispiel K7QM.');return}
+    if(/^T[A-Z2-9]{4}$/.test(c)){if(!(ot&&ot.code===c))otOpen(c,false);show('oturnier');return}
+    if(!/^[A-Z2-9]{4}$/.test(c)){oMsg('Der Code hat 4 Zeichen, zum Beispiel K7QM. Ein Turnier-Code hat 5 und fängt mit T an.');return}
     oMsg('Verbinde …');netOpen(c,false);
   }
 });
@@ -3955,14 +4156,15 @@ $('quit').addEventListener('click',backTo);
 $('again').addEventListener('click',()=>{
   if(st.mode==='train'){newTrain(tr.id);return}
   if(st.mode==='cup'){tuView='bracket';show('turnier');return}
-  if(net&&net.watch){if(net.room&&net.room.rang){netClose();show('online')}else{net.game=null;show('raum')}return}
+  if(net&&net.watch){if(net.room&&(net.room.rang||net.room.tur)){netClose();onlineBack()}else{net.game=null;show('raum')}return}
+  if(st.mode==='net'&&net&&net.room&&net.room.tur){netClose();show('oturnier');return}
   if(st.mode==='net'&&net&&net.room&&net.room.rang){netClose();show('online');startSearch();return}
   if(st.mode==='net'){if(net)net.game=null;show('raum');return}
   if($('again').dataset.next)newGame('league',st.li,st.oi+1);
   else if(st.mode==='duo')newGame('duo',st.duo,st.qi);
   else newGame(st.mode,st.mode==='league'?st.li:st.qi,st.oi);
 });
-$('toMenu').addEventListener('click',()=>{if(st.mode==='cup'&&phase==='over')show('home');else backTo()});
+$('toMenu').addEventListener('click',()=>{if(st.mode==='cup'&&phase==='over')show('home');else if(st.mode==='net'&&net&&!net.watch&&net.room&&net.room.tur&&phase==='over'){netClose();show('home')}else backTo()});
 $('watchBar').addEventListener('click',e=>{if(e.target.closest('#wLeave')){netClose();show('online')}});
 $('watchBadge').addEventListener('click',()=>{const R=net&&net.room;if(R&&R.zus&&R.zus.length)toast(`<b>Es schauen zu:</b><span>${R.zus.map(esc).join(', ')}</span>`)});
 $('sound').addEventListener('click',()=>{save.sound=!save.sound;store();syncMenu()});
@@ -3976,7 +4178,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='154004fa2c3e';
+const VERSION='e47c99e15458';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
@@ -3988,7 +4190,7 @@ async function checkUpdate(){
 }
 document.addEventListener('visibilitychange',()=>{last=0;
   // online: leaving the app leaves the room (the others get told)
-  if(document.hidden&&net){const g=!!(net.game);netClose();if(g||!screens.raum.hidden)show('online');return}
+  if(document.hidden&&net){const g=!!(net.game);netClose();if(g||!screens.raum.hidden)onlineBack();return}
   if(document.hidden&&(phase==='play'||phase==='goal'||phase==='replay'))openMenu();if(!document.hidden){sync();checkDaily();checkUpdate();syncClock();frPoll()}});
 
 function start(d){
