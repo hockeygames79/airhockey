@@ -80,6 +80,23 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tile.main{min-height:86px;justify-content:flex-start;gap:14px}
 .tile.main>span:nth-child(2){flex:1}
 .tile .ti{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:28px;line-height:1;background:rgba(0,0,0,.14)}
+.tile.green{background:#16a34a;border-color:#16a34a;color:#fff}
+.tile.green small{color:#dcfce7}
+.tile.green i{color:#fff}
+.mains{display:grid;gap:10px}
+.join{display:grid;grid-template-columns:1fr auto;gap:8px}
+.join input{text-transform:uppercase;letter-spacing:.3em;font-weight:800;text-align:center;font-size:22px}
+.join .big{padding:0 20px}
+.code{font-weight:800;letter-spacing:.18em;background:var(--gold);color:#121519;border-radius:10px;padding:6px 10px}
+.team{border:1px solid var(--line);border-top:4px solid var(--tc);border-radius:16px;padding:10px;display:grid;gap:8px;background:#20262e}
+.team>b{color:var(--tc);font-size:16px;padding:0 4px}
+.slot{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 8px 6px 12px;border-radius:12px;background:#2a313b}
+.slot>span{flex:1;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.slot small{color:var(--soft);font-weight:500}
+.slot.free>span{color:var(--soft);font-weight:500}
+.slot button{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#353d48;font-weight:700;font-size:14px}
+.slot button.go{background:var(--gold);border-color:var(--gold);color:#121519}
+.foot .big:disabled{background:#2c333d;color:var(--soft)}
 .tile.blue{background:var(--blue);border-color:var(--blue);color:#fff}
 .tile.blue small{color:#dbe6ff}
 .tile.blue i{color:#fff}
@@ -214,7 +231,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @keyframes tin{from{transform:translateY(-16px);opacity:0}}
 @media (max-height:560px){#sPrev{height:110px}.hero h1{font-size:32px}.hero p{display:none}.tile.main{min-height:70px}.tile .ti{width:44px;height:44px;font-size:24px}.dock button{min-height:68px}}
 @media (max-width:420px){.panel header h2{font-size:20px}}
-@media (max-height:430px){#home .hero{display:none}.opts button{min-height:56px;padding:9px 12px}}
+@media (max-height:430px){#home .hero{display:none}.mains{grid-template-columns:repeat(3,minmax(0,1fr))}.mains .tile.main{flex-direction:column;align-items:flex-start;gap:6px;min-height:0;padding:10px 12px}.mains .tile .ti{width:38px;height:38px;font-size:21px}.mains .tile i{display:none}.mains .tile b{font-size:17px}.opts button{min-height:56px;padding:9px 12px}}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
 </style>
 </head>
@@ -227,8 +244,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <header><span class="gems" data-gems></span><span class="grow"></span><button class="chip" id="hAcc" hidden></button><button class="chip" id="hSet" aria-label="Einstellungen">⚙️</button></header>
     <div class="scroll">
       <div class="hero"><canvas id="hSkin" aria-hidden="true"></canvas><div><h1 id="hh">Airhockey</h1><p>Schieß den Puck ins Tor!</p></div></div>
+      <div class="mains">
       <button class="tile main gold" id="goLiga"><span class="ti" aria-hidden="true">🏆</span><span><b>Liga</b><small id="ligaSub"></small></span><i aria-hidden="true">›</i></button>
       <button class="tile main blue" id="goPlay"><span class="ti" aria-hidden="true">⚡</span><span><b>Schnelles Spiel</b><small id="playSub"></small></span><i aria-hidden="true">›</i></button>
+      <button class="tile main green" id="goOnline" hidden><span class="ti" aria-hidden="true">🌐</span><span><b>Online spielen</b><small>Mit Freunden, 1 gegen 1 oder 2 gegen 2</small></span><i aria-hidden="true">›</i></button>
+      </div>
       <nav class="dock" aria-label="Mehr">
         <button id="goShop"><span aria-hidden="true">🛒</span>Shop<small></small></button>
         <button id="goAufg"><span aria-hidden="true">🎁</span>Täglich<small id="aufgSub"></small><em id="aufgDot" hidden></em></button>
@@ -236,6 +256,21 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
         <button id="goRang"><span aria-hidden="true">📊</span>Rangliste<small></small></button>
       </nav>
     </div>
+  </div>
+</div>
+
+<div class="screen" id="online" hidden>
+  <div class="panel" role="dialog" aria-labelledby="ot">
+    <header><button class="chip" data-back>‹ Zurück</button><h2 id="ot">Online spielen</h2></header>
+    <div class="scroll" id="oBody"></div>
+  </div>
+</div>
+
+<div class="screen" id="raum" hidden>
+  <div class="panel" role="dialog" aria-labelledby="rt">
+    <header><button class="chip" id="rLeave">‹ Verlassen</button><h2 id="rt">Raum</h2><span class="code" id="rCode"></span></header>
+    <div class="scroll" id="rBody"></div>
+    <div class="foot"><button class="big" id="rGo">Los geht's!</button></div>
   </div>
 </div>
 
@@ -345,7 +380,7 @@ const srand=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
 const cv=$('c'),ctx=cv.getContext('2d');
 const off=document.createElement('canvas'),oc=off.getContext('2d');
 const pauseBtn=$('pause'),menu=$('menu'),end=$('end');
-const screens={home:$('home'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),rang:$('rang'),einst:$('einst')};
+const screens={home:$('home'),online:$('online'),raum:$('raum'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),rang:$('rang'),einst:$('einst')};
 const KMH=.036,REPSPEED=.4; // km/h per unit/s (1 unit = 1 cm); replay speed
 let dpr=1,s=1,land=false,T=[1,0,0,1,0,0];
 
@@ -1042,7 +1077,7 @@ function layout(){
 // where a mallet waits at the start and after a goal: inside its goal crease
 function homeOf(m){
   if(mal.length<4)return [W/2,m.k?H-62:62];
-  return [W/2+(m.i<2?-1:1)*85,m.k?H-70:70];
+  return [W/2+(m.i<2?-1:1)*(st.hflip?-1:1)*85,m.k?H-70:70];
 }
 function setBig(b){if(BIG===b)return;BIG=b;W=b?700:500;H=b?1120:800;GW=b?240:170;HALF=H/2;layout()}
 function setLineup(l){setBig(l.length===4);mal=ALL.slice(0,l.length);mal.forEach((m,i)=>{m.ctl=l[i];m.L=null})}
@@ -1178,7 +1213,7 @@ function physics(h){
     const dx=m.x-puck.x,dy=m.y-puck.y,d=Math.hypot(dx,dy);
     if(d<170&&d>m.r+RP+1&&Math.hypot(puck.vx,puck.vy)<450){const a=1100*(1-d/170)*h;puck.vx+=dx/d*a;puck.vy+=dy/d*a}
   }
-  for(const m of mal){const v=hitM(m);if(v>40)snd('hit',v)}
+  for(const m of mal){const v=hitM(m);if(v>40){snd('hit',v);if(net&&net.game)net.game.hit=true}}
   const sp=Math.hypot(puck.vx,puck.vy),cap=MAXP*puck.pow;
   if(sp>cap){puck.vx*=cap/sp;puck.vy*=cap/sp}
   puck.topV=Math.max(puck.topV,Math.min(sp,cap));
@@ -1194,12 +1229,20 @@ function physics(h){
     if(puck.y<RP){puck.y=RP;if(puck.vy<0){puck.vy*=-EW;puck.vx*=.98;snd('wall',puck.vy)}}
     if(puck.y>H-RP){puck.y=H-RP;if(puck.vy>0){puck.vy*=-EW;puck.vx*=.98;snd('wall',-puck.vy)}}
   }
-  if(puck.y<-RP){goal(1);return}
-  if(puck.y>H+RP){goal(0);return}
+  if(puck.y<-RP){scoreAt(1);return}
+  if(puck.y>H+RP){scoreAt(0);return}
   for(const m of mal){
     const dx=m.x-puck.x,dy=m.y-puck.y,d=Math.hypot(dx,dy),R=m.r+RP;
     if(d<R&&d>1e-6){m.x=puck.x+dx/d*R;m.y=puck.y+dy/d*R;clampM(m,m.k)}
   }
+}
+function scoreAt(k){
+  if(st.mode==='net'){
+    // online the puck only counts on the device that runs it; everybody else waits for its message
+    if(!net.game.auth){puck.vx=puck.vy=0;puck.y=clamp(puck.y,-RP,H+RP);return}
+    netEvent({goal:netK(k),kmh:Math.round(puck.topV*KMH)});
+  }
+  goal(k);
 }
 function goal(k){
   st.score[k]++;scorer=k;flash[1-k]=1;
@@ -1216,10 +1259,11 @@ function goal(k){
     st.deficit=Math.max(st.deficit,st.score[0]-st.score[1]);
   }
   const timed=st.clock!=null;
-  if(timed?st.golden:st.score[k]>=save.target){if(timed&&st.ai&&k===1)save.st.golden++;phase='over';finish(k)}
+  if(timed?st.golden:st.score[k]>=st.target){if(timed&&st.ai&&k===1)save.st.golden++;phase='over';finish(k)}
   else{
-    phase='goal';msgT=save.replay?1.7:2.2;
-    st.rep=save.replay&&rec.length>20?{f:rec.slice(-72),t:0}:null;
+    const rp=save.replay&&st.mode!=='net'; // online there is no replay: everybody would wait for it
+    phase='goal';msgT=rp?1.7:2.2;
+    st.rep=rp&&rec.length>20?{f:rec.slice(-72),t:0}:null;
     if(st.ai){store();checkAch()}
   }
 }
@@ -1229,6 +1273,7 @@ function clockStep(dt){
   if(st.clock>0&&st.clock<=5&&Math.ceil(st.clock)<was)snd('tick');
   if(st.clock>0)return;
   st.clock=0;
+  if(st.mode==='net'){if(!netHost())return;if(st.score[0]===st.score[1])netEvent({golden:1});else netEvent({over:[st.score[netK(0)],st.score[netK(1)]]})}
   if(st.score[0]===st.score[1]){st.golden=true;st.pmsg={text:'Golden Goal: Das nächste Tor gewinnt!',k:-1,t:2.4,col:'#b8860b'};snd('ach');return}
   const k=st.score[1]>st.score[0]?1:0;
   scorer=k;for(const p of pucks)p.on=false;pucks.length=1;puck=pucks[0];
@@ -1286,6 +1331,7 @@ function serve(){
   }
   st.atk=[null,null];
   phase='play';
+  if(st.mode==='net')netServe();
 }
 
 /* ---------- computer opponent (blue, top half) ---------- */
@@ -1434,6 +1480,7 @@ function recFrame(){
 }
 function step(dt){
   if(st.party&&phase==='play')powerStep(dt);
+  if(st.mode==='net')netStep(dt);
   botsStep(dt);
   for(const m of mal){
     const z=(hasPw('gross',m.k)?1.45:1)*(hasPw('mini',m.k)?.65:1);
@@ -1467,6 +1514,8 @@ function step(dt){
   if(phase==='play'&&st.clock!=null&&!st.golden)clockStep(dt);
   if(st.pmsg&&(st.pmsg.t-=dt)<=0)st.pmsg=null;
   if(phase==='play')recFrame();
+  if(st.mode==='net')netTick(dt);
+  if(phase==='count'&&(st.cd-=dt)<=0)serve();
   if(phase==='goal'&&(msgT-=dt)<=0){if(st.rep)phase='replay';else serve()}
   else if(phase==='replay'&&(st.rep.t+=dt*REPSPEED*60)>=st.rep.f.length+14)serve();
   flash=flash.map(v=>Math.max(0,v-dt*1.1));
@@ -1546,22 +1595,28 @@ function draw(gt){
   }else if(phase!=='start'){
     for(const k of [0,1])say(String(st.score[k]),k,0,150,800,COL[k],dark?.38:.2);
     const rdy=phase==='ready'||(phase==='paused'&&before==='ready');
-    if(rdy){
+    if(phase==='count')for(const k of readers){say('Gleich geht es los',k,-150,22,700,INK,.75);say(String(Math.ceil(st.cd)),k,-95,60,800,COL[1],.9)}
+    else if(rdy){
       for(const k of readers){
         say('Zieh deinen Schläger',k,-100,22,700,INK,.75);
-        say(st.clock!=null?`Wer nach ${save.time} Minuten vorn liegt, gewinnt`:`Wer zuerst ${save.target} Tore hat, gewinnt`,k,-70,16,500,INK,.6);
+        say(st.clock!=null?`Wer nach ${st.time} Minuten vorn liegt, gewinnt`:`Wer zuerst ${st.target} Tore hat, gewinnt`,k,-70,16,500,INK,.6);
       }
     }else if(st.clock!=null)for(const k of readers)
       say(st.golden?'Golden Goal!':clockText(st.clock),k,-118,st.golden?26:30,800,st.golden?'#b8860b':st.clock<=10?'#e5483b':INK,.85);
     if(st.pmsg){const {text,k,col}=st.pmsg;for(const r of (k<0?readers:st.ai?[1]:[k]))say(st.ai&&k===0?'Computer: '+text:text,r,72,22,800,col,.95)}
   }
-  if(st.ai&&phase!=='start')say(st.oppName,0,110,18,700,COL[0],.6);
+  if(st.ai&&phase!=='start'&&st.mode!=='net')say(st.oppName,0,110,18,700,COL[0],.6);
   if(phase!=='start')for(const m of mal)if(m.mag){
     ctx.save();ctx.strokeStyle='rgba(70,130,255,.28)';ctx.lineWidth=2;ctx.setLineDash([5,7]);ctx.lineDashOffset=-gt*20;
     ctx.beginPath();ctx.arc(m.x,m.y,m.r+16+3*Math.sin(gt*5),0,TAU);ctx.stroke();ctx.restore();
   }
   for(const p of pucks)if(p.on)drawPuckAt(ctx,p.x,p.y,save.puck,k0,p.rot);
   for(const m of mal)drawMalletAt(ctx,m.x,m.y,m.skin,k0,gt,m.r);
+  if(st.mode==='net'&&phase!=='start')for(const m of mal)if(m.nm){
+    const d=m.r+16;ctx.save();ctx.translate(land?m.x-d:m.x,land?m.y:m.y+d);ctx.rotate(land?Math.PI/2:0);
+    ctx.font=`700 ${15*W/500}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+    ctx.lineWidth=4;ctx.strokeStyle='#f3f7fa';ctx.globalAlpha=.85;ctx.strokeText(m.nm,0,0);ctx.fillStyle=COL[m.k];ctx.fillText(m.nm,0,0);ctx.restore();
+  }
   if(st.party&&phase!=='start')drawMalletFx(gt);
 }
 function loop(t){
@@ -1582,6 +1637,7 @@ cv.addEventListener('pointerdown',e=>{
   e.preventDefault();
   if(phase==='replay'){serve();return}
   if(phase==='paused'||phase==='start'||phase==='over')return;
+  if(!menu.hidden)return;
   const p=toWorld(e.clientX,e.clientY),k=st.ai?1:(p.y<HALF?0:1);
   let m=null,best=1e9;
   for(const o of mal)if(o.k===k&&o.ctl==='touch'&&o.id==null){const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<best){best=d;m=o}}
@@ -1606,6 +1662,188 @@ addEventListener('pointerdown',audioInit,true);
 document.addEventListener('touchmove',e=>{if(!(e.target.closest&&e.target.closest('.scroll')))e.preventDefault()},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault());
+
+/* ---------- online ---------- */
+// One room per code on the server. Everybody sends their own mallets (and the bots they run).
+// The puck is run by one device at a time: the first player of the team whose half it is in
+// (a team of bots by the host). So hitting the puck in your own half feels instant.
+// You always play red at the bottom: a blue player sees the table turned round (flip).
+let net=null;
+const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>CODE_ABC[b%CODE_ABC.length]).join('');
+function netSend(o){if(net&&net.ws.readyState===1)try{net.ws.send(typeof o==='string'?o:JSON.stringify(o))}catch(e){}}
+function netOpen(code,neu,tries){
+  netClose();
+  let ws;
+  try{ws=new WebSocket(API.replace(/^http/,'ws')+'raum/'+code+(neu?'?neu=1':''),['airhockey',acc.token])}catch(e){oMsg('Keine Verbindung zum Server.');return}
+  net={ws,code,room:null,me:0,lat:40,game:null,err:'',neu,tries:tries||0,pingT:0};
+  const me=net;
+  ws.onopen=()=>{netSend({t:'ich',skin:save.skin,pin:save.pin});me.pingT=setInterval(()=>netSend({t:'ping',c:performance.now()}),2000);netSend({t:'ping',c:performance.now()})};
+  ws.onmessage=e=>{if(net===me)netMsg(e.data)};
+  ws.onclose=()=>{if(net===me)netGone()};
+}
+function netClose(){
+  if(!net)return;
+  const n=net;net=null;clearInterval(n.pingT);
+  n.ws.onclose=null;try{n.ws.close()}catch(e){}
+  if(st.mode==='net'&&n.game)st.mode='quick';
+}
+function netGone(){
+  const n=net,inGame=!!(n&&n.game&&phase!=='start'&&phase!=='over');
+  if(n&&n.neu&&!n.room&&/vergeben/.test(n.err)&&n.tries<4){netOpen(newCode(),true,n.tries+1);return}
+  const err=n&&n.err;netClose();
+  if(inGame){toast('<b>Verbindung getrennt</b><span>Das Online-Spiel ist vorbei.</span>');show('online')}
+  else if(!screens.raum.hidden){show('online');oMsg(err||'Die Verbindung zum Raum ist weg.')}
+  else oMsg(err||'Keine Verbindung zum Server. Versuch es nochmal.');
+}
+function oMsg(t){const e=$('oMsg');if(e)e.textContent=t||''}
+const netHost=()=>!!(net&&net.room&&net.room.host===net.me);
+// local team k <-> team in the room (blue players see everything turned round)
+const netK=k=>net&&net.game&&net.game.flip?1-k:k;
+const netI=i=>net&&net.game&&net.game.flip?i^1:i;
+function netMsg(d){
+  let m;try{m=JSON.parse(d)}catch(e){return}
+  if(m.t==='g'){if(net.game)netGame(m);return}
+  if(m.t==='pong'){const r=performance.now()-m.c;if(r>=0&&r<3000)net.lat=net.lat*.7+r/2*.3;return}
+  if(m.t==='raum'){
+    net.room=m;net.me=m.you;
+    if(!screens.raum.hidden)renderRaum();
+    else if(!net.game&&!screens.online.hidden)show('raum');
+    return;
+  }
+  if(m.t==='los'){netStart(m);return}
+  if(m.t==='weg'){if(net.game&&phase!=='over'&&phase!=='start'){toast(`<b>${esc(m.name)} hat das Spiel verlassen</b><span>Zurück im Raum.</span>`);net.game=null;st.mode='quick';show('raum')}return}
+  if(m.t==='fehler'){if(m.bleib)toast(`<b>${esc(m.text)}</b>`);else{net.err=m.text;oMsg(m.text)}}
+}
+function netStart(m){
+  const R=net.room,mine=R.slots.findIndex(x=>x&&x.id===net.me);
+  if(mine<0)return;
+  const flip=mine%2===0;
+  // the first player of each team runs the puck in its half and the team's bots; a team of bots is run by the host
+  const lead=[0,1].map(k=>{const x=R.slots.find((y,i)=>i%2===k&&y&&!y.bot);return x?x.id:R.host});
+  net.game={flip,lead,auth:false,sendT:0,hit:false,heard:0};
+  const line=[],info=[];
+  R.slots.forEach((x,i)=>{const j=flip?i^1:i;info[j]=x;line[j]=x.bot?(lead[i%2]===net.me?'bot':'net'):x.id===net.me?'touch':'net'});
+  st.mode='net';st.ai=true;st.hflip=flip;
+  const q=QUICK[R.lv]||QUICK[1],other=info.filter((x,j)=>j%2===0).map(x=>x.bot?'Bot':x.name);
+  Object.assign(st,{qi:R.lv,L:aiAt(q.x),oppSkin:'blau',oppAnim:'std',oppPin:'std',oppName:other.join(' + ')});
+  setLineup(line);reset();
+  for(const mm of mal){
+    const x=info[mm.i];mm.nm=x.bot?'Bot':x.id===net.me?'':x.name;
+    // the plain red skin on the other team is shown blue, so the teams look different
+    if(!x.bot){setPin(mm,PN[x.pin]?x.pin:'std');mm.skin=x.id===net.me?save.skin:SK[x.skin]&&!(x.skin==='rot'&&!mm.k)?x.skin:mm.k?'rot':'blau'}
+    else{setPin(mm,'std');mm.skin=mm.k?'orange':'hellblau'}
+    mm.nvx=mm.nvy=0;
+  }
+  // who serves first is the same on every device
+  scorer=1-netK(m.seed%2);
+  phase='count';st.cd=3;
+  for(const k in screens)screens[k].hidden=true;
+  menu.hidden=true;end.hidden=true;pauseBtn.hidden=false;
+}
+const netLeadOf=k=>net.game.lead[netK(k)]===net.me;
+function netServe(){if(net&&net.game)net.game.auth=netLeadOf(puck.y>HALF?1:0)}
+// turns a position or speed in the room's table into ours (and back: the same)
+const cvX=x=>net.game.flip?W-x:x,cvY=y=>net.game.flip?H-y:y,cvV=v=>net.game.flip?-v:v;
+function netGame(m){
+  const g=net.game,L=Math.min(.25,(net.lat+(m.l||0))/1000); // how old the message is
+  if(m.m)for(const [i,x,y,vx,vy] of m.m){
+    const o=ALL[netI(i)];if(!o||o.ctl!=='net')continue;
+    o.nvx=cvV(vx);o.nvy=cvV(vy);
+    o.tx=clamp(cvX(x)+o.nvx*L,o.r,W-o.r);o.ty=o.k?clamp(cvY(y)+o.nvy*L,HALF+o.r,H-o.r):clamp(cvY(y)+o.nvy*L,o.r,HALF-o.r);
+  }
+  if(m.p&&phase==='play'){
+    let [x,y,vx,vy]=m.p;x=cvX(x);y=cvY(y);vx=cvV(vx);vy=cvV(vy);
+    x+=vx*L;y+=vy*L;
+    const w=W-RP;if(x<RP){x=2*RP-x;vx=-vx}else if(x>w){x=2*w-x;vx=-vx}
+    const side=y>HALF?1:0;
+    if(netLeadOf(side)){
+      // the puck comes into our half: from now on we run it (from where we already see it)
+      if(!g.auth){g.auth=true;if(Math.hypot(puck.x-x,puck.y-y)>90)Object.assign(puck,{x,y,vx,vy})}
+    }else if(!g.auth){
+      const d=Math.hypot(puck.x-x,puck.y-y),f=d>40?1:.35;
+      puck.x+=(x-puck.x)*f;puck.y+=(y-puck.y)*f;puck.vx=vx;puck.vy=vy;
+      if(!puck.on)puck.on=true;
+    }
+    g.heard=0;
+  }
+  if(m.goal!=null&&phase==='play')goal(netK(m.goal)),st.kmh=m.kmh||st.kmh;
+  if(m.golden&&!st.golden&&phase==='play'){st.golden=true;st.clock=0;st.pmsg={text:'Golden Goal: Das nächste Tor gewinnt!',k:-1,t:2.4,col:'#b8860b'};snd('ach')}
+  if(m.over&&phase!=='over'&&phase!=='start'){
+    st.score=[m.over[netK(0)],m.over[netK(1)]];st.clock=0;
+    const k=st.score[1]>st.score[0]?1:0;scorer=k;for(const q of pucks)q.on=false;pucks.length=1;puck=pucks[0];phase='over';finish(k);
+  }
+}
+function netEvent(o){netSend(JSON.stringify({t:'g',...o}))}
+// every frame before the physics: remote mallets keep moving the way they went; who runs the puck
+function netStep(dt){
+  const g=net&&net.game;if(!g)return;
+  for(const m of mal)if(m.ctl==='net'){
+    m.tx=clamp(m.tx+m.nvx*dt,m.r,W-m.r);m.ty=m.k?clamp(m.ty+m.nvy*dt,HALF+m.r,H-m.r):clamp(m.ty+m.nvy*dt,m.r,HALF-m.r);
+    const f=Math.exp(-6*dt);m.nvx*=f;m.nvy*=f;
+    if(m.mode==='free')m.mode='hand';
+  }
+  if(phase!=='play'){g.auth=false;return}
+  const side=puck.y>HALF?1:0;
+  g.heard+=dt;
+  // nobody has said anything about the puck for a while and it is in our half: take it
+  if(!g.auth&&g.heard>.5&&netLeadOf(side))g.auth=true;
+}
+// after the physics: our mallets and (if we run it) the puck go to the others, 25 times a second
+function netTick(dt){
+  const g=net&&net.game;if(!g)return;
+  let give=false;
+  if(g.auth&&phase==='play'&&!netLeadOf(puck.y>HALF?1:0)){g.auth=false;give=true} // the puck left our half: hand it over
+  g.sendT-=dt;
+  if(!give&&g.sendT>0&&!(g.hit&&g.auth&&g.sendT<.025))return;
+  g.sendT=.04;g.hit=false;
+  const r=v=>Math.round(v),ms=[];
+  for(const m of mal)if(m.ctl==='touch'||m.ctl==='bot')ms.push([netI(m.i),r(cvX(m.x)),r(cvY(m.y)),r(cvV(m.svx)),r(cvV(m.svy))]);
+  const o={t:'g',m:ms,l:r(net.lat)};
+  if((g.auth||give)&&phase==='play'&&puck.on)o.p=[r(cvX(puck.x)),r(cvY(puck.y)),r(cvV(puck.vx)),r(cvV(puck.vy))];
+  netSend(JSON.stringify(o));
+}
+function renderOnline(){
+  const b=$('oBody');
+  if(!acc||!acc.token){
+    b.innerHTML='<p class="hint">Online spielen geht mit deinem Account. So sehen die anderen, wer du bist.</p><button class="big" id="oLogin">Anmelden oder Account erstellen</button><p class="hint" id="oMsg"></p>';
+    return;
+  }
+  b.innerHTML=`<button class="tile main green" id="oNew"><span class="ti" aria-hidden="true">➕</span><span><b>Raum erstellen</b><small>Du bekommst einen Code für deine Freunde</small></span><i aria-hidden="true">›</i></button>
+    <p class="lbl">Oder mit einem Code beitreten</p>
+    <div class="form join"><input id="oCode" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="CODE" aria-label="Raum-Code"><button class="big" id="oJoin">Beitreten</button></div>
+    <p class="hint" id="oMsg"></p>
+    <p class="hint">Im Raum sucht sich jeder einen Platz aus. Bei 2 gegen 2 können Bots freie Plätze übernehmen.</p>`;
+}
+function renderRaum(){
+  syncGems();
+  const R=net&&net.room;if(!R){show('online');return}
+  const host=netHost(),me=net.me;
+  $('rCode').textContent=R.code;
+  let h=`<p class="hint">Sag deinen Freunden den Code <b>${esc(R.code)}</b>. Sie tippen auf „Online spielen“ und geben ihn ein.</p>`;
+  if(host)h+=`<div class="seg two" id="rMode" role="group" aria-label="Spielart"><button data-n="1" aria-pressed="${R.mode===1}">1 gegen 1</button><button data-n="2" aria-pressed="${R.mode===2}">2 gegen 2</button></div>`;
+  else h+=`<p class="lbl">${R.mode===2?'2 gegen 2':'1 gegen 1'}</p>`;
+  for(const k of [0,1]){
+    h+=`<section class="team" style="--tc:${COL[k]}"><b>Team ${k?'Rot':'Blau'}</b>`;
+    R.slots.forEach((x,i)=>{
+      if(i%2!==k)return;
+      if(x&&x.bot)h+=`<div class="slot"><span>🤖 Bot</span>${host?`<button data-bot="${i}" aria-label="Bot entfernen">✕</button>`:''}</div>`;
+      else if(x)h+=`<div class="slot"><span>${esc(x.name)}${x.id===me?' <small>(du)</small>':''}${x.id===R.host?' <small>· Gastgeber</small>':''}</span></div>`;
+      else h+=`<div class="slot free"><span>Frei</span><button class="go" data-sit="${i}">Hier spielen</button>${host&&R.mode===2?`<button data-bot="${i}">+ Bot</button>`:''}</div>`;
+    });
+    h+='</section>';
+  }
+  const bots=R.slots.some(x=>x&&x.bot);
+  if(host){
+    if(bots)h+=`<p class="lbl">Stärke der Bots</p><div class="seg" id="rLv">${QUICK.map((q,i)=>`<button data-l="${i}" aria-pressed="${R.lv===i}">${q.name}</button>`).join('')}</div>`;
+    h+=`<p class="lbl">Spiel-Ende</p><div class="seg ends" id="rEnd"></div>`;
+  }else h+=`<p class="hint">Spiel-Ende: ${R.time?R.time+' Minuten':R.target+' Tore'}${bots?' · Bots: '+QUICK[R.lv].name:''}</p>`;
+  $('rBody').innerHTML=h;
+  if(host){const e=$('rEnd');fillEnd(e);for(const b of e.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.m?+b.dataset.m===R.time:!R.time&&+b.dataset.t===R.target))}
+  const full=R.slots.every(Boolean),humans=R.slots.filter(x=>x&&!x.bot).length,go=$('rGo');
+  go.disabled=!host||!full||humans<2;
+  go.textContent=!host?'Der Gastgeber startet das Spiel':humans<2?'Warte auf einen Mitspieler …':!full?'Erst alle Plätze besetzen':"Los geht's!";
+}
 
 /* ---------- menus ---------- */
 const toastBox=$('toasts');
@@ -1668,7 +1906,7 @@ function pickEnd(e){
   const b=e.target.closest('button');if(!b)return false;
   if(b.dataset.m)save.time=+b.dataset.m;else{save.time=0;save.target=+b.dataset.t}
   // a change during a game counts right away
-  if(phase!=='start'){if(!save.time){st.clock=null;st.golden=false}else if(st.clock==null)st.clock=save.time*60}
+  if(phase!=='start'){st.time=save.time;st.target=save.target;if(!save.time){st.clock=null;st.golden=false}else if(st.clock==null)st.clock=save.time*60}
   store();return true;
 }
 function ligaInfo(){
@@ -1687,7 +1925,7 @@ function renderHome(){
   ensureQuests();
   const qd=save.quests.done.filter(Boolean).length,gift=save.daily.day!==today();
   $('aufgSub').textContent=gift?'Belohnung!':`${qd}/3`;$('aufgDot').hidden=!gift;
-  $('goRang').hidden=!API;
+  $('goRang').hidden=!API;$('goOnline').hidden=!API;
   $('hAcc').hidden=!API;$('hAcc').textContent=acc&&acc.token?'👤 '+acc.name:'Anmelden';
   paintMallet($('hSkin'),save.skin,64);
 }
@@ -1898,10 +2136,11 @@ function paintRang(d,tab){
   h+=`<p class="hint">${{wins:'Siege gegen den Computer.',goals:'Tore gegen den Computer.',liga:'Besiegte Liga-Gegner (höchstens 16).',top:'Das härteste Tor gegen den Computer.'}[tab]} Es zählt, was im Account gespeichert ist.</p>`;
   $('rList').innerHTML=h;
 }
-const RENDER={home:renderHome,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,rang:renderRang,einst:renderEinst};
+const RENDER={home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,rang:renderRang,einst:renderEinst};
 function reset(){
   st.score=[0,0];st.deficit=0;scorer=0;flash=[0,0];fx.p=[];fx.e=[];
-  Object.assign(st,{clock:save.time?save.time*60:null,golden:false,party:save.party&&st.mode!=='league',pw:[],item:null,itemT:3,pmsg:null,rep:null,kmh:0});
+  const R=st.mode==='net'&&net?net.room:save;st.target=R.target;st.time=R.time;
+  Object.assign(st,{clock:st.time?st.time*60:null,golden:false,party:save.party&&st.mode!=='league'&&st.mode!=='net',pw:[],item:null,itemT:3,pmsg:null,rep:null,kmh:0});
   pucks.length=1;puck=pucks[0];rec.length=0;
   Object.assign(puck,{x:W/2,y:HALF,vx:0,vy:0,on:true,pow:1,fire:0,rot:0,spin:0,topV:0,last:null,bank:false});
   for(const m of mal){
@@ -1921,7 +2160,7 @@ function show(name){
   if(name==='home')checkDaily();
 }
 function newGame(mode,a,b){
-  st.mode=mode;
+  st.mode=mode;st.hflip=false;
   // who plays where: mallets 0 and 2 are blue (top), 1 and 3 red (bottom, your side)
   const line=mode==='duo'?DUO[a].line:mode==='two'?['touch','touch']:['bot','touch'];
   st.ai=!line.some((c,i)=>i%2===0&&c==='touch'); // nobody plays blue on this device: everything faces you
@@ -1931,7 +2170,7 @@ function newGame(mode,a,b){
   for(const k in screens)screens[k].hidden=true;
   menu.hidden=true;end.hidden=true;pauseBtn.hidden=false;
 }
-const backTo=()=>show(st.mode==='league'?'liga':'spiel');
+const backTo=()=>{if(st.mode==='net'){netClose();show('online')}else show(st.mode==='league'?'liga':'spiel')};
 function finish(k){
   let html='';
   quest('games');if(st.clock!=null)quest('timed');
@@ -1945,7 +2184,8 @@ function finish(k){
       if(st.mode!=='league'?st.qi===2:st.li>=2)quest('hard');
       if(st.deficit>=3)save.st.comeback++;
       let g,first=false;
-      if(st.mode!=='league'){g=QUICK[st.qi].gems;if(st.qi===2)save.st.schwer++}
+      if(st.mode==='net')g=15;
+      else if(st.mode!=='league'){g=QUICK[st.qi].gems;if(st.qi===2)save.st.schwer++}
       else{const o=LEAGUES[st.li].opp[st.oi];g=LEAGUES[st.li].win;if(!save.beat[o.id]){first=true;g*=2;save.beat[o.id]=true}}
       save.gems+=g;html=`+${g} ${GEM}${first?' · Erster Sieg: doppelt!':''}`;
     }else html='Diesmal keine Gems – versuch es nochmal!';
@@ -1955,20 +2195,23 @@ function finish(k){
   const next=st.mode==='league'&&k===1&&st.oi<3;
   $('again').textContent=next?'Nächster Gegner':'Nochmal spielen';
   $('again').dataset.next=next?'1':'';
-  $('toMenu').textContent=st.mode==='league'?'Zur Liga':'Menü';
+  $('toMenu').textContent=st.mode==='league'?'Zur Liga':st.mode==='net'?'Raum verlassen':'Menü';
+  if(st.mode==='net'){$('again').textContent='Zurück in den Raum';netSend({t:'ende'})}
   end.hidden=false;
 }
 function syncMenu(){
-  const n=st.ai?[st.mode==='league'?st.oppName:'Computer','Du']:['Blau','Rot'];
+  const n=st.mode==='net'?[st.oppName,'Du']:st.ai?[st.mode==='league'?st.oppName:'Computer','Du']:['Blau','Rot'];
   $('ms').innerHTML=`<b style="color:#8db0ff">${n[0]}</b> ${st.score[0]} : ${st.score[1]} <b style="color:#ff8b7d">${n[1]}</b>`;
   markEnd($('seg'));
+  $('seg').hidden=$('seg').previousElementSibling.hidden=st.mode==='net';
   $('sound').textContent='Ton: '+(save.sound?'an':'aus');
 }
 function openMenu(){
   if(phase==='paused'||phase==='start'||phase==='over')return;
-  before=phase;phase='paused';syncMenu();menu.hidden=false;$('resume').focus();
+  if(st.mode!=='net'){before=phase;phase='paused'}
+  syncMenu();menu.hidden=false;$('resume').focus();
 }
-function closeMenu(){menu.hidden=true;phase=before}
+function closeMenu(){menu.hidden=true;if(st.mode!=='net')phase=before}
 
 $('pOpp').innerHTML=QOPP.map((o,i)=>`<button data-o="${i}"><b>${o.name}${o.dots?` <span class="dots" aria-label="Stärke ${i+1} von 3">${o.dots}</span>`:''}</b><small>${o.sub}</small></button>`).join('');
 $('pOpp').addEventListener('click',e=>{const b=e.target.closest('button');if(b){save.opp=+b.dataset.o;store();renderSpiel()}});
@@ -1979,6 +2222,29 @@ $('pDuo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){
 $('pLv').addEventListener('click',e=>{const b=e.target.closest('button');if(b){save.dlv=+b.dataset.l;store();renderSpiel()}});
 $('pGo').addEventListener('click',()=>save.n===2?newGame('duo',save.duo,save.dlv):save.opp===3?newGame('two'):newGame('quick',save.opp));
 $('goPlay').addEventListener('click',()=>show('spiel'));
+$('goOnline').addEventListener('click',()=>show('online'));
+$('oBody').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='oLogin'){kMode='login';kAdding=false;show('konto');return}
+  if(t.id==='oNew'){oMsg('Verbinde …');netOpen(newCode(),true);return}
+  if(t.id==='oJoin'){
+    const c=($('oCode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(!/^[A-Z2-9]{4}$/.test(c)){oMsg('Der Code hat 4 Zeichen, zum Beispiel K7QM.');return}
+    oMsg('Verbinde …');netOpen(c,false);
+  }
+});
+$('oBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='oCode')$('oJoin').click()});
+$('rLeave').addEventListener('click',()=>{netClose();show('online')});
+$('rBody').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t||!net)return;
+  if(t.dataset.sit)netSend({t:'platz',s:+t.dataset.sit});
+  else if(t.dataset.bot)netSend({t:'bot',s:+t.dataset.bot});
+  else if(t.dataset.n)netSend({t:'modus',mode:+t.dataset.n});
+  else if(t.dataset.l)netSend({t:'regeln',lv:+t.dataset.l});
+  else if(t.dataset.m)netSend({t:'regeln',time:+t.dataset.m});
+  else if(t.dataset.t)netSend({t:'regeln',time:0,target:+t.dataset.t});
+});
+$('rGo').addEventListener('click',()=>netSend({t:'start'}));
 $('goLiga').addEventListener('click',()=>show('liga'));
 $('goShop').addEventListener('click',()=>{shopSel=null;pLast='';show('shop')});
 $('goErf').addEventListener('click',()=>show('erf'));
@@ -2064,6 +2330,7 @@ pauseBtn.addEventListener('click',openMenu);
 $('resume').addEventListener('click',closeMenu);
 $('quit').addEventListener('click',backTo);
 $('again').addEventListener('click',()=>{
+  if(st.mode==='net'){show('raum');return}
   if($('again').dataset.next)newGame('league',st.li,st.oi+1);
   else if(st.mode==='duo')newGame('duo',st.duo,st.qi);
   else newGame(st.mode,st.mode==='league'?st.li:st.qi,st.oi);
@@ -2080,7 +2347,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='09e0d68545b1';
+const VERSION='c753804d4899';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
@@ -2090,7 +2357,10 @@ async function checkUpdate(){
     location.replace(location.pathname+'?v='+m[1]);
   }catch(e){}
 }
-document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden&&(phase==='play'||phase==='goal'||phase==='replay'))openMenu();if(!document.hidden){sync();checkDaily();checkUpdate()}});
+document.addEventListener('visibilitychange',()=>{last=0;
+  // online: leaving the app leaves the room (the others get told)
+  if(document.hidden&&net){const g=!!(net.game);netClose();if(g||!screens.raum.hidden)show('online');return}
+  if(document.hidden&&(phase==='play'||phase==='goal'||phase==='replay'))openMenu();if(!document.hidden){sync();checkDaily();checkUpdate()}});
 
 function start(d){
   let ls=null;
