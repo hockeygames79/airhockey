@@ -191,7 +191,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:8px;background:var(--gold);color:#121519;font-size:12px;font-weight:800;vertical-align:4px}
 .del summary{cursor:pointer;color:var(--soft);font-size:14px;padding:6px 0}
 .del .form{margin-top:6px}
-#hAcc{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+#hAcc{min-width:0;flex:0 1 auto;overflow:hidden}
+#hAcc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.panel header .gems,#hSet{flex:none}
+#hAcc.long{font-size:14px}
+#hAcc.xlong{font-size:12.5px}
+@media (max-width:420px){#hAcc{padding:0 9px;gap:3px}}
 .accs{display:grid;gap:8px}
 .acc{display:flex;gap:8px;align-items:stretch}
 .acc .tile{flex:1;min-height:54px}
@@ -417,7 +422,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div id="toasts" aria-live="polite"></div>
 <script>
 // own icons (24 x 24 line drawings): the same paths go into the menus (SVG) and onto the table (canvas)
-const ICP={liga:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8 21h8M9.5 17h5l.5 4h-6z',schnell:'M13.5 2.5 5 13.5h6.2L10 21.5l9-11.2h-6.4z',online:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.6 5.6-3.6 9s1 6.4 3.6 9M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9',shop:'M5 8h14l-1.2 12.5H6.2zM9 10V7a3 3 0 0 1 6 0v3',geschenk:'M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21M12 8.5C10 4 6 4.5 6.5 7c.3 1.3 2.7 1.5 5.5 1.5zM12 8.5c2-4.5 6-4 5.5-1.5-.3 1.3-2.7 1.5-5.5 1.5z',medaille:'M7.5 2.5 10 9M16.5 2.5 14 9M12 21.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',rang:'M3 20.5h18M4.5 20.5v-6h5v6M9.5 20.5V9.5h5v11M14.5 20.5v-8h5v8M12 3.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z',konto:'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2',einst:'M18.93 9.39L21.80 10.01L21.80 13.99L18.93 14.61L18.74 15.05L20.33 17.53L17.53 20.33L15.05 18.74L14.61 18.93L13.99 21.80L10.01 21.80L9.39 18.93L8.95 18.74L6.47 20.33L3.67 17.53L5.26 15.05L5.07 14.61L2.20 13.99L2.20 10.01L5.07 9.39L5.26 8.95L3.67 6.47L6.47 3.67L8.95 5.26L9.39 5.07L10.01 2.20L13.99 2.20L14.61 5.07L15.05 5.26L17.53 3.67L20.33 6.47L18.74 8.95zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8z',bot:'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9zM12 9V5.5M12 4.2v.1M9 14v1M15 14v1M1.5 13.5v2.5M22.5 13.5v2.5',plus:'M12 5v14M5 12h14',krone:'M4 19h16M4.5 16 3 7.5l5 3.5 4-6 4 6 5-3.5-1.5 8.5z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',zurueck:'M14.5 5.5 8 12l6.5 6.5',weiter:'M9.5 5.5 16 12l-6.5 6.5',haken:'M5 12.5l4.5 4.5L19 7.5',stern:'M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.8z',gross:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3.5 3.5l4 4M3.5 3.5h4M3.5 3.5v4M20.5 3.5l-4 4M20.5 3.5h-4M20.5 3.5v4M3.5 20.5l4-4M3.5 20.5h4M3.5 20.5v-4M20.5 20.5l-4-4M20.5 20.5h-4M20.5 20.5v-4',mini:'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 3l5 5M8 4v4H4M21 3l-5 5M16 4v4h4M3 21l5-5M8 20v-4H4M21 21l-5-5M16 20v-4h4',schild:'M12 2.8l7.5 3v5.4c0 5-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.2-7.5-10.2V5.8z',feuer:'M12 2.5c1.2 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.5-4.4 2.7-5.5.2 2 1.1 3.3 2.6 3.8-.6-3-1-6 .2-9.3z',eis:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3M4.6 10.5l3.1-.9-.8-3.2M19.4 13.5l-3.1.9.8 3.2M4.6 13.5l3.1.9-.8 3.2M19.4 10.5l-3.1-.9.8-3.2',doppel:'M8.5 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM15.5 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z'};
+const ICP={liga:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8 21h8M9.5 17h5l.5 4h-6z',schnell:'M13.5 2.5 5 13.5h6.2L10 21.5l9-11.2h-6.4z',online:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.6 5.6-3.6 9s1 6.4 3.6 9M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9',shop:'M5 8h14l-1.2 12.5H6.2zM9 10V7a3 3 0 0 1 6 0v3',geschenk:'M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21M12 8.5C10 4 6 4.5 6.5 7c.3 1.3 2.7 1.5 5.5 1.5zM12 8.5c2-4.5 6-4 5.5-1.5-.3 1.3-2.7 1.5-5.5 1.5z',medaille:'M7.5 2.5 10 9M16.5 2.5 14 9M12 21.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',rang:'M3 20.5h18M4.5 20.5v-6h5v6M9.5 20.5V9.5h5v11M14.5 20.5v-8h5v8M12 3.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z',konto:'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2',einst:'M18.93 9.39L21.80 10.01L21.80 13.99L18.93 14.61L18.74 15.05L20.33 17.53L17.53 20.33L15.05 18.74L14.61 18.93L13.99 21.80L10.01 21.80L9.39 18.93L8.95 18.74L6.47 20.33L3.67 17.53L5.26 15.05L5.07 14.61L2.20 13.99L2.20 10.01L5.07 9.39L5.26 8.95L3.67 6.47L6.47 3.67L8.95 5.26L9.39 5.07L10.01 2.20L13.99 2.20L14.61 5.07L15.05 5.26L17.53 3.67L20.33 6.47L18.74 8.95zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8z',bot:'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9zM12 9V5.5M12 4.2v.1M9 14v1M15 14v1M1.5 13.5v2.5M22.5 13.5v2.5',plus:'M12 5v14M5 12h14',krone:'M4 19h16M4.5 16 3 7.5l5 3.5 4-6 4 6 5-3.5-1.5 8.5z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',zurueck:'M14.5 5.5 8 12l6.5 6.5',weiter:'M9.5 5.5 16 12l-6.5 6.5',haken:'M5 12.5l4.5 4.5L19 7.5',stern:'M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.8z',gross:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3.5 3.5l4 4M3.5 3.5h4M3.5 3.5v4M20.5 3.5l-4 4M20.5 3.5h-4M20.5 3.5v4M3.5 20.5l4-4M3.5 20.5h4M3.5 20.5v-4M20.5 20.5l-4-4M20.5 20.5h-4M20.5 20.5v-4',mini:'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 3l5 5M8 4v4H4M21 3l-5 5M16 4v4h4M3 21l5-5M8 20v-4H4M21 21l-5-5M16 20v-4h4',schild:'M12 2.8l7.5 3v5.4c0 5-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.2-7.5-10.2V5.8z',feuer:'M12 2.5c1.2 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.5-4.4 2.7-5.5.2 2 1.1 3.3 2.6 3.8-.6-3-1-6 .2-9.3z',eis:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3M4.6 10.5l3.1-.9-.8-3.2M19.4 13.5l-3.1.9.8 3.2M4.6 13.5l3.1.9-.8 3.2M19.4 10.5l-3.1-.9.8-3.2',doppel:'M8.5 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM15.5 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',mauer:'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19',flummi:'M2.5 19.5h4l2.5-15 3 15 3-15 2.5 15h4'};
 const ico=(n,c)=>`<svg class="ico${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICP[n]}"/></svg>`;
 document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ico(e.dataset.ic));
 {
@@ -586,7 +591,7 @@ const TABLES=[
 ];
 const TBM=Object.fromEntries(TABLES.map(x=>[x.id,x]));
 // power-ups in the party mode
-const PW={gross:{name:'Riesen-Schläger',col:'#13a89e'},mini:{name:'Gegner schrumpft',col:'#7b2ff7'},schild:{name:'Schutzschild',col:'#3a86ff'},
+const PW={gross:{name:'Riesen-Schläger',col:'#13a89e'},mini:{name:'Gegner schrumpft',col:'#7b2ff7'},schild:{name:'Schutzschild',col:'#3a86ff'},mauer:{name:'Tor zugemauert',col:'#b4532a'},flummi:{name:'Flummi-Bande',col:'#ff2d95'},
   feuer:{name:'Feuerschuss',col:'#ff5a00'},eis:{name:'Gegner eingefroren',col:'#1e9fd6'},doppel:{name:'Doppel-Puck',col:'#d99a00'}};
 const ICPATH={};const icPath=n=>ICPATH[n]||(ICPATH[n]=new Path2D(ICP[n]));
 // ways a game can end: first to n goals, or after m minutes
@@ -1160,7 +1165,7 @@ function tone(f,dur,vol,type,f2,delay){
 function snd(kind,v){
   if(!ac||!save.sound)return;
   const now=performance.now();
-  if(kind==='hit'||kind==='wall'){if(now-sndT<45)return;sndT=now}
+  if(kind==='hit'||kind==='wall'||kind==='boing'||kind==='block'){if(now-sndT<45)return;sndT=now}
   const vol=Math.min(.45,(v||0)/2200+.05);
   try{
     if(kind==='hit')tone(950,.06,vol,'triangle',480);
@@ -1168,6 +1173,8 @@ function snd(kind,v){
     else if(kind==='buy'){tone(988,.08,.2,'square');tone(1319,.2,.2,'square',0,.08)}
     else if(kind==='ach')[523,659,784,1047].forEach((f,i)=>tone(f,.16,.18,'square',0,i*.09));
     else if(kind==='tick')tone(1200,.05,.12,'square');
+    else if(kind==='boing')tone(180,.22,Math.max(vol,.18),'sine',620);
+    else if(kind==='block')tone(140,.14,Math.max(vol,.2),'square',90);
     else if(kind==='power'){tone(660,.08,.2,'triangle',1320);tone(990,.14,.18,'triangle',1980,.07)}
     else{tone(523,.16,.28,'square');tone(659,.16,.28,'square',0,.14);tone(784,.34,.28,'square',0,.28)}
   }catch(e){}
@@ -1271,17 +1278,21 @@ function physics(h){
   const sp=Math.hypot(puck.vx,puck.vy),cap=MAXP*puck.pow;
   if(sp>cap){puck.vx*=cap/sp;puck.vy*=cap/sp}
   puck.topV=Math.max(puck.topV,Math.min(sp,cap));
-  if(puck.x<RP){puck.x=RP;if(puck.vx<0){puck.vx*=-EW;puck.vy*=.98;puck.bank=true;snd('wall',puck.vx)}}
-  if(puck.x>W-RP){puck.x=W-RP;if(puck.vx>0){puck.vx*=-EW;puck.vy*=.98;puck.bank=true;snd('wall',-puck.vx)}}
+  // power-up "Flummi-Bande": the rails throw the puck back much faster
+  const fl=hasPw('flummi',-1),bo=v=>fl?Math.max(v*1.45,560):v*EW;
+  if(puck.x<RP){puck.x=RP;if(puck.vx<0){puck.vx=bo(-puck.vx);puck.vy*=.98;puck.bank=true;snd(fl?'boing':'wall',puck.vx);if(fl)boing()}}
+  if(puck.x>W-RP){puck.x=W-RP;if(puck.vx>0){puck.vx=-bo(puck.vx);puck.vy*=.98;puck.bank=true;snd(fl?'boing':'wall',-puck.vx);if(fl)boing()}}
   for(const y of [0,H])for(const x of [W/2-GW/2,W/2+GW/2]){const v=hitPost(x,y);if(v>40)snd('wall',v)}
   const cn=inCorner(puck,RP);
-  if(cn){const vn=puck.vx*cn[0]+puck.vy*cn[1];if(vn>0){puck.vx-=(1+EW)*vn*cn[0];puck.vy-=(1+EW)*vn*cn[1];puck.bank=true;if(vn>40)snd('wall',vn)}}
-  // power-up "Schutzschild" closes the goal like a wall
-  if(Math.abs(puck.x-W/2)<GW/2&&!hasPw('schild',puck.y<HALF?0:1)){
+  if(cn){const vn=puck.vx*cn[0]+puck.vy*cn[1];if(vn>0){const e2=bo(vn)/vn;puck.vx-=(1+e2)*vn*cn[0];puck.vy-=(1+e2)*vn*cn[1];puck.bank=true;if(fl)boing();if(vn>40)snd(fl?'boing':'wall',vn)}}
+  // power-ups "Tor zugemauert" and "Schutzschild" close the goal; the shield breaks after one shot
+  const gs=puck.y<HALF?0:1,mouth=Math.abs(puck.x-W/2)<GW/2,shut=mouth&&(hasPw('mauer',gs)||hasPw('schild',gs));
+  if(mouth&&!shut){
     if(puck.y<0||puck.y>H){const lim=GW/2-RP;puck.x=clamp(puck.x,W/2-lim,W/2+lim)}
   }else{
-    if(puck.y<RP){puck.y=RP;if(puck.vy<0){puck.vy*=-EW;puck.vx*=.98;snd('wall',puck.vy)}}
-    if(puck.y>H-RP){puck.y=H-RP;if(puck.vy>0){puck.vy*=-EW;puck.vx*=.98;snd('wall',-puck.vy)}}
+    const hitGoal=v=>{if(shut&&!hasPw('mauer',gs)&&usePw('schild',gs))shieldBreak(gs);snd(shut?'block':'wall',v)};
+    if(puck.y<RP){puck.y=RP;if(puck.vy<0){puck.vy=bo(-puck.vy);puck.vx*=.98;if(fl&&!mouth)boing();if(mouth)hitGoal(puck.vy);else snd(fl?'boing':'wall',puck.vy)}}
+    if(puck.y>H-RP){puck.y=H-RP;if(puck.vy>0){puck.vy=-bo(puck.vy);puck.vx*=.98;if(fl&&!mouth)boing();if(mouth)hitGoal(-puck.vy);else snd(fl?'boing':'wall',-puck.vy)}}
   }
   if(puck.y<-RP){scoreAt(1);return}
   if(puck.y>H+RP){scoreAt(0);return}
@@ -1289,6 +1300,14 @@ function physics(h){
     const dx=m.x-puck.x,dy=m.y-puck.y,d=Math.hypot(dx,dy),R=m.r+RP;
     if(d<R&&d>1e-6){m.x=puck.x+dx/d*R;m.y=puck.y+dy/d*R;clampM(m,m.k)}
   }
+}
+// little pink rings where the bouncy rail throws the puck back
+function boing(){ring(fx,puck.x,puck.y,{dur:.35,r0:8,r1:46,col:'#ff2d95',w:5})}
+// the shield bursts into blue pieces once it has stopped a shot
+function shieldBreak(k){
+  const y=k?H:0;
+  burst(fx,W/2,y,1,26,{cols:['#3a86ff','#ffffff'],shape:'star',v:[150,420],s:[3,6],l:[.4,.8],spread:Math.PI});
+  st.pmsg={text:'Schild zerbrochen!',k,t:1.2,col:'#3a86ff'};
 }
 function scoreAt(k){
   if(st.mode==='net'){
@@ -1360,7 +1379,9 @@ function collect(it,p){
   const k=p.last??(p.y>HALF?1:0),o=1-k,P2=PW[it.type];
   if(it.type==='gross')addPw('gross',k,8);
   else if(it.type==='mini')addPw('mini',o,8);
-  else if(it.type==='schild')addPw('schild',k,7);
+  else if(it.type==='schild')addPw('schild',k,12);
+  else if(it.type==='mauer')addPw('mauer',k,8);
+  else if(it.type==='flummi')addPw('flummi',-1,8);
   else if(it.type==='feuer')addPw('feuer',k,10);
   else if(it.type==='eis')addPw('eis',o,4);
   else{
@@ -1591,7 +1612,23 @@ function say(str,k,oy,size,weight,fill,alpha){
   ctx.restore();
 }
 function drawPowers(gt){
-  for(const k of [0,1])if(hasPw('schild',k)){
+  // bouncy rails: a pink glow runs around the table
+  if(hasPw('flummi',-1)){
+    ctx.save();ctx.globalAlpha=.55+.35*Math.sin(gt*10);ctx.strokeStyle='#ff2d95';ctx.lineWidth=7;
+    rr(ctx,-2,-2,W+4,H+4,RC+2);ctx.stroke();ctx.restore();
+  }
+  // a brick wall fills the goal
+  for(const k of [0,1])if(hasPw('mauer',k)){
+    const y0=k?H-2:-RAIL+5,hh=RAIL-3,x0=W/2-GW/2-4,ww=GW+8,bh=hh/2,bw=32;
+    ctx.save();rr(ctx,x0,y0,ww,hh,6);ctx.clip();
+    ctx.fillStyle='#e3d3bf';ctx.fillRect(x0,y0,ww,hh);
+    for(let r=0;r<2;r++)for(let x=x0-(r%2?bw/2:0);x<x0+ww;x+=bw){
+      ctx.fillStyle=(r*7+Math.round(x/bw)*3)%4?'#b4532a':'#9c4322';rr(ctx,x+1.5,y0+r*bh+1.5,bw-3,bh-3,2);ctx.fill();
+    }
+    ctx.restore();
+    ctx.strokeStyle='#6f2e16';ctx.lineWidth=2;rr(ctx,x0,y0,ww,hh,6);ctx.stroke();
+  }
+  for(const k of [0,1])if(hasPw('schild',k)&&!hasPw('mauer',k)){
     const y=k?H:0;ctx.save();ctx.globalAlpha=.65+.3*Math.sin(gt*8);ctx.lineCap='round';
     ctx.strokeStyle='#3a86ff';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(W/2-GW/2,y);ctx.lineTo(W/2+GW/2,y);ctx.stroke();
     ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.stroke();ctx.restore();
@@ -1980,7 +2017,9 @@ function renderHome(){
   const qd=save.quests.done.filter(Boolean).length,gift=save.daily.day!==today();
   $('aufgSub').textContent=gift?'Belohnung!':`${qd}/3`;$('aufgDot').hidden=!gift;
   $('goRang').hidden=!API;$('goOnline').hidden=!API;
-  $('hAcc').hidden=!API;$('hAcc').innerHTML=acc&&acc.token?ico('konto')+esc(acc.name):'Anmelden';
+  $('hAcc').hidden=!API;$('hAcc').innerHTML=acc&&acc.token?ico('konto')+`<span>${esc(acc.name)}</span>`:'Anmelden';
+  // long names get a smaller font, so they fit next to the gems
+  const nl=acc&&acc.token?acc.name.length:0;$('hAcc').classList.toggle('long',nl>10);$('hAcc').classList.toggle('xlong',nl>13);
   paintMallet($('hSkin'),save.skin,64);
 }
 const QOPP=[...QUICK.map((q,i)=>({name:q.name,dots:'●'.repeat(i+1)+'○'.repeat(2-i),sub:`Sieg +${q.gems} ${GEM}`})),{name:'Zu zweit',dots:'',sub:'An einem Gerät'}];
@@ -2402,7 +2441,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='44dc065ee797';
+const VERSION='35277026686d';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
