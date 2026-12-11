@@ -152,6 +152,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .del summary{cursor:pointer;color:var(--soft);font-size:14px;padding:6px 0}
 .del .form{margin-top:6px}
 #hAcc{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.accs{display:grid;gap:8px}
+.acc{display:flex;gap:8px;align-items:stretch}
+.acc .tile{flex:1;min-height:54px}
+.acc .chip{width:48px;padding:0;height:auto}
 #hAcc[hidden]{display:none}
 /* switches */
 .tog{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:#252b33;text-align:left;width:100%}
@@ -292,7 +296,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div id="toasts" aria-live="polite"></div>
 <script>
 {
-const W=500,H=800,RAIL=26,GW=170,RM=34,RP=21,HALF=H/2,EW=.82,MAXP=1800,MAXM=2400;
+const W=500,H=800,RAIL=26,GW=170,RM=34,RP=21,HALF=H/2,EW=.82,MAXP=1800,MAXM=2400,RC=60; // RC: the table corners are round
 const COL=['#2563eb','#e5483b'],LITE=['#8db0ff','#ffa497'];
 const INK='#2b313a',FONT='Rubik, system-ui, -apple-system, sans-serif',TAU=Math.PI*2,KEY='airhockey.save.v1';
 const GEM='<svg class="gem" viewBox="0 0 20 18" aria-hidden="true"><path d="M5 1h10l4 5-9 11L1 6z" fill="#5ad1ff"/><path d="M1 6h18M5 1l2 5 3 11 3-11 2-5" stroke="#fff" stroke-opacity=".65" stroke-width="1.2" fill="none" stroke-linejoin="round"/></svg>';
@@ -521,12 +525,12 @@ function paintPuck(el,id,css){
 function paintTable(c,id,k){
   const tb=TBM[id]||TBM.std,tw=W+2*RAIL,th=H+2*RAIL,ink=tb.ink||INK,rail=tb.rail||['#353c47','#22272e'];
   const g=c.createLinearGradient(0,-RAIL,0,H+RAIL);g.addColorStop(0,rail[0]);g.addColorStop(1,rail[1]);
-  c.fillStyle=g;rr(c,-RAIL,-RAIL,tw,th,34);c.fill();
-  c.strokeStyle='rgba(255,255,255,.1)';c.lineWidth=2;rr(c,-RAIL+3,-RAIL+3,tw-6,th-6,31);c.stroke();
+  c.fillStyle=g;rr(c,-RAIL,-RAIL,tw,th,RC+RAIL);c.fill();
+  c.strokeStyle='rgba(255,255,255,.1)';c.lineWidth=2;rr(c,-RAIL+3,-RAIL+3,tw-6,th-6,RC+RAIL-3);c.stroke();
   c.fillStyle='#07090b';
   rr(c,W/2-GW/2,-RAIL+7,GW,RAIL-5,7);c.fill();
   rr(c,W/2-GW/2,H-2,GW,RAIL-5,7);c.fill();
-  c.save();c.beginPath();c.rect(0,0,W,H);c.clip();
+  c.save();rr(c,0,0,W,H,RC);c.clip();
   if(tb.paint)tb.paint(c,k);else{c.fillStyle=tb.base;c.fillRect(0,0,W,H)}
   if(tb.dots){c.fillStyle=tb.dots;for(let y=12.5;y<H;y+=25)for(let x=12.5;x<W;x+=25)dot(c,x,y,1.6)}
   if(tb.glow)c.shadowBlur=10*k;
@@ -541,7 +545,7 @@ function paintTable(c,id,k){
   c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.arc(W/2,HALF,64,0,TAU);c.stroke();
   dot(c,W/2,HALF,7);
   c.shadowBlur=0;c.restore();
-  c.strokeStyle=tb.dark?'rgba(255,255,255,.18)':'rgba(20,26,34,.35)';c.lineWidth=3;c.strokeRect(1.5,1.5,W-3,H-3);
+  c.strokeStyle=tb.dark?'rgba(255,255,255,.18)':'rgba(20,26,34,.35)';c.lineWidth=3;rr(c,1.5,1.5,W-3,H-3,RC-1.5);c.stroke();
   c.fillStyle='#9aa4b2';
   for(const y of [0,H])for(const x of [W/2-GW/2,W/2+GW/2])dot(c,x,y,5);
 }
@@ -683,12 +687,13 @@ const AN=Object.fromEntries(ANIMS.map(a=>[a.id,a]));
 
 /* ---------- computer opponents, leagues, achievements ---------- */
 // strength x: 1 = Leicht, 2 = Mittel, 3 = Schwer; 0 and 4 are the far ends
+// acc: how quickly its hand speeds up and slows down (units/s²)
 const AIP=[
-  {max:300,strike:380,react:.6,err:140,atk:150,bank:0},
-  {max:420,strike:480,react:.45,err:110,atk:200,bank:0},
-  {max:600,strike:650,react:.32,err:80,atk:260,bank:0},
-  {max:1200,strike:1000,react:.15,err:28,atk:480,bank:.2},
-  {max:1900,strike:1400,react:.07,err:10,atk:760,bank:.3}];
+  {max:300,strike:380,react:.6,err:140,atk:150,bank:0,acc:1900},
+  {max:420,strike:480,react:.45,err:110,atk:200,bank:0,acc:2600},
+  {max:600,strike:650,react:.32,err:80,atk:260,bank:0,acc:3600},
+  {max:1200,strike:1000,react:.15,err:28,atk:480,bank:.2,acc:5500},
+  {max:1900,strike:1400,react:.07,err:10,atk:760,bank:.3,acc:8000}];
 function aiAt(x){x=clamp(x,0,4);const i=Math.min(3,Math.floor(x)),t=x-i,o={};for(const k in AIP[i])o[k]=lerp(AIP[i][k],AIP[i+1][k],t);return o}
 const QUICK=[{name:'Leicht',x:1,gems:5},{name:'Mittel',x:2,gems:10},{name:'Schwer',x:3,gems:20}];
 const LEAGUES=[
@@ -809,13 +814,43 @@ function loadAcc(){try{
   const a=JSON.parse(localStorage.getItem(ACC_KEY)||'null');
   if(a&&typeof a.name==='string'){acc={name:a.name,token:typeof a.token==='string'?a.token:null,admin:!!a.admin,rev:Number.isFinite(a.rev)?a.rev:0};base=fix(JSON.parse(localStorage.getItem(BASE_KEY)||'null'))}
 }catch(e){acc=null}}
+// other accounts on this device, each with its own save, so you can switch without logging out
+const LIST_KEY='airhockey.konten',MAX_SAVED=6;
+let saved=[];
+function loadSaved(){try{
+  const l=JSON.parse(localStorage.getItem(LIST_KEY)||'[]');
+  saved=Array.isArray(l)?l.filter(e=>e&&typeof e.name==='string'&&NAME_RE.test(e.name)).slice(0,MAX_SAVED)
+    .map(e=>({name:e.name,token:typeof e.token==='string'?e.token:null,admin:!!e.admin,rev:Number.isFinite(e.rev)?e.rev:0,save:fix(e.save),base:fix(e.base)})):[];
+}catch(e){saved=[]}}
+function keepSaved(){try{saved.length?localStorage.setItem(LIST_KEY,JSON.stringify(saved)):localStorage.removeItem(LIST_KEY)}catch(e){}}
+function takeSaved(name){const i=saved.findIndex(e=>e.name.toLowerCase()===name.toLowerCase());return i<0?null:saved.splice(i,1)[0]}
+function stash(a,sv,bs){takeSaved(a.name);saved.unshift({name:a.name,token:a.token,admin:a.admin,rev:a.rev,save:fix(sv),base:fix(bs)});saved.length=Math.min(saved.length,MAX_SAVED);keepSaved()}
+// let a running save finish first, so it cannot land in the wrong account
+async function settle(){clearTimeout(syncTimer);if(acc&&acc.token)await sync();while(syncBusy)await new Promise(r=>setTimeout(r,80))}
+async function switchTo(name){
+  await settle();
+  const e=takeSaved(name);if(!e)return;
+  const guest=!acc;
+  if(acc)stash(acc,save,base);
+  acc={name:e.name,token:e.token,admin:e.admin,rev:e.rev};
+  // what a guest played here comes along, like when logging in
+  save=guest?merge(e.save,save,defSave()):e.save;base=e.base;
+  adminFix();keepAcc();keepSaved();store(true);
+  if(acc.token&&API){booted=false;sync()}
+}
+async function forgetSaved(name){
+  const e=saved.find(x=>x.name.toLowerCase()===name.toLowerCase());if(!e)return;
+  if(!same(e.save,e.base))throw new Error(`${e.name} hat noch Fortschritt, der nicht gespeichert ist. Wechsle einmal zu ${e.name}, dann wird gespeichert.`);
+  takeSaved(name);keepSaved();
+  if(e.token)try{await api('logout','POST',{},e.token)}catch(x){}
+}
 async function deriveKey(name,pw){
   const k=await crypto.subtle.importKey('raw',TE.encode(pw),'PBKDF2',false,['deriveBits']);
   const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:TE.encode('airhockey-konto-v1:'+name.toLowerCase()),iterations:200000,hash:'SHA-256'},k,256);
   return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
-async function api(path,method,body){
-  const h={};if(body)h['Content-Type']='application/json';if(acc&&acc.token)h.Authorization='Bearer '+acc.token;
+async function api(path,method,body,tok){
+  const h={};if(body)h['Content-Type']='application/json';tok=tok||acc&&acc.token;if(tok)h.Authorization='Bearer '+tok;
   let r;
   try{r=await fetch(API+path,{method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'})}
   catch(e){throw Object.assign(new Error('Keine Verbindung zum Server. Bist du online?'),{offline:true})}
@@ -863,10 +898,12 @@ async function sync(){
   if(!acc||!acc.token||!API)return;
   if(syncBusy){syncAgain=true;return}
   syncBusy=true;setSync('busy');
+  const me=acc;
   try{
     for(let i=0;i<5;i++){
       const mine=JSON.parse(JSON.stringify(save)),changed=!same(mine,base);
       const r=changed?await api('save','PUT',{save:mine,rev:acc.rev}):await api('save','GET');
+      if(acc!==me)return;
       if(typeof r.admin==='boolean')acc.admin=r.admin;
       if(r.status===409||(!changed&&r.rev!==acc.rev)){
         // another device saved in between: combine both
@@ -882,6 +919,7 @@ async function sync(){
     }
     setSync(same(save,base)?'ok':'busy');
   }catch(e){
+    if(acc!==me)return;
     if(e.status===401){acc.token=null;keepAcc();setSync('');toast('<b>Bitte melde dich neu an</b><span>Dein Spielstand auf diesem Gerät bleibt erhalten.</span>');refresh()}
     else setSync('off');
   }finally{
@@ -895,16 +933,23 @@ async function doAuth(mode,name,pw,pw2){
   if(!NAME_RE.test(name))throw new Error('Der Name braucht 3 bis 16 Zeichen: Buchstaben, Zahlen, _ oder -.');
   if(pw.length<6)throw new Error('Das Passwort braucht mindestens 6 Zeichen.');
   if(mode==='new'&&pw!==pw2)throw new Error('Die beiden Passwörter sind nicht gleich.');
-  const key=await deriveKey(name,pw),old=acc;
+  const key=await deriveKey(name,pw);
+  await settle();
+  const old=acc,oldSave=save,oldBase=base;
   // progress on this device only goes along if it is guest progress or belongs to this same account
   const mine=!old||old.name.toLowerCase()===name.toLowerCase();
   acc=null; // ask without the old token
   let r;
   try{r=await api(mode==='new'?'register':'login','POST',mode==='new'?{name,key,save:mine?save:defSave()}:{name,key})}
   catch(e){acc=old;throw e}
+  if(old&&!mine)stash(old,oldSave,oldBase); // the other account stays on this device, ready to switch back
+  const ent=takeSaved(r.name);keepSaved(); // this account was in the list already: keep what it had played
   acc={name:r.name,token:r.token,admin:!!r.admin,rev:r.rev};
   const srv=fix(r.save);
-  save=mode==='login'&&mine?merge(srv,save,old?base:defSave()):srv;base=srv;
+  if(mode==='login'&&mine)save=merge(srv,save,old?base:defSave());
+  else if(mode==='login'&&ent)save=merge(srv,ent.save,ent.base);
+  else save=srv;
+  base=srv;
   adminFix();keepAcc();store();
 }
 async function doLogout(){
@@ -931,7 +976,7 @@ let booted=false,builtTable='';
 // mode: 'hand' (a finger moves it), 'free' (let go, slides and stops), 'home' (glides back after a goal), 'ai' (the computer moves it)
 const mal=[0,1].map(k=>({k,x:W/2,y:home[k],tx:W/2,ty:home[k],ptx:W/2,pty:home[k],sx:W/2,sy:home[k],lx:W/2,ly:home[k],vx:0,vy:0,svx:0,svy:0,id:null,max:0,mode:'free',r:RM,r0:RM,pow:1,spd:1,spd0:1,mag:false,pin:'std'}));
 function setPin(m,id){const p=PN[id]||PN.std;Object.assign(m,{pin:p.id,r:p.r,r0:p.r,pow:p.pow,spd:p.spd,spd0:p.spd,mag:!!p.mag})}
-const bot={t:0,aT:0,gx:null};
+const bot={t:0,aT:0,gx:null,eo:0,T:0,stuck:0,px:0,py:0,next:null};
 let phase='start',before='ready',msgT=0,scorer=0,flash=[0,0],sndT=0,last=0,ac=null;
 
 function layout(){
@@ -1020,19 +1065,44 @@ function clampM(m,k){
   m.x=clamp(m.x,m.r,W-m.r);
   m.y=k?clamp(m.y,HALF+m.r,H-m.r):clamp(m.y,m.r,HALF-m.r);
 }
+// keeps a circle of radius r inside a round table corner; returns the outward direction if it had to
+function inCorner(o,r){
+  if(r>=RC)return null;
+  const cx=o.x<RC?RC:o.x>W-RC?W-RC:null,cy=o.y<RC?RC:o.y>H-RC?H-RC:null;
+  if(cx===null||cy===null)return null;
+  const dx=o.x-cx,dy=o.y-cy,d=Math.hypot(dx,dy),lim=RC-r;
+  if(d<=lim||d<1e-6)return null;
+  const nx=dx/d,ny=dy/d;o.x=cx+nx*lim;o.y=cy+ny*lim;return [nx,ny];
+}
 function moveM(m,h,f){
+  const r=m.r,y0=m.k?HALF+r:r,y1=m.k?H-r:HALF-r;
   if(m.mode==='free'){
     m.x+=m.vx*h;m.y+=m.vy*h;
-    const r=m.r,y0=m.k?HALF+r:r,y1=m.k?H-r:HALF-r;
     if(m.x<r){m.x=r;m.vx=Math.abs(m.vx)*.35}else if(m.x>W-r){m.x=W-r;m.vx=-Math.abs(m.vx)*.35}
     if(m.y<y0){m.y=y0;m.vy=Math.abs(m.vy)*.35}else if(m.y>y1){m.y=y1;m.vy=-Math.abs(m.vy)*.35}
+    const n=inCorner(m,r);if(n){const vn=m.vx*n[0]+m.vy*n[1];if(vn>0){m.vx-=1.35*vn*n[0];m.vy-=1.35*vn*n[1]}}
+    return;
+  }
+  if(m.mode==='ai'){
+    // the computer moves like a hand: it speeds up and slows down instead of jumping to full speed
+    const vmax=m.max?Math.min(m.max,MAXM*m.spd):MAXM*m.spd,acc=(m.acc||3000)*Math.min(1,m.spd);
+    const ax=m.tx-m.x,ay=m.ty-m.y,d=Math.hypot(ax,ay),want=Math.min(vmax,Math.sqrt(2*acc*d));
+    let ex=(d>.5?ax/d*want:0)-m.vx,ey=(d>.5?ay/d*want:0)-m.vy;
+    const e=Math.hypot(ex,ey),a=acc*h;
+    if(e>a){ex*=a/e;ey*=a/e}
+    m.vx+=ex;m.vy+=ey;m.x+=m.vx*h;m.y+=m.vy*h;
+    if(m.x<r){m.x=r;m.vx=Math.max(0,m.vx)}else if(m.x>W-r){m.x=W-r;m.vx=Math.min(0,m.vx)}
+    if(m.y<y0){m.y=y0;m.vy=Math.max(0,m.vy)}else if(m.y>y1){m.y=y1;m.vy=Math.min(0,m.vy)}
+    const n=inCorner(m,r);if(n){const vn=m.vx*n[0]+m.vy*n[1];if(vn>0){m.vx-=vn*n[0];m.vy-=vn*n[1]}}
     return;
   }
   // follow the target, spread evenly over the frame so the speed matches the finger
+  const ox=m.x,oy=m.y;
   let dx=lerp(m.sx,m.tx,f)-m.x,dy=lerp(m.sy,m.ty,f)-m.y;
   const d=Math.hypot(dx,dy),mx=(m.max?Math.min(m.max,MAXM*m.spd):MAXM*m.spd)*h;
   if(d>mx){dx*=mx/d;dy*=mx/d}
   m.x+=dx;m.y+=dy;m.vx=dx/h;m.vy=dy/h;
+  if(inCorner(m,r)){m.vx=(m.x-ox)/h;m.vy=(m.y-oy)/h}
 }
 function physics(h){
   puck.x+=puck.vx*h;puck.y+=puck.vy*h;
@@ -1048,6 +1118,8 @@ function physics(h){
   if(puck.x<RP){puck.x=RP;if(puck.vx<0){puck.vx*=-EW;puck.vy*=.98;puck.bank=true;snd('wall',puck.vx)}}
   if(puck.x>W-RP){puck.x=W-RP;if(puck.vx>0){puck.vx*=-EW;puck.vy*=.98;puck.bank=true;snd('wall',-puck.vx)}}
   for(const y of [0,H])for(const x of [W/2-GW/2,W/2+GW/2]){const v=hitPost(x,y);if(v>40)snd('wall',v)}
+  const cn=inCorner(puck,RP);
+  if(cn){const vn=puck.vx*cn[0]+puck.vy*cn[1];if(vn>0){puck.vx-=(1+EW)*vn*cn[0];puck.vy-=(1+EW)*vn*cn[1];puck.bank=true;if(vn>40)snd('wall',vn)}}
   // power-up "Schutzschild" closes the goal like a wall
   if(Math.abs(puck.x-W/2)<GW/2&&!hasPw('schild',puck.y<HALF?0:1)){
     if(puck.y<0||puck.y>H){const lim=GW/2-RP;puck.x=clamp(puck.x,W/2-lim,W/2+lim)}
@@ -1144,7 +1216,7 @@ function serve(){
     Object.assign(m,{vx:0,vy:0,max:0,ptx:m.x,pty:m.y,tx:m.x,ty:m.y});
     m.mode=st.ai&&i===0?'ai':m.id!=null?'hand':'free';
   });
-  Object.assign(bot,{t:.6,aT:0,gx:null});
+  Object.assign(bot,{t:.6,aT:0,gx:null,stuck:0,next:null});
   phase='play';
 }
 
@@ -1163,37 +1235,79 @@ function segDist(px,py,ax,ay,bx,by){
   const vx=bx-ax,vy=by-ay,l=vx*vx+vy*vy||1,t=clamp(((px-ax)*vx+(py-ay)*vy)/l,0,1);
   return Math.hypot(px-ax-vx*t,py-ay-vy*t);
 }
-function aimTo(x,y,v){const m=mal[0];m.tx=clamp(x,m.r,W-m.r);m.ty=clamp(y,m.r,HALF-m.r);m.max=v}
+function aimTo(x,y,v){const m=mal[0];m.tx=clamp(x,m.r,W-m.r);m.ty=clamp(y,m.r,HALF-m.r);m.max=v;m.acc=st.L.acc}
 function think(dt){
   const L=st.L,m=mal[0];
+  bot.T+=dt;
   if((bot.t-=dt)>0)return;
+  // after a quick tap the hand pulls back
+  if(bot.next){aimTo(bot.next[0],bot.next[1],L.max);bot.next=null;bot.t=L.react;return}
   const iv=L.react*(.7+Math.random()*.6);bot.t=iv;
   const err=()=>(Math.random()*2-1)*L.err;
+  bot.eo+=(err()-bot.eo)*.4; // the aim drifts slowly, like a hand that is not quite steady
   const sp=Math.hypot(puck.vx,puck.vy),mine=puck.y<HALF+RP*.5;
+  // a slow puck that does not move any more: note how long
+  if(mine&&sp<120&&Math.hypot(puck.x-bot.px,puck.y-bot.py)<25)bot.stuck+=iv;else{bot.stuck=0;bot.px=puck.x;bot.py=puck.y}
+  const defend=()=>{
+    bot.aT=0;bot.gx=null;
+    let x=W/2+(puck.x-W/2)*.45;
+    if(puck.vy<-40)x=predictX(70);
+    // a resting hand still sways a little
+    const sway=Math.sin(bot.T*1.7)*6+Math.sin(bot.T*2.9)*4;
+    aimTo(clamp(x+bot.eo*.6,W/2-GW/2-10,W/2+GW/2+10)+sway,70+Math.sin(bot.T*1.3)*7,L.max);
+  };
   if(mine&&(sp<L.atk||puck.vy>0)){
+    if(bot.stuck>2.5){
+      // nothing worked for a while: poke it from where the hand is
+      const ex=puck.x-m.x,ey=puck.y-m.y,ed=Math.hypot(ex,ey)||1;
+      aimTo(puck.x+ex/ed*40,puck.y+ey/ed*40,L.strike);
+      bot.stuck=0;bot.gx=null;bot.aT=0;bot.t=.25;bot.next=[m.x,Math.min(HALF-m.r,m.y+60)];return;
+    }
+    // a puck coming at our goal near the goal: block it first
+    if(puck.vy<-80&&puck.y<HALF*.55){defend();return}
     if(bot.gx===null){
       bot.gx=W/2+err()*1.5;
       if(Math.random()<L.bank)bot.gx=Math.random()<.5?2*RP-bot.gx:2*(W-RP)-bot.gx;
     }
-    let dx=puck.x-bot.gx,dy=puck.y-(H+40);
+    // where the puck will be when the hand gets there
+    const tl=sp>60?clamp(Math.hypot(m.x-puck.x,m.y-puck.y)/Math.max(300,L.strike*.8),0,.45):0;
+    let px=puck.x+puck.vx*tl;const py=clamp(puck.y+puck.vy*tl,RP,HALF);
+    if(px<RP)px=2*RP-px;else if(px>W-RP)px=2*(W-RP)-px;
+    let dx=px-bot.gx,dy=py-(H+40);
     const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
-    const R=m.r+RP+6,bx=puck.x+dx*R,by=puck.y+dy*R;
-    const lined=m.y<puck.y-8&&Math.abs((m.x-puck.x)*dy-(m.y-puck.y)*dx)<12;
+    // stand a little further back, so the hand can speed up before it hits, if there is room behind the puck
+    const R0=m.r+RP+6,room=(py-m.r-2)/-dy,R=Math.min(R0+clamp(L.strike*L.strike/(2*L.acc)*.8,25,80),room),bx=px+dx*R,by=py+dy*R;
+    if(room<R0+8){
+      // too close to our own end wall to get behind it
+      if(sp>150){defend();return} // only a puck that lies still; a moving one is blocked or comes out anyway
+      // push it along the wall, away from our goal; the round corner sends it out along the side
+      // (in front of our goal it sweeps it sideways, never towards the goal)
+      const side=puck.x<W/2?-1:1,mouth=Math.abs(puck.x-W/2)<GW/2+RP,wy=mouth?Math.max(m.r+2,puck.y):m.r+2;
+      const wx=puck.x-side*(R0+30),corner=side<0?puck.x<RC+10:puck.x>W-RC-10;
+      const behind=(m.x-puck.x)*side<-(m.r+RP)&&Math.abs(m.y-wy)<12;
+      if(behind||Math.hypot(m.x-wx,m.y-wy)<16||bot.aT>1.2){
+        // in the corner only a quick tap, then out of the way, so the puck can slide out
+        aimTo(puck.x+side*(corner?10:25),wy,L.strike);bot.aT=0;bot.gx=null;
+        if(corner){bot.t=.14;bot.next=[puck.x-side*150,wy+110]}else bot.t=Math.max(iv,.3);
+        return;
+      }
+      bot.aT+=iv;
+      // get round the puck on the open side first
+      if(segDist(puck.x,puck.y,m.x,m.y,wx,wy)<m.r+RP+4)aimTo(puck.x-side*(m.r+RP)*.7,puck.y+(m.r+RP+30),L.max);
+      else aimTo(wx,wy,L.max);
+      return;
+    }
+    const lined=m.y<py-8&&Math.abs((m.x-px)*dy-(m.y-py)*dx)<12;
     if(lined||Math.hypot(m.x-bx,m.y-by)<16||bot.aT>.9){
-      aimTo(puck.x-dx*70,puck.y-dy*70,L.strike);bot.aT=0;bot.gx=null;
+      aimTo(px-dx*70,py-dy*70,L.strike);bot.aT=0;bot.gx=null;
     }else{
       bot.aT+=iv;
-      if(segDist(puck.x,puck.y,m.x,m.y,bx,by)<m.r+RP+4){
-        const side=m.x<puck.x?-1:1;
-        aimTo(puck.x+side*(m.r+RP+14),puck.y-24,L.max);
+      if(segDist(px,py,m.x,m.y,bx,by)<m.r+RP+4){
+        const side=m.x<px?-1:1;
+        aimTo(px+side*(m.r+RP+14),py-24,L.max);
       }else aimTo(bx,by,L.max);
     }
-  }else{
-    bot.aT=0;bot.gx=null;
-    let x=W/2+(puck.x-W/2)*.45;
-    if(puck.vy<-40)x=predictX(70);
-    aimTo(clamp(x+err()*.6,W/2-GW/2-10,W/2+GW/2+10),70,L.max);
-  }
+  }else defend();
 }
 // with two pucks the computer looks after the more dangerous one
 function aiPuck(){
@@ -1303,12 +1417,12 @@ function draw(gt){
     ctx.globalAlpha=1;
   }
   if(st.party&&phase!=='start'&&phase!=='replay')drawPowers(gt);
-  if(fx.p.length||fx.e.length){ctx.save();rr(ctx,-RAIL,-RAIL,W+2*RAIL,H+2*RAIL,34);ctx.clip();drawFX(fx,ctx);ctx.restore()}
+  if(fx.p.length||fx.e.length){ctx.save();rr(ctx,-RAIL,-RAIL,W+2*RAIL,H+2*RAIL,RC+RAIL);ctx.clip();drawFX(fx,ctx);ctx.restore()}
   const readers=st.ai?[1]:[0,1],k0=s*dpr,dark=(TBM[save.table]||TBM.std).dark;
   if(phase==='replay'){
     // slow-motion replay of the goal
     const f=st.rep.f[Math.min(st.rep.f.length-1,Math.floor(st.rep.t))];
-    ctx.save();ctx.strokeStyle='rgba(229,72,59,.6)';ctx.lineWidth=6;ctx.strokeRect(3,3,W-6,H-6);ctx.restore();
+    ctx.save();ctx.strokeStyle='rgba(229,72,59,.6)';ctx.lineWidth=6;rr(ctx,3,3,W-6,H-6,RC-3);ctx.stroke();ctx.restore();
     for(const k of readers){say('● Wiederholung',k,-140,24,800,'#e5483b',.95);say('Tippen zum Überspringen',k,-108,15,500,INK,.7)}
     if(f){for(const [x,y,r] of f.p)drawPuckAt(ctx,x,y,save.puck,k0,r);f.m.forEach(([x,y,r],k)=>drawMalletAt(ctx,x,y,skinOf(k),k0,gt,r))}
     return;
@@ -1587,22 +1701,29 @@ function renderErf(){
       (!got&&a.goal>1?`<span class="bar"><i style="width:${v/a.goal*100}%"></i></span><small>${v} von ${a.goal}</small>`:'')+`</span></div>`;
   }).join('');
 }
-let kMode='login';
+let kMode='login',kAdding=false;
+const savedHTML=()=>saved.length?`<p class="lbl">${acc?'Andere Accounts':'Accounts'} auf diesem Gerät:</p><div class="accs">`+
+  saved.map(e=>`<div class="acc"><button class="tile" data-sw="${esc(e.name)}"><span><b>👤 ${esc(e.name)}</b><small>${e.token?'Tippen zum Wechseln':'Wechseln, dann neu anmelden'}</small></span></button>`+
+    `<button class="chip" data-rm="${esc(e.name)}" aria-label="${esc(e.name)} von diesem Gerät entfernen">✕</button></div>`).join('')+'</div>':'';
 function renderKonto(){
   syncGems();
   const b=$('kBody');
-  if(acc&&acc.token){
+  if(acc&&acc.token&&!kAdding){
     b.innerHTML=`<div class="who"><canvas id="kSkin" aria-hidden="true"></canvas><div><b id="kWho"></b>${acc.admin?'<span class="badge">Admin</span>':''}<small id="kSync"></small></div></div>`+
       `<p class="hint">Dein Spielstand wird automatisch gespeichert. Melde dich auf einem anderen Gerät mit demselben Namen und Passwort an, dann hast du dort alles auch.</p>`+
-      (acc.admin?`<p class="hint">Admin-Modus: Alle Skins, Pins, Tor-Animationen und Ligen sind freigeschaltet.</p>`:'')+
-      `<p class="err" id="kErr" role="alert"></p><button class="big alt" id="kOut">Abmelden</button>`+
+      (acc.admin?`<p class="hint">Admin-Modus: Alles im Shop und alle Ligen sind freigeschaltet.</p>`:'')+
+      `<p class="err" id="kErr" role="alert"></p>`+savedHTML()+
+      `<button class="chip" id="kAdd">+ Weiteren Account anmelden</button>`+
+      `<p class="hint">Mehrere Accounts auf einem Gerät: Du wechselst mit einem Tipp, ohne dich abzumelden. Jeder behält seinen eigenen Spielstand.</p>`+
+      `<button class="big alt" id="kOut">Abmelden</button>`+
       `<p class="hint">Beim Abmelden wird dieses Gerät zurückgesetzt. Im Account bleibt alles gespeichert.</p>`+
       `<details class="del"><summary>Account löschen</summary><form id="kDel" class="form" novalidate><label>Passwort zur Bestätigung<input id="kDelPw" type="password" autocomplete="current-password" maxlength="64"></label>`+
       `<p class="err" id="kDelErr" role="alert"></p><button class="big danger" type="submit">Account für immer löschen</button></form></details>`;
     $('kWho').textContent=acc.name;setSync(syncMsg);paintMallet($('kSkin'),save.skin,48);
   }else{
     const nw=kMode==='new';
-    b.innerHTML=(acc?`<p class="hint">Du warst als <b id="kOld"></b> angemeldet. Bitte melde dich neu an.</p>`:'')+
+    b.innerHTML=(kAdding?`<p class="hint">Melde einen weiteren Account an. <b id="kOld"></b> bleibt auf diesem Gerät, du kannst jederzeit zurückwechseln.</p>`:
+      acc?`<p class="hint">Du warst als <b id="kOld"></b> angemeldet. Bitte melde dich neu an.</p>`:'')+
       `<div class="seg two" id="kTabs"><button data-m="login" aria-pressed="${!nw}">Anmelden</button><button data-m="new" aria-pressed="${nw}">Neuer Account</button></div>`+
       `<form id="kForm" class="form" novalidate>`+
       `<label>Benutzername<input id="kName" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16"></label>`+
@@ -1611,8 +1732,9 @@ function renderKonto(){
       `<p class="err" id="kErr" role="alert"></p><button class="big" type="submit" id="kGo">${nw?'Account erstellen':'Anmelden'}</button></form>`+
       (nw?`<p class="hint">Name: 3 bis 16 Zeichen (Buchstaben, Zahlen, _ oder -), am besten nicht dein echter Name. Passwort: mindestens 6 Zeichen. Nimm keins, das du schon woanders benutzt, und merk es dir gut: Es kann nicht zurückgesetzt werden. Dein bisheriger Spielstand kommt mit in den Account.</p>`
         :`<p class="hint">Nach dem Anmelden hast du deinen Spielstand auf allen Geräten. Was du auf diesem Gerät schon gespielt hast, kommt dazu.</p>`)+
-      (acc?`<button class="chip" id="kForget">Anderen Account benutzen</button><p class="hint">Dann wird dieses Gerät zurückgesetzt. Was hier noch nicht gespeichert war, geht verloren.</p>`:'');
-    if(acc){$('kOld').textContent=acc.name;$('kName').value=acc.name}
+      (kAdding?`<button class="chip" id="kCancel">Abbrechen</button>`:
+        (acc?`<button class="chip" id="kForget">Anderen Account benutzen</button><p class="hint">${esc(acc.name)} bleibt dann in der Liste auf diesem Gerät.</p>`:'')+savedHTML());
+    if(acc){$('kOld').textContent=acc.name;if(!kAdding)$('kName').value=acc.name}
   }
 }
 function renderAufg(){
@@ -1664,7 +1786,7 @@ function reset(){
     vx:0,vy:0,svx:0,svy:0,id:null,max:0,mode:st.ai&&k===0?'ai':'free'}));
   // your pin is red; the computer brings its own; two players both use your pin so it stays fair
   setPin(mal[1],save.pin);setPin(mal[0],st.mode==='two'?save.pin:st.ai?st.oppPin:'std');
-  Object.assign(bot,{t:0,aT:0,gx:null});
+  Object.assign(bot,{t:0,aT:0,gx:null,stuck:0,next:null});
 }
 function show(name){
   reset();phase='start';setPin(mal[0],'std');
@@ -1736,11 +1858,25 @@ $('eList').addEventListener('click',e=>{const b=e.target.closest('.tog');if(b){c
 $('rTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){rTab=b.dataset.t;renderRang()}});
 $('aufgList').addEventListener('click',e=>{if(e.target.closest('#dClaim')){claimDaily();renderAufg()}});
 $('dGo').addEventListener('click',()=>{claimDaily();$('daily').hidden=true;renderHome()});
-$('hAcc').addEventListener('click',()=>{kMode='login';show('konto')});
+$('hAcc').addEventListener('click',()=>{kMode='login';kAdding=false;show('konto')});
 $('kBody').addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.parentElement&&t.parentElement.id==='kTabs'){kMode=t.dataset.m;renderKonto();$('kName').focus();return}
-  if(t.id==='kForget'){acc=null;base=defSave();save=defSave();store(true);keepAcc();renderKonto();return}
+  if(t.id==='kForget'){await settle();if(acc)stash(acc,save,base);acc=null;base=defSave();save=defSave();store(true);keepAcc();renderKonto();return}
+  if(t.id==='kAdd'){kAdding=true;kMode='login';renderKonto();$('kName').focus();return}
+  if(t.id==='kCancel'){kAdding=false;renderKonto();return}
+  if(t.dataset.sw){
+    const nm=t.dataset.sw;t.disabled=true;
+    await switchTo(nm);kAdding=false;
+    toast(`<b>Gewechselt</b><span>Jetzt spielst du als ${esc(acc.name)}.</span>`);
+    if(acc.token)show('home');else{kMode='login';renderKonto()}
+    return;
+  }
+  if(t.dataset.rm){
+    try{await forgetSaved(t.dataset.rm);renderKonto()}
+    catch(err){const el=$('kErr');if(el)el.textContent=err.message}
+    return;
+  }
   if(t.id==='kOut'){
     t.disabled=true;t.textContent='Speichert …';
     try{await doLogout();toast('<b>Abgemeldet</b><span>Dein Spielstand ist im Account gespeichert.</span>');show('home')}
@@ -1753,7 +1889,7 @@ $('kBody').addEventListener('submit',async e=>{
   btn.disabled=true;btn.textContent='Einen Moment …';
   try{
     if(f.id==='kForm'){
-      await doAuth(kMode,$('kName').value,$('kPw').value,kMode==='new'?$('kPw2').value:'');
+      await doAuth(kMode,$('kName').value,$('kPw').value,kMode==='new'?$('kPw2').value:'');kAdding=false;
       toast(`<b>${kMode==='new'?'Account erstellt':'Angemeldet'}</b><span>Hallo ${acc.name}! Dein Spielstand ist jetzt auf allen Geräten.</span>`,'buy');
       checkAch();show('home');
     }else if(f.id==='kDel'){
@@ -1814,7 +1950,7 @@ function start(d){
   try{ls=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   save=fix(ls||(d&&typeof d==='object'&&'gems' in d?d:null));
   if(d&&!ls&&[5,7,10].includes(+d.target))save.target=+d.target;
-  loadAcc();adminFix();
+  loadAcc();loadSaved();adminFix();
   layout();
   show('home');
   checkAch();
