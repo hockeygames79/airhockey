@@ -474,11 +474,24 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
 .panel{width:min(var(--pw,520px),100%);zoom:var(--ui,1)}
 .card,.endbox{zoom:var(--ui,1)}
 @media (min-width:700px) and (min-height:700px){.screen{padding:max(30px,4vh) max(30px,5vw)}}
+/* spectators */
+#watchBar{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:6px 6px 6px 12px;border-radius:999px;background:rgba(18,21,25,.88);border:2px solid #3a4350;color:#f2f5f8;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+#watchBar .ic{width:18px;height:18px;flex:none;color:#7fd1ff}
+#watchBar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#watchBar button{flex:none;border:0;border-radius:999px;padding:6px 12px;background:#e5483b;color:#fff;font:700 14px Rubik,system-ui,sans-serif;cursor:pointer}
+#watchBadge{position:fixed;left:0;top:0;transform:translate(-50%,-50%);z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:40px;height:52px;padding:0 4px;border-radius:22px;border:2px solid #4a5361;background:#262c35;color:#7fd1ff;font:800 14px Rubik,system-ui,sans-serif;box-shadow:0 2px 0 #0b0d10;cursor:pointer}
+#watchBadge .ic{width:20px;height:20px}
+#watchBadge b{color:#f2f5f8;line-height:1}
+.fr .od.live{background:#e5483b;box-shadow:0 0 0 3px rgba(229,72,59,.25)}
+.zusline{display:flex;align-items:center;gap:6px;color:#9fb0c2;font-size:14px}
+.zusline .ic{width:16px;height:16px;color:#7fd1ff}
+.livelist .fr .nm b,.livelist .fr .nm small{white-space:normal;overflow:visible;text-overflow:clip}
+.livelist{display:grid;gap:8px}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Airhockey-Tisch: Blau spielt oben, Rot unten. Zieh deinen Schläger mit dem Finger."></canvas>
-<button id="chatBtn" aria-label="Schnell-Chat" aria-expanded="false" hidden></button><div id="chatBox" role="dialog" aria-label="Schnell-Chat" hidden></div><button id="pause" aria-label="Pause" hidden><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="1" y="1" width="5" height="16" rx="1.5" fill="#f2f5f8"/><rect x="10" y="1" width="5" height="16" rx="1.5" fill="#f2f5f8"/></svg></button>
+<div id="watchBar" role="status" hidden></div><button id="watchBadge" hidden></button><button id="chatBtn" aria-label="Schnell-Chat" aria-expanded="false" hidden></button><div id="chatBox" role="dialog" aria-label="Schnell-Chat" hidden></div><button id="pause" aria-label="Pause" hidden><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="1" y="1" width="5" height="16" rx="1.5" fill="#f2f5f8"/><rect x="10" y="1" width="5" height="16" rx="1.5" fill="#f2f5f8"/></svg></button>
 
 <div class="screen" id="home" hidden>
   <div class="panel" role="dialog" aria-labelledby="hh">
@@ -647,7 +660,7 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
 <div id="toasts" aria-live="polite"></div>
 <script>
 // own icons (24 x 24 line drawings): the same paths go into the menus (SVG) and onto the table (canvas)
-const ICP={chat:'M4 5h16v11H10l-5 4v-4H4z M8 10.5h.01M12 10.5h.01M16 10.5h.01',freunde:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.6 3.2-6 6.5-6s5.9 2.4 6.5 6M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.2c2 .8 3.2 2.9 3.5 5.8',brief:'M3.5 6.5h17v11h-17zM3.5 7l8.5 6.5L20.5 7',schloss:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',pass:'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM16 6v2.5M16 11v2M16 15.5V18M9 9l1.1 2.2 2.4.35-1.75 1.7.42 2.4L9 14.5l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z',kalender:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2.5M13.5 14H16M8 17h2.5',liga:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8 21h8M9.5 17h5l.5 4h-6z',schnell:'M13.5 2.5 5 13.5h6.2L10 21.5l9-11.2h-6.4z',online:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.6 5.6-3.6 9s1 6.4 3.6 9M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9',shop:'M5 8h14l-1.2 12.5H6.2zM9 10V7a3 3 0 0 1 6 0v3',geschenk:'M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21M12 8.5C10 4 6 4.5 6.5 7c.3 1.3 2.7 1.5 5.5 1.5zM12 8.5c2-4.5 6-4 5.5-1.5-.3 1.3-2.7 1.5-5.5 1.5z',medaille:'M7.5 2.5 10 9M16.5 2.5 14 9M12 21.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',rang:'M3 20.5h18M4.5 20.5v-6h5v6M9.5 20.5V9.5h5v11M14.5 20.5v-8h5v8M12 3.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z',konto:'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2',einst:'M18.93 9.39L21.80 10.01L21.80 13.99L18.93 14.61L18.74 15.05L20.33 17.53L17.53 20.33L15.05 18.74L14.61 18.93L13.99 21.80L10.01 21.80L9.39 18.93L8.95 18.74L6.47 20.33L3.67 17.53L5.26 15.05L5.07 14.61L2.20 13.99L2.20 10.01L5.07 9.39L5.26 8.95L3.67 6.47L6.47 3.67L8.95 5.26L9.39 5.07L10.01 2.20L13.99 2.20L14.61 5.07L15.05 5.26L17.53 3.67L20.33 6.47L18.74 8.95zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8z',bot:'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9zM12 9V5.5M12 4.2v.1M9 14v1M15 14v1M1.5 13.5v2.5M22.5 13.5v2.5',plus:'M12 5v14M5 12h14',krone:'M4 19h16M4.5 16 3 7.5l5 3.5 4-6 4 6 5-3.5-1.5 8.5z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',zurueck:'M14.5 5.5 8 12l6.5 6.5',weiter:'M9.5 5.5 16 12l-6.5 6.5',haken:'M5 12.5l4.5 4.5L19 7.5',stern:'M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.8z',gross:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3.5 3.5l4 4M3.5 3.5h4M3.5 3.5v4M20.5 3.5l-4 4M20.5 3.5h-4M20.5 3.5v4M3.5 20.5l4-4M3.5 20.5h4M3.5 20.5v-4M20.5 20.5l-4-4M20.5 20.5h-4M20.5 20.5v-4',mini:'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 3l5 5M8 4v4H4M21 3l-5 5M16 4v4h4M3 21l5-5M8 20v-4H4M21 21l-5-5M16 20v-4h4',schild:'M12 2.8l7.5 3v5.4c0 5-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.2-7.5-10.2V5.8z',feuer:'M12 2.5c1.2 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.5-4.4 2.7-5.5.2 2 1.1 3.3 2.6 3.8-.6-3-1-6 .2-9.3z',eis:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3M4.6 10.5l3.1-.9-.8-3.2M19.4 13.5l-3.1.9.8 3.2M4.6 13.5l3.1.9-.8 3.2M19.4 10.5l-3.1-.9.8-3.2',doppel:'M8.5 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM15.5 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',mauer:'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19',flummi:'M2.5 19.5h4l2.5-15 3 15 3-15 2.5 15h4'};
+const ICP={auge:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',chat:'M4 5h16v11H10l-5 4v-4H4z M8 10.5h.01M12 10.5h.01M16 10.5h.01',freunde:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.6 3.2-6 6.5-6s5.9 2.4 6.5 6M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.2c2 .8 3.2 2.9 3.5 5.8',brief:'M3.5 6.5h17v11h-17zM3.5 7l8.5 6.5L20.5 7',schloss:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',pass:'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM16 6v2.5M16 11v2M16 15.5V18M9 9l1.1 2.2 2.4.35-1.75 1.7.42 2.4L9 14.5l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z',kalender:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2.5M13.5 14H16M8 17h2.5',liga:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8 21h8M9.5 17h5l.5 4h-6z',schnell:'M13.5 2.5 5 13.5h6.2L10 21.5l9-11.2h-6.4z',online:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.6 5.6-3.6 9s1 6.4 3.6 9M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9',shop:'M5 8h14l-1.2 12.5H6.2zM9 10V7a3 3 0 0 1 6 0v3',geschenk:'M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21M12 8.5C10 4 6 4.5 6.5 7c.3 1.3 2.7 1.5 5.5 1.5zM12 8.5c2-4.5 6-4 5.5-1.5-.3 1.3-2.7 1.5-5.5 1.5z',medaille:'M7.5 2.5 10 9M16.5 2.5 14 9M12 21.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',rang:'M3 20.5h18M4.5 20.5v-6h5v6M9.5 20.5V9.5h5v11M14.5 20.5v-8h5v8M12 3.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z',konto:'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2',einst:'M18.93 9.39L21.80 10.01L21.80 13.99L18.93 14.61L18.74 15.05L20.33 17.53L17.53 20.33L15.05 18.74L14.61 18.93L13.99 21.80L10.01 21.80L9.39 18.93L8.95 18.74L6.47 20.33L3.67 17.53L5.26 15.05L5.07 14.61L2.20 13.99L2.20 10.01L5.07 9.39L5.26 8.95L3.67 6.47L6.47 3.67L8.95 5.26L9.39 5.07L10.01 2.20L13.99 2.20L14.61 5.07L15.05 5.26L17.53 3.67L20.33 6.47L18.74 8.95zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8z',bot:'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9zM12 9V5.5M12 4.2v.1M9 14v1M15 14v1M1.5 13.5v2.5M22.5 13.5v2.5',plus:'M12 5v14M5 12h14',krone:'M4 19h16M4.5 16 3 7.5l5 3.5 4-6 4 6 5-3.5-1.5 8.5z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',zurueck:'M14.5 5.5 8 12l6.5 6.5',weiter:'M9.5 5.5 16 12l-6.5 6.5',haken:'M5 12.5l4.5 4.5L19 7.5',stern:'M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.8z',gross:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3.5 3.5l4 4M3.5 3.5h4M3.5 3.5v4M20.5 3.5l-4 4M20.5 3.5h-4M20.5 3.5v4M3.5 20.5l4-4M3.5 20.5h4M3.5 20.5v-4M20.5 20.5l-4-4M20.5 20.5h-4M20.5 20.5v-4',mini:'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 3l5 5M8 4v4H4M21 3l-5 5M16 4v4h4M3 21l5-5M8 20v-4H4M21 21l-5-5M16 20v-4h4',schild:'M12 2.8l7.5 3v5.4c0 5-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.2-7.5-10.2V5.8z',feuer:'M12 2.5c1.2 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.5-4.4 2.7-5.5.2 2 1.1 3.3 2.6 3.8-.6-3-1-6 .2-9.3z',eis:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3M4.6 10.5l3.1-.9-.8-3.2M19.4 13.5l-3.1.9.8 3.2M4.6 13.5l3.1.9-.8 3.2M19.4 10.5l-3.1-.9.8-3.2',doppel:'M8.5 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM15.5 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',mauer:'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19',flummi:'M2.5 19.5h4l2.5-15 3 15 3-15 2.5 15h4'};
 const ico=(n,c)=>`<svg class="ico${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICP[n]}"/></svg>`;
 document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ico(e.dataset.ic));
 {
@@ -1385,7 +1398,7 @@ function defSave(){return{v:1,gems:0,skins:['rot'],skin:'rot',anims:['std'],anim
   open:LEAGUES.map((_,i)=>i===0),beat:{},ach:{},
   st:{goals:0,wins:0,games:0,two:0,shut:0,comeback:0,schwer:0,buys:0,top:0,golden:0,bank:0,power:0,quests:0,days:0},
   daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[]},xp:0,titles:[],title:'neuling',
-  target:7,time:0,opp:1,n:1,duo:0,dlv:1,party:false,sound:true,replay:true,speed:true,rank:true}}
+  target:7,time:0,opp:1,n:1,duo:0,dlv:1,party:false,sound:true,replay:true,speed:true,rank:true,zusch:true}}
 const SHOP_KEYS=['skin','pin','puck','table','anim'];
 function fix(d){
   const s2=defSave();if(!d||typeof d!=='object')return s2;
@@ -1413,7 +1426,7 @@ function fix(d){
   if([1,2].includes(d.n))s2.n=d.n;
   if([0,1,2].includes(d.duo))s2.duo=d.duo;
   if([0,1,2].includes(d.dlv))s2.dlv=d.dlv;
-  for(const k of ['sound','party','replay','speed','rank'])if(typeof d[k]==='boolean')s2[k]=d[k];
+  for(const k of ['sound','party','replay','speed','rank','zusch'])if(typeof d[k]==='boolean')s2[k]=d[k];
   const dl=d.daily;
   if(dl&&typeof dl==='object'&&DAY_RE.test(dl.day)&&Number.isFinite(dl.n))s2.daily={day:dl.day,n:clamp(Math.floor(dl.n),0,99999)};
   const ad=d.adv;
@@ -1504,7 +1517,7 @@ function merge(srv,loc,bas){
   m.xp=add(srv.xp,loc.xp,bas.xp);
   m.open=m.open.map((v,i)=>v||loc.open[i]);
   Object.assign(m.beat,loc.beat);Object.assign(m.ach,loc.ach);
-  for(const k of ['skin','anim','pin','puck','table','title','target','time','opp','n','duo','dlv','sound','party','replay','speed','rank'])m[k]=loc[k]!==bas[k]?loc[k]:srv[k];
+  for(const k of ['skin','anim','pin','puck','table','title','target','time','opp','n','duo','dlv','sound','party','replay','speed','rank','zusch'])m[k]=loc[k]!==bas[k]?loc[k]:srv[k];
   // the newer daily reward and quests win; on the same day both devices' progress counts
   const sd=srv.daily,ld=loc.daily;m.daily=ld.day>sd.day?ld:sd.day>ld.day?sd:{day:sd.day,n:Math.max(sd.n,ld.n)};
   const sq=srv.quests,lq=loc.quests;
@@ -1643,7 +1656,11 @@ function layout(){
   T=land?[0,-s,s,0,ox,oy+W*s]:[s,0,0,s,ox,oy];
   const p=toScreen(-RAIL/2,HALF);
   pauseBtn.style.left=p.x+'px';pauseBtn.style.top=p.y+'px';
-  {const q=toScreen(W+RAIL/2,HALF),c=$('chatBtn');c.style.left=q.x+'px';c.style.top=q.y+'px'}
+  // chat button on the right rail, the watchers' eye on the left one; both always fully on screen
+  for(const [id,wx] of [['chatBtn',W+RAIL/2],['watchBadge',-RAIL/2]]){
+    const q=toScreen(wx,HALF),c=$(id);
+    c.style.left=clamp(q.x,28,innerWidth-28)+'px';c.style.top=clamp(q.y,34,innerHeight-34)+'px';
+  }
   buildTable();
 }
 // where a mallet waits at the start and after a goal: inside its goal crease
@@ -1847,11 +1864,11 @@ function goal(k){
   for(const p of pucks){p.on=false;p.vx=p.vy=0}
   pucks.length=1;puck=pucks[0];
   snd('goal');
-  const d=k===1?1:-1,id=st.ai&&k===0?st.oppAnim:save.anim;
+  const d=k===1?1:-1,id=st.watch?'std':st.ai&&k===0?st.oppAnim:save.anim;
   (AN[id]||AN.std).play(fx,W/2,(k===1?0:H)+d*8,d,COL[k],st.ai?(land?Math.PI/2:0):(k?0:Math.PI));
   // both mallets go back into their goal crease
   for(const m of mal){const [hx,hy]=homeOf(m);Object.assign(m,{mode:'home',tx:hx,ty:hy,max:1500})}
-  if(st.ai){
+  if(st.ai&&!st.watch){
     if(k===1){save.st.goals++;save.st.top=Math.max(save.st.top,kmh);quest('goal');if(kmh>=55)quest('fast');if(bank){save.st.bank++;quest('bank')}}
     st.deficit=Math.max(st.deficit,st.score[0]-st.score[1]);
   }
@@ -1861,7 +1878,7 @@ function goal(k){
     const rp=save.replay&&st.mode!=='net'; // online there is no replay: everybody would wait for it
     phase='goal';msgT=rp?1.7:2.2;
     st.rep=rp&&rec.length>20?{f:rec.slice(-72),t:0}:null;
-    if(st.ai){store();checkAch()}
+    if(st.ai&&!st.watch){store();checkAch()}
   }
 }
 // time mode: when the clock runs out, the leader wins; a draw goes on until the next goal (golden goal)
@@ -2209,7 +2226,8 @@ function draw(gt){
   }else if(phase==='over'){
     for(const k of readers){
       const won=k===scorer;
-      say(won?'Gewonnen!':'Verloren',k,-25,won?60:50,800,won?COL[k]:INK);
+      if(st.watch){const t=`${st.teams[scorer]} ${st.teams[scorer].includes(' + ')?'gewinnen':'gewinnt'}!`;say(t,k,-25,t.length>24?22:30,800,COL[scorer]);say(`${st.score[scorer]} : ${st.score[1-scorer]}`,k,35,30,700,INK);continue}
+      else say(won?'Gewonnen!':'Verloren',k,-25,won?60:50,800,won?COL[k]:INK);
       say(`${st.score[k]} : ${st.score[1-k]}`,k,35,30,700,INK);
     }
   }else if(phase!=='start'){
@@ -2420,9 +2438,9 @@ function renderFreunde(){
   if(invs.length)h+=`<p class="lbl">Einladungen</p>`+invs.map(i=>`<div class="fr"><span class="od on"></span><span class="nm"><b>${esc(i.name)}</b><small>lädt dich ein</small></span><button class="go" data-join="${esc(i.code)}" data-n="${esc(i.name)}">Mitspielen</button></div>`).join('');
   if(ins.length)h+=`<p class="lbl">Anfragen an dich</p>`+ins.map(f=>`<div class="fr"><span class="od"></span><span class="nm"><b>${esc(f.name)}</b><small>möchte dein Freund sein</small></span><button class="go" data-yes="${esc(f.name)}">Annehmen</button><button class="x" data-nein="${esc(f.name)}" aria-label="Ablehnen">${ico('x')}</button></div>`).join('');
   h+=`<p class="lbl">Deine Freunde (${ok.length})</p>`;
-  h+=ok.length?ok.map(f=>`<div class="fr"><span class="od${f.on?' on':''}"></span><span class="nm"><b>${esc(f.name)}</b><small>${f.on?'online':agoTxt(f.last)}</small></span>${f.on?`<button class="go" data-inv="${esc(f.name)}">Einladen</button>`:''}<button class="x" data-del="${esc(f.name)}" aria-label="${esc(f.name)} entfernen">${ico('x')}</button></div>`).join(''):'<p class="hint">Noch keine Freunde. Gib oben den Benutzernamen ein. Sobald dein Freund die Anfrage annimmt, steht er hier.</p>';
+  h+=ok.length?ok.map(f=>`<div class="fr"><span class="od${f.live?' live':f.on?' on':''}"></span><span class="nm"><b>${esc(f.name)}</b><small>${f.live?'spielt gerade':f.on?'online':agoTxt(f.last)}</small></span>${f.live?`<button class="go" data-watch="${esc(f.live)}" data-focus="${esc(f.name)}">Zuschauen</button>`:f.on?`<button class="go" data-inv="${esc(f.name)}">Einladen</button>`:''}<button class="x" data-del="${esc(f.name)}" aria-label="${esc(f.name)} entfernen">${ico('x')}</button></div>`).join(''):'<p class="hint">Noch keine Freunde. Gib oben den Benutzernamen ein. Sobald dein Freund die Anfrage annimmt, steht er hier.</p>';
   if(outs.length)h+=`<p class="lbl">Gesendet</p>`+outs.map(f=>`<div class="fr"><span class="od"></span><span class="nm"><b>${esc(f.name)}</b><small>wartet auf Antwort</small></span><button class="x" data-del="${esc(f.name)}" aria-label="Anfrage zurückziehen">${ico('x')}</button></div>`).join('');
-  h+='<p class="hint">Wer online ist, hat einen grünen Punkt. Mit „Einladen“ erstellst du einen Raum, und dein Freund bekommt eine Einladung.</p>';
+  h+='<p class="hint">Wer online ist, hat einen grünen Punkt, wer gerade spielt, einen roten. Mit „Einladen“ erstellst du einen Raum, und dein Freund bekommt eine Einladung. Mit „Zuschauen“ siehst du sein Spiel live.</p>';
   const keep=$('frName')&&$('frName').value;
   $('frBody').innerHTML=h;
   if(keep)$('frName').value=keep;
@@ -2440,6 +2458,7 @@ $('frBody').addEventListener('click',e=>{
   else if(t.dataset.nein)go('freunde/antwort',{name:t.dataset.nein,ok:false});
   else if(t.dataset.del){if(confirm(`${t.dataset.del} aus deiner Freundesliste entfernen?`))go('freunde/entfernen',{name:t.dataset.del})}
   else if(t.dataset.inv){stopSearch();netOpen(newCode(),true);net.inviteTo=t.dataset.inv;show('online');oMsg('Raum wird erstellt …')}
+  else if(t.dataset.watch)watchStart(t.dataset.watch,t.dataset.focus);
   else if(t.dataset.join){invSeen.add(t.dataset.n+t.dataset.join);api('freunde/absagen','POST',{name:t.dataset.n}).catch(()=>{});show('online');oMsg('Verbinde …');netOpen(t.dataset.join,false)}
 });
 $('frBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='frName')$('frAdd').click()});
@@ -2453,29 +2472,32 @@ let net=null;
 const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>CODE_ABC[b%CODE_ABC.length]).join('');
 function netSend(o){if(net&&net.ws.readyState===1)try{net.ws.send(typeof o==='string'?o:JSON.stringify(o))}catch(e){}}
-function netOpen(code,neu,tries){
+function netOpen(code,neu,tries,watch){
   netClose();
   let ws;
-  try{ws=new WebSocket(API.replace(/^http/,'ws')+'raum/'+code+(neu?'?neu=1':''),['airhockey',acc.token])}catch(e){oMsg('Keine Verbindung zum Server.');return}
-  net={ws,code,room:null,me:0,lat:40,game:null,err:'',neu,tries:tries||0,pingT:0};
+  try{ws=new WebSocket(API.replace(/^http/,'ws')+'raum/'+code+(neu?'?neu=1':watch?'?zuschauen=1':''),['airhockey',acc.token])}catch(e){oMsg('Keine Verbindung zum Server.');return}
+  net={ws,code,room:null,me:0,lat:40,game:null,err:'',neu,tries:tries||0,pingT:0,watch:!!watch,focus:watch&&watch.focus||''};
   const me=net;
-  ws.onopen=()=>{netSend(meInfo());me.pingT=setInterval(()=>netSend({t:'ping',c:performance.now()}),2000);netSend({t:'ping',c:performance.now()})};
+  ws.onopen=()=>{if(!me.watch)netSend(meInfo());me.pingT=setInterval(()=>netSend({t:'ping',c:performance.now()}),2000);netSend({t:'ping',c:performance.now()})};
   ws.onmessage=e=>{if(net===me)netMsg(e.data)};
   ws.onclose=()=>{if(net===me)netGone()};
 }
 function netClose(){
-  $('chatBtn').hidden=true;chatOpen(false);
+  $('chatBtn').hidden=true;chatOpen(false);$('watchBar').hidden=$('watchBadge').hidden=true;
   if(!net)return;
   if(net.room&&net.room.rang)rankOpp=null;
   const n=net;net=null;clearInterval(n.pingT);
   n.ws.onclose=null;try{n.ws.close()}catch(e){}
   if(st.mode==='net'&&n.game)st.mode='quick';
+  if(n.watch)live.at=Math.min(live.at,1); // the list is old now: load it again
+  st.watch=false;
 }
 function netGone(){
   if(net)net.inviteTo='';
   const n=net,inGame=!!(n&&n.game&&phase!=='start'&&phase!=='over');
   if(n&&n.neu&&!n.room&&/vergeben/.test(n.err)&&n.tries<4){netOpen(newCode(),true,n.tries+1);return}
-  const err=n&&n.err;netClose();
+  const err=n&&n.err,wasWatch=!!(n&&n.watch);netClose();
+  if(wasWatch){live.at=Math.min(live.at,1);if(inGame||!screens.raum.hidden)show('online');toast(`<b>Zuschauen beendet</b><span>${esc(err||'Die Verbindung zum Spiel ist weg.')}</span>`);return}
   if(inGame){toast('<b>Verbindung getrennt</b><span>Das Online-Spiel ist vorbei.</span>');show('online')}
   else if(rankOpp){rankOpp=null;show('online');oMsg(err||'Der Gegner ist nicht gekommen. Such einfach nochmal.')}
   else if(!screens.raum.hidden){show('online');oMsg(err||'Die Verbindung zum Raum ist weg.')}
@@ -2503,7 +2525,17 @@ function netMsg(d){
   if(m.t==='g'){if(net.game)netGame(m);return}
   if(m.t==='pong'){const r=performance.now()-m.c;if(r>=0&&r<3000)net.lat=net.lat*.7+r/2*.3;return}
   if(m.t==='raum'){
+    const before=net.room?net.room.zus||[]:null;
     net.room=m;net.me=m.you;
+    if(net.watch){
+      // a spectator: jump into a running game, otherwise wait in the room
+      if(m.phase==='game'&&!net.game&&!before)netStart({seed:0},true);
+      else if(!net.game){if(!screens.raum.hidden)renderRaum();else show('raum')}
+      watchUI();return;
+    }
+    // somebody started watching: tell the players
+    if(before&&!net.watch)for(const n of m.zus||[])if(!before.includes(n))toast(`<b>${esc(n)} schaut zu</b><span>Zuschauer sehen euer Spiel live.</span>`);
+    watchUI();
     if(net.inviteTo){const n=net.inviteTo;net.inviteTo='';api('freunde/einladen','POST',{name:n,code:m.code}).then(()=>toast(`<b>Einladung gesendet</b><span>${esc(n)} bekommt sie gleich.</span>`)).catch(x=>toast(`<b>Einladung ging nicht</b><span>${esc(x.message)}</span>`))}
     if(m.rang){if(!net.game&&!screens.online.hidden)renderOnline();return}
     if(!screens.raum.hidden)renderRaum();
@@ -2511,6 +2543,7 @@ function netMsg(d){
     return;
   }
   if(m.t==='los'){netStart(m);return}
+  if(m.t==='weg'&&net.watch){if(net.game&&phase!=='start'){toast(`<b>${esc(m.name)} hat das Spiel verlassen</b><span>Das Spiel ist vorbei.</span>`);net.game=null;st.mode='quick';st.watch=false;show('raum')}return}
   if(m.t==='weg'){if(net.game&&phase!=='over'&&phase!=='start'){
     if(net.room&&net.room.rang){toast(`<b>${esc(m.name)} hat das Spiel verlassen</b><span>Der Sieg zählt für dich.</span>`);net.game=null;st.mode='quick';rankOpp=null;show('online')}
     else{toast(`<b>${esc(m.name)} hat das Spiel verlassen</b><span>Zurück im Raum.</span>`);net.game=null;st.mode='quick';show('raum')}
@@ -2519,20 +2552,23 @@ function netMsg(d){
   if(m.t==='chat'){chatShow(m.id,m.name,m.i,false);return}
   if(m.t==='fehler'){if(m.bleib)toast(`<b>${esc(m.text)}</b>`);else{net.err=m.text;oMsg(m.text)}}
 }
-function netStart(m){
-  if(net.room.rang){rankOpp=null;stopSearch()}
-  const R=net.room,mine=R.slots.findIndex(x=>x&&x.id===net.me);
-  if(mine<0)return;
-  const flip=mine%2===0;
+function netStart(m,mid){
+  if(net.room.rang&&!net.watch){rankOpp=null;stopSearch()}
+  const R=net.room,watch=net.watch;
+  // a spectator sees the game from the side of the player they came to watch
+  const mine=watch?R.slots.findIndex(x=>x&&!x.bot&&x.name===net.focus):R.slots.findIndex(x=>x&&x.id===net.me);
+  if(mine<0&&!watch)return;
+  const flip=mine>=0&&mine%2===0;
   // the first player of each team runs the puck in its half and the team's bots; a team of bots is run by the host
   const lead=[0,1].map(k=>{const x=R.slots.find((y,i)=>i%2===k&&y&&!y.bot);return x?x.id:R.host});
-  net.game={flip,lead,auth:false,sendT:0,hit:false,heard:0};
+  net.game={flip,lead,auth:false,sendT:0,hit:false,heard:0,watch,scT:0};
   const line=[],info=[];
   R.slots.forEach((x,i)=>{const j=flip?i^1:i;info[j]=x;line[j]=x.bot?(lead[i%2]===net.me?'bot':'net'):x.id===net.me?'touch':'net'});
   st.mode='net';st.ai=true;st.hflip=flip;
   const q=QUICK[R.lv]||QUICK[1],other=info.filter((x,j)=>j%2===0).map(x=>x.bot?'Bot':x.name);
   Object.assign(st,{qi:R.lv,L:aiAt(q.x),oppSkin:'blau',oppAnim:'std',oppPin:'std',oppName:other.join(' + ')});
   setLineup(line);reset();
+  st.watch=watch;st.teams=[0,1].map(k=>info.filter((x,j)=>j%2===k).map(x=>x.bot?'Bot':x.name).join(' + '));
   for(const mm of mal){
     const x=info[mm.i];mm.nm=x.bot?'Bot':x.id===net.me?'':x.name;mm.pid=x.bot?0:x.id;mm.say='';
     // the plain red skin on the other team is shown blue, so the teams look different
@@ -2543,8 +2579,20 @@ function netStart(m){
   // who serves first is the same on every device
   scorer=1-netK(m.seed%2);
   phase='count';st.cd=3;
+  // a spectator coming in during a game: the puck and the score come with the next messages
+  if(mid){phase='play';puck.on=false}
   for(const k in screens)screens[k].hidden=true;
-  menu.hidden=true;end.hidden=true;pauseBtn.hidden=false;$('chatBtn').hidden=false;chatOpen(false);
+  menu.hidden=true;end.hidden=true;pauseBtn.hidden=watch;$('chatBtn').hidden=watch;chatOpen(false);
+  watchUI();
+}
+// the bar for spectators and the eye for players (how many watch)
+function watchUI(){
+  const bar=$('watchBar'),bd=$('watchBadge'),g=net&&net.game,R=net&&net.room,inGame=!!(g&&st.mode==='net'&&phase!=='start');
+  bar.hidden=!(inGame&&net.watch);
+  if(!bar.hidden)bar.innerHTML=`${ico('auge')}<span><b>Du schaust zu:</b> ${esc(st.teams[1]||'')} gegen ${esc(st.teams[0]||'')}</span><button id="wLeave">Verlassen</button>`;
+  const z=R&&R.zus?R.zus.length:0;
+  bd.hidden=!(inGame&&!net.watch&&z>0);
+  if(!bd.hidden){bd.innerHTML=`${ico('auge')}<b>${z}</b>`;bd.setAttribute('aria-label',`${z} ${z===1?'Zuschauer':'Zuschauer'}: ${R.zus.join(', ')}`)}
 }
 const netLeadOf=k=>net.game.lead[netK(k)]===net.me;
 function netServe(){if(net&&net.game)net.game.auth=netLeadOf(puck.y>HALF?1:0)}
@@ -2572,6 +2620,12 @@ function netGame(m){
     }
     g.heard=0;
   }
+  if(g.watch&&m.sc&&phase!=='over'){
+    const a=m.sc[netK(0)],b=m.sc[netK(1)];
+    if(a+b>=st.score[0]+st.score[1])st.score=[a,b];
+    if(m.ck!=null&&st.clock!=null&&Math.abs(st.clock-m.ck)>1.5)st.clock=m.ck;
+    if(m.gd)st.golden=true;
+  }
   if(m.goal!=null&&phase==='play')goal(netK(m.goal)),st.kmh=m.kmh||st.kmh;
   if(m.golden&&!st.golden&&phase==='play'){st.golden=true;st.clock=0;st.pmsg={text:'Golden Goal: Das nächste Tor gewinnt!',k:-1,t:2.4,col:'#b8860b'};snd('ach')}
   if(m.over&&phase!=='over'&&phase!=='start'){
@@ -2596,7 +2650,8 @@ function netStep(dt){
 }
 // after the physics: our mallets and (if we run it) the puck go to the others, 25 times a second
 function netTick(dt){
-  const g=net&&net.game;if(!g)return;
+  const g=net&&net.game;if(!g||g.watch)return;
+  g.scT-=dt;
   let give=false;
   if(g.auth&&phase==='play'&&!netLeadOf(puck.y>HALF?1:0)){g.auth=false;give=true} // the puck left our half: hand it over
   g.sendT-=dt;
@@ -2605,6 +2660,7 @@ function netTick(dt){
   const r=v=>Math.round(v),ms=[];
   for(const m of mal)if(m.ctl==='touch'||m.ctl==='bot')ms.push([netI(m.i),r(cvX(m.x)),r(cvY(m.y)),r(cvV(m.svx)),r(cvV(m.svy))]);
   const o={t:'g',m:ms,l:r(net.lat)};
+  if(g.scT<=0&&netHost()&&net.room&&net.room.zus&&net.room.zus.length){g.scT=1;o.sc=[st.score[netK(0)],st.score[netK(1)]];if(st.clock!=null)o.ck=Math.round(st.clock*10)/10;if(st.golden)o.gd=1}
   if((g.auth||give)&&phase==='play'&&puck.on)o.p=[r(cvX(puck.x)),r(cvY(puck.y)),r(cvV(puck.vx)),r(cvV(puck.vy))];
   netSend(JSON.stringify(o));
 }
@@ -2629,13 +2685,50 @@ function renderOnline(){
     <p class="lbl">Oder mit einem Code beitreten</p>
     <div class="form join"><input id="oCode" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="CODE" aria-label="Raum-Code"><button class="big" id="oJoin">Beitreten</button></div>
     <p class="hint" id="oMsg"></p>
-    <p class="hint">Im Raum sucht sich jeder einen Platz aus. Bei 2 gegen 2 können Bots freie Plätze übernehmen.</p>`;
+    <p class="hint">Im Raum sucht sich jeder einen Platz aus. Bei 2 gegen 2 können Bots freie Plätze übernehmen.</p>
+    <p class="lbl">Live: Spiele zum Zuschauen</p><div id="oLive" class="livelist">${liveHTML()}</div>`;
+  liveLoad();
+}
+// running online games others may watch (the server keeps the list)
+const live={list:[],at:0,err:false,busy:false};
+const liveNames=g=>[0,1].map(k=>g.names.filter((n,i)=>i%2===k).map(esc).join(' + ')).join(' gegen ');
+function liveHTML(){
+  const L=live.list.filter(g=>!g.ich);
+  if(!live.at)return '<p class="hint">Lädt …</p>';
+  if(!L.length)return `<p class="hint">${live.err?'Die Live-Liste ist gerade nicht erreichbar.':'Gerade läuft kein Online-Spiel. Schau später nochmal vorbei.'}</p>`;
+  return L.map(g=>{
+    const min=Math.max(1,Math.round((Date.now()-g.since)/60000)),focus=g.names.find(n=>fr.list.some(f=>f.ok&&f.name===n))||'';
+    return `<div class="fr"><span class="od live"></span><span class="nm"><b>${liveNames(g)}</b><small>${g.rang?'Ranglisten-Spiel':g.mode===2?'2 gegen 2':'1 gegen 1'} · seit ${min} Min.${g.zus?` · ${g.zus} ${g.zus===1?'Zuschauer':'Zuschauer'}`:''}${g.freund?' · Freund':''}</small></span><button class="go" data-watch="${esc(g.code)}" data-focus="${esc(focus)}">Zuschauen</button></div>`;
+  }).join('');
+}
+function liveLoad(force){
+  if(!API||!acc||!acc.token||live.busy||(!force&&Date.now()-live.at<8000))return;
+  live.busy=true;
+  api('live','GET').then(d=>{live.list=Array.isArray(d.games)?d.games:[];live.err=false}).catch(()=>{live.err=true})
+    .finally(()=>{live.busy=false;live.at=Date.now();const e=$('oLive');if(e&&!screens.online.hidden)e.innerHTML=liveHTML()});
+}
+setInterval(()=>{if(!document.hidden&&screens.online&&!screens.online.hidden&&!srch)liveLoad(true)},10000);
+function watchStart(code,focus){
+  if(!acc||!acc.token){show('online');return}
+  stopSearch();show('online');oMsg('Verbinde …');netOpen(code,false,0,{focus:focus||''});
 }
 function renderRaum(){
   syncGems();
   const R=net&&net.room;if(!R){show('online');return}
-  const host=netHost(),me=net.me;
+  const host=netHost(),me=net.me,watch=net.watch;
   $('rCode').textContent=R.code;
+  const zl=R.zus&&R.zus.length?`<p class="zusline">${ico('auge')}<span>${R.zus.length===1?'Es schaut zu':'Es schauen zu'}: ${R.zus.map(esc).join(', ')}</span></p>`:'';
+  if(watch){
+    let w=`<p class="hint">Du schaust zu. Sobald der Gastgeber das nächste Spiel startet, siehst du es hier live.</p>`;
+    for(const k of [0,1]){
+      w+=`<section class="team" style="--tc:${COL[k]}"><b>Team ${k?'Rot':'Blau'}</b>`;
+      R.slots.forEach((x,i)=>{if(i%2===k)w+=x&&x.bot?`<div class="slot"><span>${ico('bot')} Bot</span></div>`:x?`<div class="slot"><span>${esc(x.name)}${x.lv?`<small class="ttl">Stufe ${+x.lv}${TM[x.title]?' · '+TM[x.title].name:''}</small>`:''}</span></div>`:'<div class="slot free"><span>Frei</span></div>'});
+      w+='</section>';
+    }
+    $('rBody').innerHTML=w+zl;
+    const go=$('rGo');go.disabled=true;go.textContent='Warte auf das nächste Spiel …';
+    return;
+  }
   let h=`<p class="hint">Sag deinen Freunden den Code <b>${esc(R.code)}</b>. Sie tippen auf „Online spielen“ und geben ihn ein.</p>`;
   if(host)h+=`<div class="seg two" id="rMode" role="group" aria-label="Spielart"><button data-n="1" aria-pressed="${R.mode===1}">1 gegen 1</button><button data-n="2" aria-pressed="${R.mode===2}">2 gegen 2</button></div>`;
   else h+=`<p class="lbl">${R.mode===2?'2 gegen 2':'1 gegen 1'}</p>`;
@@ -2654,6 +2747,7 @@ function renderRaum(){
     if(bots)h+=`<p class="lbl">Stärke der Bots</p><div class="seg" id="rLv">${QUICK.map((q,i)=>`<button data-l="${i}" aria-pressed="${R.lv===i}">${q.name}</button>`).join('')}</div>`;
     h+=`<p class="lbl">Spiel-Ende</p><div class="seg ends" id="rEnd"></div>`;
   }else h+=`<p class="hint">Spiel-Ende: ${R.time?R.time+' Minuten':R.target+' Tore'}${bots?' · Bots: '+QUICK[R.lv].name:''}</p>`;
+  h+=zl;
   h+=`<p class="lbl">Schnell-Chat</p><div class="chatrow">${CHAT.map((c,i)=>`<button data-chat="${i}">${c}</button>`).join('')}</div>`;
   if(net.chat&&net.chat.length)h+=`<div class="chatlog" aria-live="polite">${net.chat.map(x=>`<p><b>${esc(x.name)}:</b> ${esc(x.txt)}</p>`).join('')}</div>`;
   $('rBody').innerHTML=h;
@@ -2843,7 +2937,7 @@ function checkTitles(){
   const n2=nw.filter(x=>x!=='Neuling');if(!n2.length)return;
   toast(n2.length>2?`<b>${n2.length} neue Titel!</b><span>Schau in dein Profil.</span>`:`<b>Neuer Titel</b><span>„${n2.join('“, „')}“ – such ihn dir im Profil aus.</span>`,'ach');
 }
-const meInfo=()=>({t:'ich',skin:save.skin,pin:save.pin,title:curTitle().id,lv:lvOf(save.xp).lv});
+const meInfo=()=>({t:'ich',skin:save.skin,pin:save.pin,title:curTitle().id,lv:lvOf(save.xp).lv,zu:save.zusch===false?0:1});
 function renderProfil(){
   syncGems();checkTitles();loadRang();
   const L=lvOf(save.xp),t=curTitle(),S=save.st,list=TITLES.filter(x=>!x.admin||titleOk(x)),have=list.filter(titleOk).length;
@@ -3214,7 +3308,7 @@ function renderAufg(){
   $('aufgList').innerHTML=h;
 }
 const OPTS=[['sound','Ton','Geräusche bei Treffern und Toren'],['replay','Zeitlupe nach Toren','Zeigt jedes Tor noch einmal langsam. Tippen überspringt sie.'],
-  ['speed','Schusstempo','Zeigt bei jedem Tor, wie schnell der Puck war'],['rank','In der Rangliste zeigen','Andere sehen deinen Namen und deine Zahlen',1]];
+  ['speed','Schusstempo','Zeigt bei jedem Tor, wie schnell der Puck war'],['rank','In der Rangliste zeigen','Andere sehen deinen Namen und deine Zahlen',1],['zusch','Zuschauer erlauben','Andere dürfen deinen Online-Spielen zuschauen',1]];
 function renderEinst(){
   $('eList').innerHTML=OPTS.filter(o=>!o[3]||API).map(([k,n,d])=>`<button class="tog" data-k="${k}" aria-pressed="${save[k]}"><span><b>${n}</b><small>${d}</small></span><i aria-hidden="true"></i></button>`).join('');
 }
@@ -3258,7 +3352,8 @@ function reset(){
 }
 function show(name){
   if(name!=='online')stopSearch();
-  $('chatBtn').hidden=true;chatOpen(false);
+  $('chatBtn').hidden=true;chatOpen(false);$('watchBar').hidden=$('watchBadge').hidden=true;
+  if(net&&net.watch&&name!=='raum'&&name!=='online')netClose();
   setTimeout(invBar,0);
   setLineup(['touch','touch']);reset();phase='start';setPin(mal[0],'std');mal[0].skin='blau';
   menu.hidden=true;end.hidden=true;pauseBtn.hidden=true;
@@ -3277,8 +3372,9 @@ function newGame(mode,a,b){
   for(const k in screens)screens[k].hidden=true;
   menu.hidden=true;end.hidden=true;pauseBtn.hidden=false;
 }
-const backTo=()=>{setRangGain('');if(st.mode==='net'){netClose();show('online')}else show(st.mode==='league'?'liga':'spiel')};
+const backTo=()=>{setRangGain('');if(st.mode==='net'||(net&&net.watch)){netClose();show('online')}else show(st.mode==='league'?'liga':'spiel')};
 function finish(k){
+  if(st.watch){watchOver(k);return}
   let html='';
   quest('games');if(st.clock!=null)quest('timed');
   if(!st.ai){save.st.two++;quest('two')}
@@ -3310,6 +3406,14 @@ function finish(k){
   else if(st.mode==='net'){$('again').textContent='Zurück in den Raum';netSend({t:'ende'})}
   end.hidden=false;
 }
+// a spectator's end screen: who won, then keep watching or leave
+function watchOver(k){
+  const w=st.teams[k]||'';
+  $('reward').innerHTML=`${esc(w)} ${w.includes(' + ')?'gewinnen':'gewinnt'} ${st.score[k]} : ${st.score[1-k]}`;$('reward').hidden=false;
+  $('passGain').hidden=true;setRangGain('');
+  $('again').textContent=net&&net.room&&net.room.rang?'Zur Live-Liste':'Weiter zuschauen';$('again').dataset.next='';$('toMenu').textContent='Verlassen';
+  end.hidden=false;watchUI();
+}
 function syncMenu(){
   const n=st.mode==='net'?[st.oppName,'Du']:st.ai?[st.mode==='league'?st.oppName:'Computer','Du']:['Blau','Rot'];
   $('ms').innerHTML=`<b style="color:#8db0ff">${n[0]}</b> ${st.score[0]} : ${st.score[1]} <b style="color:#ff8b7d">${n[1]}</b>`;
@@ -3340,6 +3444,7 @@ $('oBody').addEventListener('click',e=>{
   if(t.id==='oNew'){oMsg('Verbinde …');netOpen(newCode(),true);return}
   if(t.id==='oRank'){startSearch();return}
   if(t.id==='oFr'){show('freunde');return}
+  if(t.dataset.watch){watchStart(t.dataset.watch,t.dataset.focus);return}
   if(t.id==='oStop'){stopSearch();renderOnline();return}
   if(t.id==='oJoin'){
     const c=($('oCode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -3388,7 +3493,7 @@ $('avUse').addEventListener('click',()=>{
   toast(`<b>Ausgewählt</b><span>${SHOP[p.tab].map[p.id].name} ist jetzt dabei.</span>`,'buy');renderAdvent();
 });
 $('goRang').addEventListener('click',()=>show('rang'));
-$('eList').addEventListener('click',e=>{const b=e.target.closest('.tog');if(b){const k=b.dataset.k;save[k]=!save[k];store();renderEinst()}});
+$('eList').addEventListener('click',e=>{const b=e.target.closest('.tog');if(b){const k=b.dataset.k;save[k]=!save[k];store();renderEinst();if(k==='zusch'&&net&&!net.watch)netSend(meInfo())}});
 $('rTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){rTab=b.dataset.t;renderRang()}});
 $('aufgList').addEventListener('click',e=>{if(e.target.closest('#dClaim')){claimDaily();renderAufg()}});
 $('dGo').addEventListener('click',()=>{claimDaily();$('daily').hidden=true;renderHome()});
@@ -3467,13 +3572,16 @@ pauseBtn.addEventListener('click',openMenu);
 $('resume').addEventListener('click',closeMenu);
 $('quit').addEventListener('click',backTo);
 $('again').addEventListener('click',()=>{
+  if(net&&net.watch){if(net.room&&net.room.rang){netClose();show('online')}else{net.game=null;show('raum')}return}
   if(st.mode==='net'&&net&&net.room&&net.room.rang){netClose();show('online');startSearch();return}
-  if(st.mode==='net'){show('raum');return}
+  if(st.mode==='net'){if(net)net.game=null;show('raum');return}
   if($('again').dataset.next)newGame('league',st.li,st.oi+1);
   else if(st.mode==='duo')newGame('duo',st.duo,st.qi);
   else newGame(st.mode,st.mode==='league'?st.li:st.qi,st.oi);
 });
 $('toMenu').addEventListener('click',backTo);
+$('watchBar').addEventListener('click',e=>{if(e.target.closest('#wLeave')){netClose();show('online')}});
+$('watchBadge').addEventListener('click',()=>{const R=net&&net.room;if(R&&R.zus&&R.zus.length)toast(`<b>Es schauen zu:</b><span>${R.zus.map(esc).join(', ')}</span>`)});
 $('sound').addEventListener('click',()=>{save.sound=!save.sound;store();syncMenu()});
 $('seg').addEventListener('click',e=>{if(pickEnd(e))syncMenu()});
 menu.addEventListener('pointerdown',e=>{if(e.target===menu)closeMenu()});
@@ -3485,7 +3593,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='c29702d576c1';
+const VERSION='97c255ccadc9';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
