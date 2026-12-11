@@ -556,6 +556,33 @@ const P={
     for(const [x,y,col] of [[-.1,-.3,'#ff4d5e'],[.13,-.16,'#ffd34d'],[-.2,-.02,'#5ad1ff'],[.06,.04,'#ff4d5e'],[.25,.15,'#5ad1ff'],[-.32,.27,'#ffd34d'],[0,.28,'#ff9ec4'],[.36,.3,'#ff4d5e'],[-.12,.16,'#ffd34d']]){c.fillStyle=col;dot(c,x*r,y*r,r*.055)}
     c.fillStyle='#ffd34d';starPath(c,0,-r*.64,r*.17);c.fill();
     c.strokeStyle='#d7262f';c.lineWidth=r*.08;c.beginPath();c.arc(0,0,r*.94,0,TAU);c.stroke()},
+  snow:(c,r,seed,n=18)=>{const R=srand(seed);c.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<n;i++){const a=R()*TAU,d=r*(.6+R()*.34);dot(c,Math.cos(a)*d,Math.sin(a)*d,r*(.022+R()*.03))}},
+  santa:()=>(c,r)=>{const g=c.createRadialGradient(0,-r*.3,0,0,0,r);g.addColorStop(0,'#2f55a0');g.addColorStop(1,'#0f1c3d');disc(c,r,g);P.snow(c,r,31);
+    c.fillStyle='#d7262f';c.beginPath();c.moveTo(-r*.5,r*.2);c.bezierCurveTo(-r*.45,-r*.35,-r*.05,-r*.62,r*.34,-r*.5);c.bezierCurveTo(r*.55,-r*.43,r*.58,-r*.2,r*.5,-r*.06);
+    c.bezierCurveTo(r*.38,-r*.2,r*.22,-r*.26,r*.14,-r*.2);c.bezierCurveTo(r*.36,-r*.05,r*.46,r*.08,r*.5,r*.2);c.closePath();c.fill();
+    c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.moveTo(r*.14,-r*.2);c.bezierCurveTo(r*.36,-r*.05,r*.46,r*.08,r*.5,r*.2);c.lineTo(r*.3,r*.2);c.bezierCurveTo(r*.28,r*.02,r*.2,-r*.1,r*.14,-r*.2);c.fill();
+    c.fillStyle='#fbfbfb';rr(c,-r*.62,r*.12,r*1.24,r*.3,r*.15);c.fill();dot(c,r*.5,-r*.06,r*.15);
+    c.fillStyle='#dfe7ee';for(let i=0;i<6;i++)dot(c,-r*.45+i*r*.18,r*.36,r*.05)},
+  wrap:()=>(c,r)=>{disc(c,r,'#c81e2b');c.save();c.rotate(-.7);c.fillStyle='#1f8a4c';for(let x=-r*1.3;x<r*1.3;x+=r*.42)c.fillRect(x,-r*1.3,r*.12,r*2.6);c.restore();
+    c.fillStyle='#ffe58a';const R=srand(8);for(let i=0;i<20;i++){const a=R()*TAU,d=Math.sqrt(R())*r;dot(c,Math.cos(a)*d,Math.sin(a)*d,r*.03)}
+    c.fillStyle='#ffd34d';c.fillRect(-r*.12,-r,r*.24,2*r);c.fillRect(-r,-r*.12,2*r,r*.24);
+    c.strokeStyle='#b8860b';c.lineWidth=r*.05;
+    for(const sg of [-1,1]){c.beginPath();c.ellipse(sg*r*.24,-r*.2,r*.26,r*.15,sg*.6,0,TAU);c.fill();c.stroke()}
+    c.fillStyle='#ffd34d';dot(c,0,-r*.08,r*.12);c.stroke()},
+  deer:()=>(c,r)=>{const g=c.createRadialGradient(-r*.2,-r*.3,0,0,0,r);g.addColorStop(0,'#9a6a40');g.addColorStop(1,'#5a3517');disc(c,r,g);
+    c.strokeStyle='#3b2410';c.lineWidth=r*.09;c.lineCap='round';
+    for(const sg of [-1,1]){c.beginPath();c.moveTo(sg*r*.2,-r*.45);c.lineTo(sg*r*.38,-r*.8);c.moveTo(sg*r*.3,-r*.63);c.lineTo(sg*r*.55,-r*.66);c.moveTo(sg*r*.35,-r*.74);c.lineTo(sg*r*.25,-r*.9);c.stroke();
+      c.fillStyle='#7a4c26';c.save();c.translate(sg*r*.5,-r*.3);c.rotate(sg*.5);c.beginPath();c.ellipse(0,0,r*.17,r*.09,0,0,TAU);c.fill();c.restore()}
+    c.fillStyle='#d8b088';c.beginPath();c.ellipse(0,r*.28,r*.36,r*.3,0,0,TAU);c.fill();
+    c.fillStyle='#1a1008';dot(c,-r*.22,-r*.12,r*.085);dot(c,r*.22,-r*.12,r*.085);c.fillStyle='#fff';dot(c,-r*.19,-r*.15,r*.03);dot(c,r*.25,-r*.15,r*.03);
+    const n=c.createRadialGradient(-r*.04,r*.12,0,0,r*.17,r*.17);n.addColorStop(0,'#ff8a8a');n.addColorStop(1,'#e0101c');c.fillStyle=n;dot(c,0,r*.17,r*.16);
+    c.strokeStyle='#5a3517';c.lineWidth=r*.04;c.beginPath();c.arc(0,r*.33,r*.13,Math.PI*.2,Math.PI*.8);c.stroke()},
+  snowman:()=>(c,r)=>{const g=c.createRadialGradient(-r*.3,-r*.3,0,0,0,r);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#bcd3ea');disc(c,r,g);
+    c.fillStyle='#1d1f24';rr(c,-r*.5,-r*.58,r*1,r*.14,r*.05);c.fill();rr(c,-r*.3,-r*1.05,r*.6,r*.52,r*.05);c.fill();c.fillStyle='#d7262f';c.fillRect(-r*.3,-r*.66,r*.6,r*.1);
+    c.fillStyle='#1d1f24';dot(c,-r*.2,-r*.2,r*.075);dot(c,r*.2,-r*.2,r*.075);
+    c.fillStyle='#ff8c1a';c.beginPath();c.moveTo(-r*.02,-r*.06);c.lineTo(r*.42,r*.04);c.lineTo(-r*.02,r*.1);c.closePath();c.fill();
+    c.fillStyle='#1d1f24';for(let i=0;i<5;i++){const a=Math.PI*(.25+i*.125);dot(c,Math.cos(a)*r*.32,r*.02+Math.sin(a)*r*.32,r*.045)}
+    c.fillStyle='#e5383b';c.beginPath();c.ellipse(0,r*.62,r*.62,r*.17,0,0,TAU);c.fill();c.fillStyle='#ffffff';for(let i=-2;i<=2;i++)c.fillRect(i*r*.22-r*.04,r*.48,r*.08,r*.28)},
   bolt:()=>(c,r)=>{disc(c,r,'#1b1f4b');c.strokeStyle='#ffd34d';c.lineWidth=r*.08;c.beginPath();c.arc(0,0,r*.86,0,TAU);c.stroke();
     poly(c,[[.15,-.75],[-.35,.08],[-.02,.08],[-.18,.75],[.38,-.12],[.05,-.12]].map(([x,y])=>[x*r,y*r]),'#ffd34d')},
 };
@@ -580,6 +607,10 @@ const SKINS=[
   {id:'lava',name:'Lava',ach:'profi',p:P.lava()},
   {id:'champ',name:'Champion',ach:'silber',p:P.champ()},
   {id:'diamant',name:'Diamant',ach:'diamant',p:P.diamond(),spin:.3},
+  {id:'muetze',name:'Nikolausmütze',adv:2026,door:4,p:P.santa()},
+  {id:'paket',name:'Geschenkpapier',adv:2026,door:8,p:P.wrap()},
+  {id:'rentier',name:'Rentier',adv:2026,door:16,p:P.deer()},
+  {id:'schneemann',name:'Schneemann',adv:2026,door:20,p:P.snowman()},
   {id:'christbaum',name:'Christbaum',adv:2026,door:24,p:P.tree()},
   {id:'blau',name:'Klassik Blau',hidden:true,p:P.plain('#2563eb','#1a44a8')},
   {id:'hellblau',name:'Hellblau',hidden:true,p:P.plain('#60a5fa','#1d4ed8')},
@@ -2107,8 +2138,8 @@ function syncClock(){
 }
 const ADV_YEAR=2026,ADV_LAST=26; // the items behind doors 12, 18 and 24 exist only in the 2026 calendar
 const ADV_ORDER=[7,19,2,14,23,10,5,16,21,1,12,8,18,3,24,11,15,6,20,9,13,4,17,22];
-const ADV_G=[10,15,10,15,10,50,10,15,10,15,10,0,30,15,10,15,10,0,10,30,15,10,15,50];
-const ADV_ITEM={12:['anim','geschenke'],18:['puck','schneeball'],24:['skin','christbaum']};
+const ADV_G=[10,15,10,0,10,50,10,0,10,15,10,0,30,15,10,0,10,0,10,0,15,10,15,50];
+const ADV_ITEM={4:['skin','muetze'],8:['skin','paket'],12:['anim','geschenke'],16:['skin','rentier'],18:['puck','schneeball'],20:['skin','schneemann'],24:['skin','christbaum']};
 const ADV_NOTE={6:'Nikolaus-Überraschung!',24:'Frohe Weihnachten!'};
 // today's door (1 to 24), or 0 outside the calendar
 function advDay(){const d=nowDate();return d.getMonth()===11&&d.getDate()<=ADV_LAST?Math.min(d.getDate(),24):0}
@@ -2158,7 +2189,7 @@ function advNext(){
   return w?` Noch ${w===1?'ein Türchen wartet':w+' Türchen warten'} auf dich.`:day&&day<24?` Morgen wartet Türchen ${day+1}.`:'';
 }
 function renderAdvent(){
-  syncGems();
+  advFill();syncGems();
   const day=advDay();
   if(!day){$('advList').innerHTML='<p class="hint">Der Adventskalender ist vorbei. Im nächsten Dezember gibt es einen neuen!</p>';return}
   const a=advState(),wait=advWaiting().length;
@@ -2170,10 +2201,17 @@ function renderAdvent(){
       `<span class="in">${open?`<small>${n}</small>`+prizePic(advPrize(n,a.y)):''}</span>${open?'':`<span class="lid"><b>${n}</b></span>`}</button>`;
   }).join('')+'</div>';
   h+=`<p class="hint">${a.d.length} von 24 Türchen offen. Verpasste Türchen kannst du bis zum ${ADV_LAST}. Dezember nachholen.`+
-    (a.y===ADV_YEAR?' Hinter den Türchen 12, 18 und 24 steckt etwas, das es nur in diesem Adventskalender gibt.':'')+'</p>';
+    (a.y===ADV_YEAR?' Alle vier Tage steckt ein Skin hinter dem Türchen, dazu ein Puck und ein Torjubel. Die gibt es nur in diesem Adventskalender.':'')+'</p>';
   $('advList').innerHTML=h;paintPrizes($('advList'),40,34);
 }
+function advFill(){
+  const a=save.adv;if(a.y!==ADV_YEAR)return;
+  const got=[];
+  for(const n of a.d){const it=ADV_ITEM[n];if(!it)continue;const T2=SHOP[it[0]],own=save[T2.own];if(!own.includes(it[1])){own.push(it[1]);got.push(T2.map[it[1]].name)}}
+  if(got.length){store();toast(`<b>Neu in deinen offenen Türchen</b><span>${got.join(', ')}</span>`,'buy');checkAch()}
+}
 function advHome(){
+  advFill();
   const day=advDay();$('goAdv').hidden=$('goAdv2').hidden=!day;if(!day)return;
   const w=advWaiting(),a=advState();$('advDot').hidden=$('advDot2').hidden=!w.length;
   $('advSub2').textContent=w.length?`${w.length} ${w.length>1?'warten':'wartet'}`:a.d.length>=24?'alle offen':'morgen';
@@ -2643,7 +2681,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='95a6ccb55d05';
+const VERSION='334a95afe2f2';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
