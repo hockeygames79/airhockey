@@ -287,6 +287,50 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #hAcc .ico{width:18px;height:18px}
 .lh b small{font-size:12px;color:var(--soft);font-weight:600;margin-left:6px}
 @media (max-height:430px){.tile .ti{width:40px;height:40px}.tile .ti .ico{width:21px;height:21px}.dock button>span{width:34px;height:34px}.dock button>span .ico{width:19px;height:19px}}
+/* advent calendar */
+#goAdv2{display:none}
+@media (max-width:420px){#advent header .gems{display:none}}
+#goAdv2>span{color:#ff6b6b}
+#goAdv{flex:none;min-height:62px;background:linear-gradient(180deg,#e2474a,#a51d29);color:#fff;margin-top:2px;position:relative;overflow:hidden}
+#goAdv::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(circle at 12% 30%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 48% 75%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 70% 22%,#fff 0 1.2px,transparent 2.2px),radial-gradient(circle at 88% 70%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 30% 85%,#fff 0 1px,transparent 2px)}
+#goAdv small{color:#ffe0d6}
+#goAdv i{color:#fff}
+#goAdv .ti{width:44px;height:44px;color:#ffd34d}
+#goAdv .ti .ico{width:24px;height:24px}
+#goAdv em{position:absolute;top:9px;right:9px;width:11px;height:11px;border-radius:50%;background:#ffd34d;box-shadow:0 0 0 2px #a51d29}
+.advtop{margin:0 0 10px;font-weight:700;text-align:center}
+.advtop b{color:var(--gold)}
+.doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (min-width:560px){.doors{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (max-height:430px) and (min-width:600px){.doors{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.door{position:relative;aspect-ratio:1;border:0;border-radius:12px;padding:0;background:#10151b;box-shadow:inset 0 2px 8px rgba(0,0,0,.6);perspective:500px;color:#fff}
+.door .in{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:2px;border-radius:12px}
+.door .in small{position:absolute;top:4px;left:7px;font-size:11px;font-weight:800;color:#8b95a3}
+.door .in .gm{display:flex;align-items:center;gap:2px;font-size:15px;color:var(--gold)}
+.door .in .gem{width:14px;height:13px}
+.door .in canvas{display:block}
+.avsw{display:block;width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.door .lid{position:absolute;inset:0;display:grid;place-items:center;border-radius:12px;transform-origin:left center;transition:transform .6s cubic-bezier(.3,.7,.3,1);backface-visibility:hidden;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.14),0 3px 0 rgba(0,0,0,.35);
+  background:radial-gradient(circle at 20% 25%,rgba(255,255,255,.55) 0 1.2px,transparent 2px),radial-gradient(circle at 75% 70%,rgba(255,255,255,.45) 0 1.2px,transparent 2px),radial-gradient(circle at 60% 18%,rgba(255,255,255,.4) 0 1px,transparent 1.8px),var(--dc)}
+.door .lid b{font-size:24px;font-weight:800;color:#ffd34d;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.door.c0{--dc:linear-gradient(160deg,#d8383f,#97161f)}
+.door.c1{--dc:linear-gradient(160deg,#25935a,#11592f)}
+.door.c2{--dc:linear-gradient(160deg,#2f62c9,#173a85)}
+.door.big{--dc:linear-gradient(160deg,#ffe27e,#e0a414)}
+.door.big .lid b{color:#7a1a12;text-shadow:none}
+.door.shut .lid{filter:saturate(.55) brightness(.62)}
+.door.shut .lid b{color:#e8d9a8}
+.door.ready .lid{animation:advGlow 1.6s ease-in-out infinite}
+.door.opening .lid{transform:rotateY(-108deg);animation:none}
+@keyframes advGlow{0%,100%{box-shadow:inset 0 0 0 2px rgba(255,211,77,.9),0 3px 0 rgba(0,0,0,.35),0 0 0 rgba(255,211,77,0)}50%{box-shadow:inset 0 0 0 3px #ffd34d,0 3px 0 rgba(0,0,0,.35),0 0 16px rgba(255,211,77,.75)}}
+@media (prefers-reduced-motion:reduce){.door.ready .lid{animation:none;box-shadow:inset 0 0 0 3px #ffd34d}.door .lid{transition:none}}
+#avPic{display:grid;place-items:center;min-height:110px}
+#avPic .avg{display:flex;align-items:center;gap:6px;font-size:44px;font-weight:800;color:var(--gold)}
+#avPic .avg .gem{width:40px;height:36px}
+#avPic .avsw{width:96px;height:96px}
+#avTxt b{color:var(--gold)}
+@media (max-height:430px){#goAdv{display:none!important}#goAdv2:not([hidden]){display:grid}#avPic{min-height:80px}}
 </style>
 </head>
 <body>
@@ -303,11 +347,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <button class="tile main blue" id="goPlay"><span class="ti" aria-hidden="true" data-ic="schnell"></span><span><b>Schnelles Spiel</b><small id="playSub"></small></span><i aria-hidden="true" data-ic="weiter"></i></button>
       <button class="tile main green" id="goOnline" hidden><span class="ti" aria-hidden="true" data-ic="online"></span><span><b>Online spielen</b><small>Mit Freunden, 1 gegen 1 oder 2 gegen 2</small></span><i aria-hidden="true" data-ic="weiter"></i></button>
       </div>
+      <button class="tile main" id="goAdv" hidden><span class="ti" aria-hidden="true" data-ic="kalender"></span><span><b>Adventskalender</b><small id="advSub"></small></span><em id="advDot" hidden></em><i aria-hidden="true" data-ic="weiter"></i></button>
       <nav class="dock" aria-label="Mehr">
         <button id="goShop"><span aria-hidden="true" data-ic="shop"></span>Shop<small></small></button>
         <button id="goAufg"><span aria-hidden="true" data-ic="geschenk"></span>Täglich<small id="aufgSub"></small><em id="aufgDot" hidden></em></button>
         <button id="goErf"><span aria-hidden="true" data-ic="medaille"></span>Erfolge<small id="erfSub"></small></button>
         <button id="goRang"><span aria-hidden="true" data-ic="rang"></span>Rangliste<small></small></button>
+        <button id="goAdv2" hidden><span aria-hidden="true" data-ic="kalender"></span>Advent<small id="advSub2"></small><em id="advDot2" hidden></em></button>
       </nav>
     </div>
   </div>
@@ -377,6 +423,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   </div>
 </div>
 
+<div class="screen" id="advent" hidden>
+  <div class="panel" role="dialog" aria-labelledby="avht">
+    <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="avht">Adventskalender</h2><span class="gems" data-gems></span></header>
+    <div class="scroll" id="advList"></div>
+  </div>
+</div>
 <div class="screen" id="aufg" hidden>
   <div class="panel" role="dialog" aria-labelledby="aht">
     <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="aht">Täglich</h2><span class="gems" data-gems></span></header>
@@ -419,10 +471,19 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button class="big" id="dGo"></button>
   </div>
 </div>
+<div class="sheet" id="advSheet" hidden>
+  <div class="card" role="dialog" aria-labelledby="avt">
+    <h2 id="avt"></h2>
+    <div id="avPic"></div>
+    <p class="score" id="avTxt"></p>
+    <button class="big" id="avUse" hidden>Gleich auswählen</button>
+    <button class="big alt" id="avOk">Weiter</button>
+  </div>
+</div>
 <div id="toasts" aria-live="polite"></div>
 <script>
 // own icons (24 x 24 line drawings): the same paths go into the menus (SVG) and onto the table (canvas)
-const ICP={liga:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8 21h8M9.5 17h5l.5 4h-6z',schnell:'M13.5 2.5 5 13.5h6.2L10 21.5l9-11.2h-6.4z',online:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.6 5.6-3.6 9s1 6.4 3.6 9M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9',shop:'M5 8h14l-1.2 12.5H6.2zM9 10V7a3 3 0 0 1 6 0v3',geschenk:'M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21M12 8.5C10 4 6 4.5 6.5 7c.3 1.3 2.7 1.5 5.5 1.5zM12 8.5c2-4.5 6-4 5.5-1.5-.3 1.3-2.7 1.5-5.5 1.5z',medaille:'M7.5 2.5 10 9M16.5 2.5 14 9M12 21.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',rang:'M3 20.5h18M4.5 20.5v-6h5v6M9.5 20.5V9.5h5v11M14.5 20.5v-8h5v8M12 3.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z',konto:'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2',einst:'M18.93 9.39L21.80 10.01L21.80 13.99L18.93 14.61L18.74 15.05L20.33 17.53L17.53 20.33L15.05 18.74L14.61 18.93L13.99 21.80L10.01 21.80L9.39 18.93L8.95 18.74L6.47 20.33L3.67 17.53L5.26 15.05L5.07 14.61L2.20 13.99L2.20 10.01L5.07 9.39L5.26 8.95L3.67 6.47L6.47 3.67L8.95 5.26L9.39 5.07L10.01 2.20L13.99 2.20L14.61 5.07L15.05 5.26L17.53 3.67L20.33 6.47L18.74 8.95zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8z',bot:'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9zM12 9V5.5M12 4.2v.1M9 14v1M15 14v1M1.5 13.5v2.5M22.5 13.5v2.5',plus:'M12 5v14M5 12h14',krone:'M4 19h16M4.5 16 3 7.5l5 3.5 4-6 4 6 5-3.5-1.5 8.5z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',zurueck:'M14.5 5.5 8 12l6.5 6.5',weiter:'M9.5 5.5 16 12l-6.5 6.5',haken:'M5 12.5l4.5 4.5L19 7.5',stern:'M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.8z',gross:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3.5 3.5l4 4M3.5 3.5h4M3.5 3.5v4M20.5 3.5l-4 4M20.5 3.5h-4M20.5 3.5v4M3.5 20.5l4-4M3.5 20.5h4M3.5 20.5v-4M20.5 20.5l-4-4M20.5 20.5h-4M20.5 20.5v-4',mini:'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 3l5 5M8 4v4H4M21 3l-5 5M16 4v4h4M3 21l5-5M8 20v-4H4M21 21l-5-5M16 20v-4h4',schild:'M12 2.8l7.5 3v5.4c0 5-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.2-7.5-10.2V5.8z',feuer:'M12 2.5c1.2 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.5-4.4 2.7-5.5.2 2 1.1 3.3 2.6 3.8-.6-3-1-6 .2-9.3z',eis:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3M4.6 10.5l3.1-.9-.8-3.2M19.4 13.5l-3.1.9.8 3.2M4.6 13.5l3.1.9-.8 3.2M19.4 10.5l-3.1-.9.8-3.2',doppel:'M8.5 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM15.5 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',mauer:'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19',flummi:'M2.5 19.5h4l2.5-15 3 15 3-15 2.5 15h4'};
+const ICP={kalender:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2.5M13.5 14H16M8 17h2.5',liga:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8 21h8M9.5 17h5l.5 4h-6z',schnell:'M13.5 2.5 5 13.5h6.2L10 21.5l9-11.2h-6.4z',online:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.6 5.6-3.6 9s1 6.4 3.6 9M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9',shop:'M5 8h14l-1.2 12.5H6.2zM9 10V7a3 3 0 0 1 6 0v3',geschenk:'M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21M12 8.5C10 4 6 4.5 6.5 7c.3 1.3 2.7 1.5 5.5 1.5zM12 8.5c2-4.5 6-4 5.5-1.5-.3 1.3-2.7 1.5-5.5 1.5z',medaille:'M7.5 2.5 10 9M16.5 2.5 14 9M12 21.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',rang:'M3 20.5h18M4.5 20.5v-6h5v6M9.5 20.5V9.5h5v11M14.5 20.5v-8h5v8M12 3.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z',konto:'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2',einst:'M18.93 9.39L21.80 10.01L21.80 13.99L18.93 14.61L18.74 15.05L20.33 17.53L17.53 20.33L15.05 18.74L14.61 18.93L13.99 21.80L10.01 21.80L9.39 18.93L8.95 18.74L6.47 20.33L3.67 17.53L5.26 15.05L5.07 14.61L2.20 13.99L2.20 10.01L5.07 9.39L5.26 8.95L3.67 6.47L6.47 3.67L8.95 5.26L9.39 5.07L10.01 2.20L13.99 2.20L14.61 5.07L15.05 5.26L17.53 3.67L20.33 6.47L18.74 8.95zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8z',bot:'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9zM12 9V5.5M12 4.2v.1M9 14v1M15 14v1M1.5 13.5v2.5M22.5 13.5v2.5',plus:'M12 5v14M5 12h14',krone:'M4 19h16M4.5 16 3 7.5l5 3.5 4-6 4 6 5-3.5-1.5 8.5z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',zurueck:'M14.5 5.5 8 12l6.5 6.5',weiter:'M9.5 5.5 16 12l-6.5 6.5',haken:'M5 12.5l4.5 4.5L19 7.5',stern:'M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.8z',gross:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3.5 3.5l4 4M3.5 3.5h4M3.5 3.5v4M20.5 3.5l-4 4M20.5 3.5h-4M20.5 3.5v4M3.5 20.5l4-4M3.5 20.5h4M3.5 20.5v-4M20.5 20.5l-4-4M20.5 20.5h-4M20.5 20.5v-4',mini:'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 3l5 5M8 4v4H4M21 3l-5 5M16 4v4h4M3 21l5-5M8 20v-4H4M21 21l-5-5M16 20v-4h4',schild:'M12 2.8l7.5 3v5.4c0 5-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.2-7.5-10.2V5.8z',feuer:'M12 2.5c1.2 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.5-4.4 2.7-5.5.2 2 1.1 3.3 2.6 3.8-.6-3-1-6 .2-9.3z',eis:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3M4.6 10.5l3.1-.9-.8-3.2M19.4 13.5l-3.1.9.8 3.2M4.6 13.5l3.1.9-.8 3.2M19.4 10.5l-3.1-.9.8-3.2',doppel:'M8.5 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM15.5 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',mauer:'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19',flummi:'M2.5 19.5h4l2.5-15 3 15 3-15 2.5 15h4'};
 const ico=(n,c)=>`<svg class="ico${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICP[n]}"/></svg>`;
 document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ico(e.dataset.ic));
 {
@@ -438,7 +499,7 @@ const srand=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
 const cv=$('c'),ctx=cv.getContext('2d');
 const off=document.createElement('canvas'),oc=off.getContext('2d');
 const pauseBtn=$('pause'),menu=$('menu'),end=$('end');
-const screens={home:$('home'),online:$('online'),raum:$('raum'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),rang:$('rang'),einst:$('einst')};
+const screens={home:$('home'),online:$('online'),raum:$('raum'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),advent:$('advent'),rang:$('rang'),einst:$('einst')};
 const KMH=.036,REPSPEED=.4; // km/h per unit/s (1 unit = 1 cm); replay speed
 let dpr=1,s=1,land=false,T=[1,0,0,1,0,0];
 
@@ -487,6 +548,14 @@ const P={
   diamond:()=>(c,r)=>{disc(c,r,'#bff3ff');const n=8,A=['#e9fcff','#7fdcf5','#a9ecfb','#4fc3e8'],p=(a,q)=>[Math.cos(a)*q,Math.sin(a)*q];
     for(let i=0;i<n;i++){const a0=i*TAU/n,a1=a0+TAU/n;poly(c,[p(a0,r),p(a1,r),p(a1,r*.55),p(a0,r*.55)],A[i%4]);poly(c,[[0,0],p(a0,r*.55),p(a1,r*.55)],A[(i+1)%4])}
     c.fillStyle='#fff';starPath(c,-r*.3,-r*.35,r*.18,4,.3);c.fill()},
+  tree:()=>(c,r)=>{const g=c.createRadialGradient(0,-r*.2,0,0,0,r);g.addColorStop(0,'#1f6f43');g.addColorStop(1,'#0a2f1d');disc(c,r,g);
+    const R=srand(24);c.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<18;i++){const a=R()*TAU,d=r*(.62+R()*.32);dot(c,Math.cos(a)*d,Math.sin(a)*d,r*(.025+R()*.03))}
+    const T=(y0,w,h,col)=>poly(c,[[0,y0],[w,y0+h],[-w,y0+h]],col);
+    T(-r*.58,r*.3,r*.4,'#4cb35a');T(-r*.35,r*.44,r*.44,'#3fa34f');T(-r*.1,r*.58,r*.5,'#329245');
+    c.fillStyle='#7a4a21';c.fillRect(-r*.09,r*.4,r*.18,r*.15);
+    for(const [x,y,col] of [[-.1,-.3,'#ff4d5e'],[.13,-.16,'#ffd34d'],[-.2,-.02,'#5ad1ff'],[.06,.04,'#ff4d5e'],[.25,.15,'#5ad1ff'],[-.32,.27,'#ffd34d'],[0,.28,'#ff9ec4'],[.36,.3,'#ff4d5e'],[-.12,.16,'#ffd34d']]){c.fillStyle=col;dot(c,x*r,y*r,r*.055)}
+    c.fillStyle='#ffd34d';starPath(c,0,-r*.64,r*.17);c.fill();
+    c.strokeStyle='#d7262f';c.lineWidth=r*.08;c.beginPath();c.arc(0,0,r*.94,0,TAU);c.stroke()},
   bolt:()=>(c,r)=>{disc(c,r,'#1b1f4b');c.strokeStyle='#ffd34d';c.lineWidth=r*.08;c.beginPath();c.arc(0,0,r*.86,0,TAU);c.stroke();
     poly(c,[[.15,-.75],[-.35,.08],[-.02,.08],[-.18,.75],[.38,-.12],[.05,-.12]].map(([x,y])=>[x*r,y*r]),'#ffd34d')},
 };
@@ -511,6 +580,7 @@ const SKINS=[
   {id:'lava',name:'Lava',ach:'profi',p:P.lava()},
   {id:'champ',name:'Champion',ach:'silber',p:P.champ()},
   {id:'diamant',name:'Diamant',ach:'diamant',p:P.diamond(),spin:.3},
+  {id:'christbaum',name:'Christbaum',adv:2026,door:24,p:P.tree()},
   {id:'blau',name:'Klassik Blau',hidden:true,p:P.plain('#2563eb','#1a44a8')},
   {id:'hellblau',name:'Hellblau',hidden:true,p:P.plain('#60a5fa','#1d4ed8')},
   {id:'orange',name:'Orange',hidden:true,p:P.plain('#fb923c','#c2410c')},
@@ -549,6 +619,10 @@ const PUCKS=[
     g.addColorStop(0,'#fff3b0');g.addColorStop(.35,'#ffb02e');g.addColorStop(.75,'#ff5a00');g.addColorStop(1,'#a61e0a');disc(c,r,g)}},
   {id:'regenbogen',name:'Regenbogen',price:220,trail:'rainbow',p:(c,r)=>P.rainbow()(c,r)},
   {id:'kristall',name:'Kristall',ach:'kanone',glow:'#7fdcf5',p:(c,r)=>P.diamond()(c,r)},
+  {id:'schneeball',name:'Schneeball',adv:2026,door:18,p:(c,r)=>{const g=c.createRadialGradient(-r*.35,-r*.35,0,0,0,r);g.addColorStop(0,'#ffffff');g.addColorStop(.7,'#e4f0fb');g.addColorStop(1,'#a7c4e2');disc(c,r,g);
+    const R=srand(18);for(let i=0;i<22;i++){const a=R()*TAU,d=Math.sqrt(R())*r*.88;c.fillStyle=`rgba(170,200,232,${.14+R()*.16})`;dot(c,Math.cos(a)*d,Math.sin(a)*d,r*(.05+R()*.08))}
+    c.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<16;i++){const a=R()*TAU,d=Math.sqrt(R())*r*.85;dot(c,Math.cos(a)*d,Math.sin(a)*d,r*(.02+R()*.03))}
+    c.fillStyle='#ffffff';for(const [x,y,z] of [[-.42,-.36,.1],[.3,-.5,.05],[-.1,.45,.06],[.5,.15,.05]])dot(c,x*r,y*r,r*z)}},
 ];
 const PK=Object.fromEntries(PUCKS.map(x=>[x.id,x]));
 // table designs: paint draws the playing surface; ink = centre line, dots = air holes, rail = the rim
@@ -725,6 +799,9 @@ const SHAPE={
     c.bezierCurveTo(-z*1.1,-z*.35,-z*.5,-z*1.05,0,-z*.45);c.bezierCurveTo(z*.5,-z*1.05,z*1.1,-z*.35,0,z*.35);c.fill();c.restore()},
   flake:(c,q)=>{c.save();c.translate(q.x,q.y);c.rotate(q.rot);c.strokeStyle=q.col;c.lineWidth=Math.max(1.2,q.size*.22);c.lineCap='round';c.beginPath();
     for(let i=0;i<3;i++){const a=i*Math.PI/3,x=Math.cos(a)*q.size,y=Math.sin(a)*q.size;c.moveTo(-x,-y);c.lineTo(x,y)}c.stroke();c.restore()},
+  gift:(c,q)=>{const z=q.size;c.save();c.translate(q.x,q.y);c.rotate(q.rot);c.fillStyle=q.col;c.fillRect(-z,-z*.8,z*2,z*1.6);
+    c.fillStyle='#ffd34d';c.fillRect(-z*.18,-z*.8,z*.36,z*1.6);c.fillRect(-z,-z*.14,z*2,z*.28);
+    c.beginPath();c.ellipse(-z*.3,-z*.95,z*.32,z*.18,-.5,0,TAU);c.ellipse(z*.3,-z*.95,z*.32,z*.18,.5,0,TAU);c.fill();c.restore()},
   spark:(c,q)=>{const v=Math.hypot(q.vx,q.vy)||1,l=Math.min(28,v*.035+2);c.strokeStyle=q.col;c.lineWidth=q.size;c.lineCap='round';c.beginPath();c.moveTo(q.x,q.y);c.lineTo(q.x-q.vx/v*l,q.y-q.vy/v*l);c.stroke()},
 };
 function drawFX(f,c){
@@ -816,6 +893,11 @@ const ANIMS=[
       tick(e,dt,g){if(!e.boom&&e.t>.72){e.boom=1;ring(g,x,cy,{dur:.7,r1:420,col:'#b14dff',w:16});
         for(let j=0;j<110;j++){const a=rnd(0,TAU),sp=rnd(200,1100);addP(g,{x,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,drag:2.2,size:j%3?rnd(2,3.5):rnd(4,7),life:rnd(.6,1.3),col:pick(['#b14dff','#5ad1ff','#ffffff','#ff5ad1']),shape:j%3?'spark':'star',vr:4})}}}});
   }},
+  {id:'geschenke',name:'Geschenkeregen',adv:2026,door:12,cols:['#e5383b','#1f8a4c','#ffd34d','#2563eb'],play(f,x,y,d){
+    tint(f,d,'#0b3320',1.6,.45);
+    ring(f,x,y,{dur:.7,r1:260,col:'#ffd34d',w:10});
+    burst(f,x,y,d,28,{cols:['#e5383b','#1f8a4c','#2563eb','#b14dff'],shape:'gift',v:[250,850],s:[8,13],l:[1.4,2.1],drag:2,vr:4,spread:1.2});
+    burst(f,x,y,d,44,{cols:['#ffd34d','#fff4b0','#ffffff'],shape:'star',v:[200,950],s:[3,7],l:[.8,1.4],drag:2.2,vr:5,spread:1.4})}},
 ];
 const AN=Object.fromEntries(ANIMS.map(a=>[a.id,a]));
 
@@ -896,7 +978,7 @@ const rewardHTML=a=>[a.gems&&`+${a.gems} ${GEM}`,a.skin&&`Skin „${SK[a.skin].n
 function defSave(){return{v:1,gems:0,skins:['rot'],skin:'rot',anims:['std'],anim:'std',pins:['std'],pin:'std',pucks:['std'],puck:'std',tables:['std'],table:'std',
   open:LEAGUES.map((_,i)=>i===0),beat:{},ach:{},
   st:{goals:0,wins:0,games:0,two:0,shut:0,comeback:0,schwer:0,buys:0,top:0,golden:0,bank:0,power:0,quests:0,days:0},
-  daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},
+  daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},adv:{y:0,d:[]},
   target:7,time:0,opp:1,n:1,duo:0,dlv:1,party:false,sound:true,replay:true,speed:true,rank:true}}
 function fix(d){
   const s2=defSave();if(!d||typeof d!=='object')return s2;
@@ -924,6 +1006,8 @@ function fix(d){
   for(const k of ['sound','party','replay','speed','rank'])if(typeof d[k]==='boolean')s2[k]=d[k];
   const dl=d.daily;
   if(dl&&typeof dl==='object'&&DAY_RE.test(dl.day)&&Number.isFinite(dl.n))s2.daily={day:dl.day,n:clamp(Math.floor(dl.n),0,99999)};
+  const ad=d.adv;
+  if(ad&&typeof ad==='object'&&Number.isInteger(ad.y)&&ad.y>=2020&&ad.y<=2200&&Array.isArray(ad.d))s2.adv={y:ad.y,d:[...new Set(ad.d.filter(n=>Number.isInteger(n)&&n>=1&&n<=24))].sort((a,b)=>a-b)};
   const q=d.quests;
   if(q&&typeof q==='object'&&DAY_RE.test(q.day)&&Array.isArray(q.ids)&&q.ids.length===3&&q.ids.every(id=>QM[id])){
     const p=Array.isArray(q.p)?q.p:[],dn=Array.isArray(q.done)?q.done:[];
@@ -1010,6 +1094,8 @@ function merge(srv,loc,bas){
   const sq=srv.quests,lq=loc.quests;
   if(lq.day&&lq.day===sq.day&&lq.ids.join()===sq.ids.join())m.quests={...sq,p:sq.p.map((v,i)=>Math.max(v,lq.p[i])),done:sq.done.map((v,i)=>v||lq.done[i])};
   else if(lq.day>sq.day)m.quests=lq;
+  // advent calendar: doors opened on either device stay open
+  const sa=srv.adv,la=loc.adv;m.adv=la.y>sa.y?la:sa.y>la.y?sa:{y:sa.y,d:[...sa.d,...la.d]};
   return fix(m);
 }
 // admin account: everything unlocked
@@ -2006,6 +2092,93 @@ function checkDaily(){
   $('dGo').innerHTML=`Abholen: +${dailyGems(n)} ${GEM}`;
   $('daily').hidden=false;$('dGo').focus();
 }
+
+/* ---------- advent calendar: 1 to 24 December, missed doors until the 26th ---------- */
+// on the website the date comes from the server, so turning the iPad clock forward opens nothing early
+let clockOff=0,clockOk=!API;
+const nowDate=()=>new Date(Date.now()+clockOff);
+let clockAsk=null;
+function syncClock(){
+  if(!API)return Promise.resolve();
+  return clockAsk||(clockAsk=(async()=>{
+    try{const t0=Date.now(),d=await api('zeit','GET'),t1=Date.now();if(Number.isFinite(d.now)){clockOff=d.now-(t0+t1)/2;clockOk=true;refresh()}}catch(e){}
+    clockAsk=null;
+  })());
+}
+const ADV_YEAR=2026,ADV_LAST=26; // the items behind doors 12, 18 and 24 exist only in the 2026 calendar
+const ADV_ORDER=[7,19,2,14,23,10,5,16,21,1,12,8,18,3,24,11,15,6,20,9,13,4,17,22];
+const ADV_G=[10,15,10,15,10,50,10,15,10,15,10,0,30,15,10,15,10,0,10,30,15,10,15,50];
+const ADV_ITEM={12:['anim','geschenke'],18:['puck','schneeball'],24:['skin','christbaum']};
+const ADV_NOTE={6:'Nikolaus-Überraschung!',24:'Frohe Weihnachten!'};
+// today's door (1 to 24), or 0 outside the calendar
+function advDay(){const d=nowDate();return d.getMonth()===11&&d.getDate()<=ADV_LAST?Math.min(d.getDate(),24):0}
+function advState(){const y=nowDate().getFullYear();if(save.adv.y!==y)save.adv={y,d:[]};return save.adv}
+function advPrize(n,y){const it=y===ADV_YEAR&&ADV_ITEM[n];return it?{g:ADV_G[n-1],tab:it[0],id:it[1]}:{g:ADV_G[n-1]||40}}
+function advWaiting(){const day=advDay(),out=[];if(!day)return out;const a=advState();for(let i=1;i<=day;i++)if(!a.d.includes(i))out.push(i);return out}
+let advBusy=false,advShown=null;
+async function openDoor(n,btn){
+  if(advBusy)return;
+  // with an account only after the first sync, so two devices don't both pay out
+  if(acc&&acc.token&&API&&!booted){toast('<b>Einen Moment</b><span>Dein Spielstand wird noch geladen.</span>');return}
+  if(!clockOk)await syncClock();
+  const day=advDay(),a=advState();
+  if(!day||n>day||a.d.includes(n)){renderAdvent();return}
+  advBusy=true;btn.classList.add('opening');snd('tick');
+  await new Promise(r=>setTimeout(r,650));
+  const p=advPrize(n,a.y);
+  if(!a.d.includes(n)){
+    a.d.push(n);a.d.sort((x,y)=>x-y);save.gems+=p.g;
+    if(p.tab){const own=save[SHOP[p.tab].own];if(!own.includes(p.id))own.push(p.id)}
+    store();snd('ach');checkAch();
+  }
+  advBusy=false;renderAdvent();showPrize(n,p);
+}
+function prizePic(p,big){
+  const T2=p.tab&&SHOP[p.tab],it=T2&&T2.map[p.id];
+  if(!it)return big?`<span class="avg">+${p.g}${GEM}</span>`:`<b class="gm">+${p.g}${GEM}</b>`;
+  return p.tab==='anim'?`<span class="avsw" style="background:conic-gradient(${[...it.cols,it.cols[0]].join(',')})"></span>`:`<canvas data-${p.tab}="${p.id}"></canvas>`;
+}
+function paintPrizes(box,sk,pk){
+  box.querySelectorAll('canvas[data-skin]').forEach(el=>paintMallet(el,el.dataset.skin,sk));
+  box.querySelectorAll('canvas[data-puck]').forEach(el=>paintPuck(el,el.dataset.puck,pk));
+}
+function showPrize(n,p){
+  advShown=p;
+  const T2=p.tab&&SHOP[p.tab],it=T2&&T2.map[p.id];
+  $('avt').textContent='Türchen '+n;
+  $('avPic').innerHTML=prizePic(p,true);paintPrizes($('avPic'),110,86);
+  const what=it?{skin:'Skin',puck:'Puck',anim:'Tor-Animation'}[p.tab]+` „${it.name}“`:'';
+  $('avTxt').innerHTML=(ADV_NOTE[n]?`<b>${ADV_NOTE[n]}</b><br>`:'')+
+    (it?`${what}${p.g?` und +${p.g} ${GEM}`:''}. Gibt es nur im Adventskalender ${ADV_YEAR}.`:'')+advNext();
+  $('avUse').hidden=!it||save[T2.cur]===p.id;
+  $('advSheet').hidden=false;$('avOk').focus();
+}
+function advNext(){
+  const w=advWaiting().length,day=advDay();
+  return w?` Noch ${w===1?'ein Türchen wartet':w+' Türchen warten'} auf dich.`:day&&day<24?` Morgen wartet Türchen ${day+1}.`:'';
+}
+function renderAdvent(){
+  syncGems();
+  const day=advDay();
+  if(!day){$('advList').innerHTML='<p class="hint">Der Adventskalender ist vorbei. Im nächsten Dezember gibt es einen neuen!</p>';return}
+  const a=advState(),wait=advWaiting().length;
+  let h=`<p class="advtop">${day<24?`Heute ist Türchen <b>${day}</b> dran.`:'Frohe Weihnachten!'} `+
+    (wait>1?`${wait} Türchen warten auf dich.`:wait===1?'Ein Türchen wartet auf dich.':day<24?'Morgen geht es weiter.':'Alle Türchen sind offen.')+'</p>';
+  h+='<div class="doors">'+ADV_ORDER.map((n,i)=>{
+    const open=a.d.includes(n),ready=!open&&n<=day;
+    return `<button class="door c${i%3}${open?' open':ready?' ready':' shut'}${n===24?' big':''}" data-n="${n}"${ready?'':' aria-disabled="true"'} aria-label="Türchen ${n}${open?', offen':ready?', öffnen':', noch zu'}">`+
+      `<span class="in">${open?`<small>${n}</small>`+prizePic(advPrize(n,a.y)):''}</span>${open?'':`<span class="lid"><b>${n}</b></span>`}</button>`;
+  }).join('')+'</div>';
+  h+=`<p class="hint">${a.d.length} von 24 Türchen offen. Verpasste Türchen kannst du bis zum ${ADV_LAST}. Dezember nachholen.`+
+    (a.y===ADV_YEAR?' Hinter den Türchen 12, 18 und 24 steckt etwas, das es nur in diesem Adventskalender gibt.':'')+'</p>';
+  $('advList').innerHTML=h;paintPrizes($('advList'),40,34);
+}
+function advHome(){
+  const day=advDay();$('goAdv').hidden=$('goAdv2').hidden=!day;if(!day)return;
+  const w=advWaiting(),a=advState();$('advDot').hidden=$('advDot2').hidden=!w.length;
+  $('advSub2').textContent=w.length?`${w.length} ${w.length>1?'warten':'wartet'}`:a.d.length>=24?'alle offen':'morgen';
+  $('advSub').textContent=w.length>1?`${w.length} Türchen warten auf dich!`:w.length?`Türchen ${w[0]} wartet auf dich!`:a.d.length>=24?'Alle Türchen offen. Frohe Weihnachten!':'Morgen wartet das nächste Türchen';
+}
 function fillEnd(el){el.innerHTML=ENDS.map(([k,v],i)=>(i%3?'':`<span>${k==='t'?'Tore':'Zeit'}</span>`)+`<button data-${k}="${v}" aria-label="${k==='t'?v+' Tore':v+' Minuten'}">${k==='t'?v:v+' Min.'}</button>`).join('')}
 function markEnd(el){for(const b of el.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.m?+b.dataset.m===save.time:!save.time&&+b.dataset.t===save.target))}
 function pickEnd(e){
@@ -2031,6 +2204,7 @@ function renderHome(){
   ensureQuests();
   const qd=save.quests.done.filter(Boolean).length,gift=save.daily.day!==today();
   $('aufgSub').textContent=gift?'Belohnung!':`${qd}/3`;$('aufgDot').hidden=!gift;
+  advHome();
   $('goRang').hidden=!API;$('goOnline').hidden=!API;
   $('hAcc').hidden=!API;$('hAcc').innerHTML=acc&&acc.token?ico('konto')+`<span>${esc(acc.name)}</span>`:'Anmelden';
   // long names get a smaller font, so they fit next to the gems
@@ -2086,7 +2260,7 @@ const SHOP={
   anim:{list:()=>ANIMS,map:AN,own:'anims',cur:'anim',what:'Spielt, wenn du ein Tor schießt'}};
 function itemState(it,tab){
   const T2=SHOP[tab],own=save[T2.own].includes(it.id),on=save[T2.cur]===it.id;
-  return on?'on':own?'own':it.ach?'ach':'buy';
+  return on?'on':own?'own':it.ach?'ach':it.adv?'adv':'buy';
 }
 const bars=n=>'●'.repeat(n)+'○'.repeat(5-n);
 const pinStats=p=>`<span class="stat"><span>Größe <i>${bars(p.g)}</i></span><span>Kraft <i>${bars(p.k)}</i></span><span>Tempo <i>${bars(p.t)}</i></span></span>`;
@@ -2096,7 +2270,7 @@ function renderShop(){
   for(const b of $('sTabs').children)b.setAttribute('aria-pressed',String(b.dataset.t===shopTab));
   if(!list.some(x=>x.id===shopSel))shopSel=save[T2.cur];
   $('sGrid').innerHTML=list.map(it=>{
-    const stt=itemState(it,shopTab),lab={on:'Ausgewählt',own:'Gehört dir',ach:ico('medaille')+' Erfolg',buy:`${it.price} ${GEM}`}[stt];
+    const stt=itemState(it,shopTab),lab={on:'Ausgewählt',own:'Gehört dir',ach:ico('medaille')+' Erfolg',adv:ico('kalender')+' Advent',buy:`${it.price} ${GEM}`}[stt];
     const pic=shopTab==='skin'?`<canvas data-skin="${it.id}" data-css="56"></canvas>`:
       shopTab==='pin'?`<span class="pinbox"><canvas data-skin="${save.skin}" data-css="${Math.round(56*it.r/43)}"></canvas></span>`:
       shopTab==='puck'?`<span class="pinbox"><canvas data-puck="${it.id}"></canvas></span>`:
@@ -2109,10 +2283,10 @@ function renderShop(){
   $('sGrid').querySelectorAll('canvas[data-table]').forEach(el=>paintThumb(el,el.dataset.table,42,64));
   const it=T2.map[shopSel],stt=itemState(it,shopTab),act=$('sAct');
   $('sName').textContent=it.name;
-  $('sInfo').innerHTML=stt==='ach'?`Belohnung für den Erfolg „${ACHM[it.ach].name}“: ${ACHM[it.ach].desc}`+(shopTab==='pin'?pinStats(it):''):
+  $('sInfo').innerHTML=stt==='adv'?`Gibt es nur im Adventskalender ${it.adv}, hinter Türchen ${it.door}.`:stt==='ach'?`Belohnung für den Erfolg „${ACHM[it.ach].name}“: ${ACHM[it.ach].desc}`+(shopTab==='pin'?pinStats(it):''):
     shopTab==='pin'?`${it.desc}${pinStats(it)}`:T2.what;
-  act.disabled=stt==='on'||stt==='ach'||(stt==='buy'&&save.gems<it.price);
-  act.innerHTML=stt==='on'?ico('haken')+' Ausgewählt':stt==='own'?'Auswählen':stt==='ach'?ico('medaille')+' Erfolg':save.gems>=it.price?`Kaufen: ${it.price} ${GEM}`:`Dir fehlen ${it.price-save.gems} ${GEM}`;
+  act.disabled=stt==='on'||stt==='ach'||stt==='adv'||(stt==='buy'&&save.gems<it.price);
+  act.innerHTML=stt==='on'?ico('haken')+' Ausgewählt':stt==='own'?'Auswählen':stt==='ach'?ico('medaille')+' Erfolg':stt==='adv'?ico('kalender')+' Adventskalender':save.gems>=it.price?`Kaufen: ${it.price} ${GEM}`:`Dir fehlen ${it.price-save.gems} ${GEM}`;
 }
 function drawPreview(dt,gt){
   const el=$('sPrev'),r=Math.min(window.devicePixelRatio||1,3),cw=el.clientWidth,ch=el.clientHeight;
@@ -2244,7 +2418,7 @@ function paintRang(d,tab){
   h+=`<p class="hint">${{wins:'Siege gegen den Computer.',goals:'Tore gegen den Computer.',liga:'Besiegte Liga-Gegner (höchstens 16).',top:'Das härteste Tor gegen den Computer.'}[tab]} Es zählt, was im Account gespeichert ist.</p>`;
   $('rList').innerHTML=h;
 }
-const RENDER={home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,rang:renderRang,einst:renderEinst};
+const RENDER={home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,advent:renderAdvent,rang:renderRang,einst:renderEinst};
 function reset(){
   st.score=[0,0];st.deficit=0;scorer=0;flash=[0,0];fx.p=[];fx.e=[];
   // the league has fixed goals to win; online the room decides; otherwise your own setting
@@ -2362,6 +2536,19 @@ $('hTarget').addEventListener('click',e=>{if(pickEnd(e))renderSpiel()});
 $('hParty').addEventListener('click',()=>{save.party=!save.party;store();renderSpiel()});
 $('hSet').addEventListener('click',()=>show('einst'));
 $('goAufg').addEventListener('click',()=>show('aufg'));
+$('goAdv').addEventListener('click',()=>show('advent'));
+$('goAdv2').addEventListener('click',()=>show('advent'));
+$('advList').addEventListener('click',e=>{
+  const b=e.target.closest('.door');if(!b)return;const n=+b.dataset.n;
+  if(b.classList.contains('ready'))openDoor(n,b);
+  else if(b.classList.contains('shut'))toast(`<b>Noch zu</b><span>Türchen ${n} kannst du am ${n}. Dezember öffnen.</span>`);
+});
+$('avOk').addEventListener('click',()=>{$('advSheet').hidden=true});
+$('avUse').addEventListener('click',()=>{
+  const p=advShown;if(!p||!p.tab)return;
+  save[SHOP[p.tab].cur]=p.id;store();$('advSheet').hidden=true;
+  toast(`<b>Ausgewählt</b><span>${SHOP[p.tab].map[p.id].name} ist jetzt dabei.</span>`,'buy');renderAdvent();
+});
 $('goRang').addEventListener('click',()=>show('rang'));
 $('eList').addEventListener('click',e=>{const b=e.target.closest('.tog');if(b){const k=b.dataset.k;save[k]=!save[k];store();renderEinst()}});
 $('rTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){rTab=b.dataset.t;renderRang()}});
@@ -2429,7 +2616,7 @@ $('sAct').addEventListener('click',()=>{
   const T2=SHOP[shopTab],it=T2.map[shopSel],own=save[T2.own];
   if(!it)return;
   if(!own.includes(it.id)){
-    if(it.ach||save.gems<it.price)return;
+    if(it.ach||it.adv||save.gems<it.price)return;
     save.gems-=it.price;own.push(it.id);save.st.buys++;snd('buy');
   }
   save[T2.cur]=it.id;
@@ -2456,7 +2643,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='0edcd8680ef1';
+const VERSION='95a6ccb55d05';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
@@ -2469,7 +2656,7 @@ async function checkUpdate(){
 document.addEventListener('visibilitychange',()=>{last=0;
   // online: leaving the app leaves the room (the others get told)
   if(document.hidden&&net){const g=!!(net.game);netClose();if(g||!screens.raum.hidden)show('online');return}
-  if(document.hidden&&(phase==='play'||phase==='goal'||phase==='replay'))openMenu();if(!document.hidden){sync();checkDaily();checkUpdate()}});
+  if(document.hidden&&(phase==='play'||phase==='goal'||phase==='replay'))openMenu();if(!document.hidden){sync();checkDaily();checkUpdate();syncClock()}});
 
 function start(d){
   let ls=null;
@@ -2481,6 +2668,7 @@ function start(d){
   show('home');
   checkAch();
   if(acc&&acc.token&&API)sync();else{booted=true;checkDaily()}
+  syncClock();
   if(document.fonts&&document.fonts.load)document.fonts.load(`800 40px Rubik`).catch(()=>{});
   requestAnimationFrame(loop);
   setTimeout(checkUpdate,1500);
