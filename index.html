@@ -458,11 +458,23 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
 #invBar button{min-height:40px;padding:0 14px;border-radius:12px;border:0;font:inherit;font-weight:800;cursor:pointer}
 #invBar .go{background:#fff;color:#14524b}
 #invBar .x{background:rgba(255,255,255,.18);color:#fff;width:40px;padding:0;display:grid;place-items:center}
+/* quick chat */
+#chatBtn{position:fixed;left:0;top:0;width:44px;height:44px;border-radius:50%;border:2px solid #4a5361;background:#262c35;color:#f2f5f8;display:grid;place-items:center;transform:translate(-50%,-50%);padding:0;box-shadow:0 2px 0 #0b0d10;cursor:pointer;z-index:6}
+#chatBtn[hidden],#chatBox[hidden]{display:none}
+#chatBtn .ico{width:22px;height:22px}
+#chatBox{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(420px,calc(100% - 24px));z-index:30;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px;border-radius:18px;background:rgba(29,33,40,.96);border:2px solid #3a4452;box-shadow:0 8px 0 rgba(0,0,0,.3)}
+#chatBox button,.chatrow button{min-height:42px;padding:4px 6px;border-radius:12px;border:1px solid #3a4452;background:#2f3742;color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+#chatBox button:active,.chatrow button:active{transform:translateY(1px);background:#3a4452}
+.chatrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media (max-width:520px){.chatrow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.chatlog{display:grid;gap:4px;min-height:0}
+.chatlog p{margin:0;padding:6px 10px;border-radius:10px;background:#252b33;font-size:14px}
+.chatlog b{color:var(--gold)}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Airhockey-Tisch: Blau spielt oben, Rot unten. Zieh deinen Schläger mit dem Finger."></canvas>
-<button id="pause" aria-label="Pause" hidden><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="1" y="1" width="5" height="16" rx="1.5" fill="#f2f5f8"/><rect x="10" y="1" width="5" height="16" rx="1.5" fill="#f2f5f8"/></svg></button>
+<button id="chatBtn" aria-label="Schnell-Chat" aria-expanded="false" hidden></button><div id="chatBox" role="dialog" aria-label="Schnell-Chat" hidden></div><button id="pause" aria-label="Pause" hidden><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="1" y="1" width="5" height="16" rx="1.5" fill="#f2f5f8"/><rect x="10" y="1" width="5" height="16" rx="1.5" fill="#f2f5f8"/></svg></button>
 
 <div class="screen" id="home" hidden>
   <div class="panel" role="dialog" aria-labelledby="hh">
@@ -631,7 +643,7 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
 <div id="toasts" aria-live="polite"></div>
 <script>
 // own icons (24 x 24 line drawings): the same paths go into the menus (SVG) and onto the table (canvas)
-const ICP={freunde:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.6 3.2-6 6.5-6s5.9 2.4 6.5 6M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.2c2 .8 3.2 2.9 3.5 5.8',brief:'M3.5 6.5h17v11h-17zM3.5 7l8.5 6.5L20.5 7',schloss:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',pass:'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM16 6v2.5M16 11v2M16 15.5V18M9 9l1.1 2.2 2.4.35-1.75 1.7.42 2.4L9 14.5l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z',kalender:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2.5M13.5 14H16M8 17h2.5',liga:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8 21h8M9.5 17h5l.5 4h-6z',schnell:'M13.5 2.5 5 13.5h6.2L10 21.5l9-11.2h-6.4z',online:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.6 5.6-3.6 9s1 6.4 3.6 9M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9',shop:'M5 8h14l-1.2 12.5H6.2zM9 10V7a3 3 0 0 1 6 0v3',geschenk:'M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21M12 8.5C10 4 6 4.5 6.5 7c.3 1.3 2.7 1.5 5.5 1.5zM12 8.5c2-4.5 6-4 5.5-1.5-.3 1.3-2.7 1.5-5.5 1.5z',medaille:'M7.5 2.5 10 9M16.5 2.5 14 9M12 21.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',rang:'M3 20.5h18M4.5 20.5v-6h5v6M9.5 20.5V9.5h5v11M14.5 20.5v-8h5v8M12 3.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z',konto:'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2',einst:'M18.93 9.39L21.80 10.01L21.80 13.99L18.93 14.61L18.74 15.05L20.33 17.53L17.53 20.33L15.05 18.74L14.61 18.93L13.99 21.80L10.01 21.80L9.39 18.93L8.95 18.74L6.47 20.33L3.67 17.53L5.26 15.05L5.07 14.61L2.20 13.99L2.20 10.01L5.07 9.39L5.26 8.95L3.67 6.47L6.47 3.67L8.95 5.26L9.39 5.07L10.01 2.20L13.99 2.20L14.61 5.07L15.05 5.26L17.53 3.67L20.33 6.47L18.74 8.95zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8z',bot:'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9zM12 9V5.5M12 4.2v.1M9 14v1M15 14v1M1.5 13.5v2.5M22.5 13.5v2.5',plus:'M12 5v14M5 12h14',krone:'M4 19h16M4.5 16 3 7.5l5 3.5 4-6 4 6 5-3.5-1.5 8.5z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',zurueck:'M14.5 5.5 8 12l6.5 6.5',weiter:'M9.5 5.5 16 12l-6.5 6.5',haken:'M5 12.5l4.5 4.5L19 7.5',stern:'M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.8z',gross:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3.5 3.5l4 4M3.5 3.5h4M3.5 3.5v4M20.5 3.5l-4 4M20.5 3.5h-4M20.5 3.5v4M3.5 20.5l4-4M3.5 20.5h4M3.5 20.5v-4M20.5 20.5l-4-4M20.5 20.5h-4M20.5 20.5v-4',mini:'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 3l5 5M8 4v4H4M21 3l-5 5M16 4v4h4M3 21l5-5M8 20v-4H4M21 21l-5-5M16 20v-4h4',schild:'M12 2.8l7.5 3v5.4c0 5-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.2-7.5-10.2V5.8z',feuer:'M12 2.5c1.2 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.5-4.4 2.7-5.5.2 2 1.1 3.3 2.6 3.8-.6-3-1-6 .2-9.3z',eis:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3M4.6 10.5l3.1-.9-.8-3.2M19.4 13.5l-3.1.9.8 3.2M4.6 13.5l3.1.9-.8 3.2M19.4 10.5l-3.1-.9.8-3.2',doppel:'M8.5 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM15.5 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',mauer:'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19',flummi:'M2.5 19.5h4l2.5-15 3 15 3-15 2.5 15h4'};
+const ICP={chat:'M4 5h16v11H10l-5 4v-4H4z M8 10.5h.01M12 10.5h.01M16 10.5h.01',freunde:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.6 3.2-6 6.5-6s5.9 2.4 6.5 6M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.2c2 .8 3.2 2.9 3.5 5.8',brief:'M3.5 6.5h17v11h-17zM3.5 7l8.5 6.5L20.5 7',schloss:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',pass:'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM16 6v2.5M16 11v2M16 15.5V18M9 9l1.1 2.2 2.4.35-1.75 1.7.42 2.4L9 14.5l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z',kalender:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2.5M13.5 14H16M8 17h2.5',liga:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8 21h8M9.5 17h5l.5 4h-6z',schnell:'M13.5 2.5 5 13.5h6.2L10 21.5l9-11.2h-6.4z',online:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.6 5.6-3.6 9s1 6.4 3.6 9M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9',shop:'M5 8h14l-1.2 12.5H6.2zM9 10V7a3 3 0 0 1 6 0v3',geschenk:'M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21M12 8.5C10 4 6 4.5 6.5 7c.3 1.3 2.7 1.5 5.5 1.5zM12 8.5c2-4.5 6-4 5.5-1.5-.3 1.3-2.7 1.5-5.5 1.5z',medaille:'M7.5 2.5 10 9M16.5 2.5 14 9M12 21.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',rang:'M3 20.5h18M4.5 20.5v-6h5v6M9.5 20.5V9.5h5v11M14.5 20.5v-8h5v8M12 3.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z',konto:'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2',einst:'M18.93 9.39L21.80 10.01L21.80 13.99L18.93 14.61L18.74 15.05L20.33 17.53L17.53 20.33L15.05 18.74L14.61 18.93L13.99 21.80L10.01 21.80L9.39 18.93L8.95 18.74L6.47 20.33L3.67 17.53L5.26 15.05L5.07 14.61L2.20 13.99L2.20 10.01L5.07 9.39L5.26 8.95L3.67 6.47L6.47 3.67L8.95 5.26L9.39 5.07L10.01 2.20L13.99 2.20L14.61 5.07L15.05 5.26L17.53 3.67L20.33 6.47L18.74 8.95zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8z',bot:'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9zM12 9V5.5M12 4.2v.1M9 14v1M15 14v1M1.5 13.5v2.5M22.5 13.5v2.5',plus:'M12 5v14M5 12h14',krone:'M4 19h16M4.5 16 3 7.5l5 3.5 4-6 4 6 5-3.5-1.5 8.5z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',zurueck:'M14.5 5.5 8 12l6.5 6.5',weiter:'M9.5 5.5 16 12l-6.5 6.5',haken:'M5 12.5l4.5 4.5L19 7.5',stern:'M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.8z',gross:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3.5 3.5l4 4M3.5 3.5h4M3.5 3.5v4M20.5 3.5l-4 4M20.5 3.5h-4M20.5 3.5v4M3.5 20.5l4-4M3.5 20.5h4M3.5 20.5v-4M20.5 20.5l-4-4M20.5 20.5h-4M20.5 20.5v-4',mini:'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 3l5 5M8 4v4H4M21 3l-5 5M16 4v4h4M3 21l5-5M8 20v-4H4M21 21l-5-5M16 20v-4h4',schild:'M12 2.8l7.5 3v5.4c0 5-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.2-7.5-10.2V5.8z',feuer:'M12 2.5c1.2 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.5-4.4 2.7-5.5.2 2 1.1 3.3 2.6 3.8-.6-3-1-6 .2-9.3z',eis:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3M4.6 10.5l3.1-.9-.8-3.2M19.4 13.5l-3.1.9.8 3.2M4.6 13.5l3.1.9-.8 3.2M19.4 10.5l-3.1-.9.8-3.2',doppel:'M8.5 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM15.5 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',mauer:'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19',flummi:'M2.5 19.5h4l2.5-15 3 15 3-15 2.5 15h4'};
 const ico=(n,c)=>`<svg class="ico${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICP[n]}"/></svg>`;
 document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ico(e.dataset.ic));
 {
@@ -1623,6 +1635,7 @@ function layout(){
   T=land?[0,-s,s,0,ox,oy+W*s]:[s,0,0,s,ox,oy];
   const p=toScreen(-RAIL/2,HALF);
   pauseBtn.style.left=p.x+'px';pauseBtn.style.top=p.y+'px';
+  {const q=toScreen(W+RAIL/2,HALF),c=$('chatBtn');c.style.left=q.x+'px';c.style.top=q.y+'px'}
   buildTable();
 }
 // where a mallet waits at the start and after a goal: inside its goal crease
@@ -2216,7 +2229,24 @@ function draw(gt){
     ctx.font=`700 ${15*W/500}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
     ctx.lineWidth=4;ctx.strokeStyle='#f3f7fa';ctx.globalAlpha=.85;ctx.strokeText(m.nm,0,0);ctx.fillStyle=COL[m.k];ctx.fillText(m.nm,0,0);ctx.restore();
   }
+  if(st.mode==='net')drawSay();
   if(st.party&&phase!=='start')drawMalletFx(gt);
+}
+function drawSay(){
+  const now=performance.now();
+  for(const m of mal){
+    if(!m.say||now>m.sayU)continue;
+    // above the mallet on screen; below it (past the name) when it is close to the top edge
+    const up=land?m.x<W-90:m.y>90,off=up?-(m.r+30):(m.r+(m.nm?48:30));
+    const fs=16*W/500,a=Math.min(1,(m.sayU-now)/300,(now-m.sayS)/150);
+    ctx.save();ctx.translate(land?m.x-off:m.x,land?m.y:m.y+off);ctx.rotate(land?Math.PI/2:0);ctx.globalAlpha=Math.max(0,a);
+    ctx.font=`800 ${fs}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';
+    const tw=ctx.measureText(m.say).width+fs*1.3,th=fs*1.9;
+    ctx.fillStyle='rgba(0,0,0,.25)';rr(ctx,-tw/2,-th/2+3,tw,th,th/2);ctx.fill();
+    ctx.fillStyle='#ffffff';rr(ctx,-tw/2,-th/2,tw,th,th/2);ctx.fill();
+    ctx.strokeStyle=COL[m.k];ctx.lineWidth=2.5;ctx.stroke();
+    ctx.fillStyle=INK;ctx.fillText(m.say,0,1);ctx.restore();
+  }
 }
 function loop(t){
   const dt=Math.min(.033,last?(t-last)/1000:.016);last=t;
@@ -2312,6 +2342,28 @@ function rankJoin(m){
   renderOnline();
   netOpen(m.code,false);
 }
+/* ---------- quick chat ---------- */
+// only fixed phrases go over the wire (their number), so nobody can write anything mean
+const CHAT=['Hallo!','Viel Glück!','Guter Schuss!','Wow!','Knapp!','Sorry!','Danke!','Nochmal?','Gut gespielt!','Haha!','Oh nein!','Tschüss!'];
+let chatT=0;
+function chatSend(i){
+  if(!net||!net.room||Date.now()-chatT<1100||!CHAT[i])return;
+  chatT=Date.now();netSend({t:'chat',i});chatShow(net.me,acc?acc.name:'',i,true);
+}
+function chatShow(id,name,i,mine){
+  const txt=CHAT[i];if(!txt||!net)return;
+  net.chat=(net.chat||[]).concat({name:mine?'Du':name,txt}).slice(-4);
+  if(net.game){const m=mal.find(x=>x.pid===id);if(m){m.say=txt;m.sayS=performance.now();m.sayU=m.sayS+2800}if(!mine)snd('tick')}
+  else if(!screens.raum.hidden)renderRaum();
+}
+function chatOpen(on){
+  const b=$('chatBox');
+  if(on){b.innerHTML=CHAT.map((c,i)=>`<button data-chat="${i}">${c}</button>`).join('')}
+  b.hidden=!on;$('chatBtn').setAttribute('aria-expanded',String(on));
+}
+$('chatBtn').innerHTML=ico('chat');
+$('chatBtn').addEventListener('click',()=>chatOpen($('chatBox').hidden));
+$('chatBox').addEventListener('click',e=>{const t=e.target.closest('[data-chat]');if(!t)return;chatSend(+t.dataset.chat);chatOpen(false)});
 /* ---------- friends ---------- */
 // The list comes from the server every 30 seconds; fetching it also tells the server you are online.
 let fr={list:[],inv:[],at:0,err:''},frTimer=0,frBusy=false;
@@ -2404,6 +2456,7 @@ function netOpen(code,neu,tries){
   ws.onclose=()=>{if(net===me)netGone()};
 }
 function netClose(){
+  $('chatBtn').hidden=true;chatOpen(false);
   if(!net)return;
   if(net.room&&net.room.rang)rankOpp=null;
   const n=net;net=null;clearInterval(n.pingT);
@@ -2455,6 +2508,7 @@ function netMsg(d){
     else{toast(`<b>${esc(m.name)} hat das Spiel verlassen</b><span>Zurück im Raum.</span>`);net.game=null;st.mode='quick';show('raum')}
   }return}
   if(m.t==='rangErgebnis'){rangResult(m);return}
+  if(m.t==='chat'){chatShow(m.id,m.name,m.i,false);return}
   if(m.t==='fehler'){if(m.bleib)toast(`<b>${esc(m.text)}</b>`);else{net.err=m.text;oMsg(m.text)}}
 }
 function netStart(m){
@@ -2472,7 +2526,7 @@ function netStart(m){
   Object.assign(st,{qi:R.lv,L:aiAt(q.x),oppSkin:'blau',oppAnim:'std',oppPin:'std',oppName:other.join(' + ')});
   setLineup(line);reset();
   for(const mm of mal){
-    const x=info[mm.i];mm.nm=x.bot?'Bot':x.id===net.me?'':x.name;
+    const x=info[mm.i];mm.nm=x.bot?'Bot':x.id===net.me?'':x.name;mm.pid=x.bot?0:x.id;mm.say='';
     // the plain red skin on the other team is shown blue, so the teams look different
     if(!x.bot){setPin(mm,PN[x.pin]?x.pin:'std');mm.skin=x.id===net.me?save.skin:(SK[x.skin]||wkGet(x.skin))&&!(x.skin==='rot'&&!mm.k)?x.skin:mm.k?'rot':'blau'}
     else{setPin(mm,'std');mm.skin=mm.k?'orange':'hellblau'}
@@ -2482,7 +2536,7 @@ function netStart(m){
   scorer=1-netK(m.seed%2);
   phase='count';st.cd=3;
   for(const k in screens)screens[k].hidden=true;
-  menu.hidden=true;end.hidden=true;pauseBtn.hidden=false;
+  menu.hidden=true;end.hidden=true;pauseBtn.hidden=false;$('chatBtn').hidden=false;chatOpen(false);
 }
 const netLeadOf=k=>net.game.lead[netK(k)]===net.me;
 function netServe(){if(net&&net.game)net.game.auth=netLeadOf(puck.y>HALF?1:0)}
@@ -2592,6 +2646,8 @@ function renderRaum(){
     if(bots)h+=`<p class="lbl">Stärke der Bots</p><div class="seg" id="rLv">${QUICK.map((q,i)=>`<button data-l="${i}" aria-pressed="${R.lv===i}">${q.name}</button>`).join('')}</div>`;
     h+=`<p class="lbl">Spiel-Ende</p><div class="seg ends" id="rEnd"></div>`;
   }else h+=`<p class="hint">Spiel-Ende: ${R.time?R.time+' Minuten':R.target+' Tore'}${bots?' · Bots: '+QUICK[R.lv].name:''}</p>`;
+  h+=`<p class="lbl">Schnell-Chat</p><div class="chatrow">${CHAT.map((c,i)=>`<button data-chat="${i}">${c}</button>`).join('')}</div>`;
+  if(net.chat&&net.chat.length)h+=`<div class="chatlog" aria-live="polite">${net.chat.map(x=>`<p><b>${esc(x.name)}:</b> ${esc(x.txt)}</p>`).join('')}</div>`;
   $('rBody').innerHTML=h;
   if(host){const e=$('rEnd');fillEnd(e);for(const b of e.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.m?+b.dataset.m===R.time:!R.time&&+b.dataset.t===R.target))}
   const full=R.slots.every(Boolean),humans=R.slots.filter(x=>x&&!x.bot).length,go=$('rGo');
@@ -3194,6 +3250,7 @@ function reset(){
 }
 function show(name){
   if(name!=='online')stopSearch();
+  $('chatBtn').hidden=true;chatOpen(false);
   setTimeout(invBar,0);
   setLineup(['touch','touch']);reset();phase='start';setPin(mal[0],'std');mal[0].skin='blau';
   menu.hidden=true;end.hidden=true;pauseBtn.hidden=true;
@@ -3285,6 +3342,7 @@ $('oBody').addEventListener('click',e=>{
 $('oBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='oCode')$('oJoin').click()});
 $('rLeave').addEventListener('click',()=>{netClose();show('online')});
 $('rBody').addEventListener('click',e=>{
+  {const c=e.target.closest('[data-chat]');if(c){chatSend(+c.dataset.chat);return}}
   const t=e.target.closest('button');if(!t||!net)return;
   if(t.dataset.sit)netSend({t:'platz',s:+t.dataset.sit});
   else if(t.dataset.bot)netSend({t:'bot',s:+t.dataset.bot});
@@ -3419,7 +3477,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='1dcab8ee5846';
+const VERSION='8b3e21c1600f';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
