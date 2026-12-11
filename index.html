@@ -98,7 +98,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .buyL:disabled{background:#2c333d;color:var(--soft)}
 .hint{margin:0;color:var(--soft);font-size:14px;padding:2px 4px 4px}
 /* shop */
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 14px 0;flex:none}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:6px;padding:10px 14px 0;flex:none}
 .tabs button{height:42px;border-radius:12px;border:1px solid var(--line);background:#252b33;font-weight:700}
 .tabs button[aria-pressed=true]{background:var(--ink);color:#121519;border-color:var(--ink)}
 .prev{display:grid;gap:8px;padding:10px 14px 4px;flex:none}
@@ -117,6 +117,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .item small .gem{width:13px;height:12px}
 .item.is-own small{color:#7ee2a8}
 .item.is-on small{color:var(--gold);font-weight:700}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
+.stat span{display:inline-flex;align-items:center;gap:4px}
+.stat i{font-style:normal;letter-spacing:1px;color:var(--gold)}
+.pinbox{width:62px;height:62px;display:grid;place-items:center}
 .sw{width:54px;height:54px;border-radius:50%;border:3px solid #3a424e;margin:1px}
 /* achievements */
 .ach{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:#252b33}
@@ -169,7 +173,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div class="screen" id="shop" hidden>
   <div class="panel" role="dialog" aria-labelledby="st">
     <header><button class="chip" data-back>‹ Zurück</button><h2 id="st">Shop</h2><span class="gems" data-gems></span></header>
-    <div class="tabs" id="sTabs"><button data-t="skin">Skins</button><button data-t="anim">Tor-Animationen</button></div>
+    <div class="tabs" id="sTabs"><button data-t="skin">Skins</button><button data-t="pin">Pins</button><button data-t="anim">Tor-Animationen</button></div>
     <div class="prev"><canvas id="sPrev" aria-hidden="true"></canvas><div class="pbar"><div><b id="sName"></b><small id="sInfo"></small></div><button id="sAct"></button></div></div>
     <div class="scroll"><div class="grid" id="sGrid"></div></div>
   </div>
@@ -283,6 +287,17 @@ const SKINS=[
   {id:'blau',name:'Klassik Blau',hidden:true,p:P.plain('#2563eb','#1a44a8')},
 ];
 const SK=Object.fromEntries(SKINS.map(x=>[x.id,x]));
+// pins: the mallet itself. r = size, pow = extra power on a strike, spd = top speed; g/k/t are the 1–5 bars in the shop
+const PINS=[
+  {id:'std',name:'Standard',price:0,r:34,pow:1,spd:1,g:3,k:3,t:3,desc:'Der Klassiker, alles ausgeglichen.'},
+  {id:'flitzer',name:'Flitzer',price:80,r:29,pow:1,spd:1.35,g:1,k:3,t:5,desc:'Klein und blitzschnell.'},
+  {id:'kraft',name:'Kraftprotz',price:120,r:34,pow:1.2,spd:.95,g:3,k:4,t:3,desc:'Schießt deutlich härter.'},
+  {id:'mauer',name:'Mauer',price:150,r:43,pow:.9,spd:.85,g:5,k:2,t:2,desc:'Riesig, da kommt kaum etwas vorbei.'},
+  {id:'rakete',name:'Rakete',price:250,r:31,pow:1.35,spd:1.2,g:2,k:5,t:4,desc:'Harte Schüsse mit Feuerschweif.'},
+  {id:'magnet',name:'Magnet',price:300,r:34,pow:1.05,spd:1,mag:1,g:3,k:3,t:3,desc:'Zieht langsame Pucks in deiner Hälfte an.'},
+  {id:'titan',name:'Titan',ach:'gold',r:40,pow:1.3,spd:1.1,g:4,k:5,t:4,desc:'Groß, stark und schnell.'},
+];
+const PN=Object.fromEntries(PINS.map(x=>[x.id,x]));
 
 const discCache=new Map();
 function discImg(id,k){
@@ -295,17 +310,20 @@ function discImg(id,k){
   if(discCache.size>90)discCache.clear();
   discCache.set(key,im);return im;
 }
-function drawMalletAt(c,x,y,id,k,t){
-  const sk=SK[id]||SK.rot,R=RM+2;
-  c.fillStyle='rgba(16,24,32,.2)';dot(c,x+3,y+5,RM);
-  c.save();c.translate(x,y);if(sk.spin)c.rotate((t||0)*sk.spin);
-  c.drawImage(discImg(sk.id,k),-R,-R,2*R,2*R);c.restore();
+// r: the pin's radius (pins come in different sizes); the skin is scaled to fit
+function drawMalletAt(c,x,y,id,k,t,r=RM){
+  const sk=SK[id]||SK.rot,R=RM+2,z=r/RM;
+  c.save();c.translate(x,y);c.scale(z,z);
+  c.fillStyle='rgba(16,24,32,.2)';dot(c,3,5,RM);
+  c.save();if(sk.spin)c.rotate((t||0)*sk.spin);
+  c.drawImage(discImg(sk.id,k*z),-R,-R,2*R,2*R);c.restore();
   // the same light on every skin, so they all look like real mallets
-  c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=3;c.beginPath();c.arc(x,y,RM*.69,0,TAU);c.stroke();
-  const g=c.createRadialGradient(x-RM*.16,y-RM*.18,1,x,y,RM*.5);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');
-  c.fillStyle=g;dot(c,x,y,RM*.5);
-  c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=2.5;c.beginPath();c.arc(x,y,RM-4,Math.PI*1.1,Math.PI*1.45);c.stroke();
-  c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1.5;c.beginPath();c.arc(x,y,RM-.75,0,TAU);c.stroke();
+  c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=3;c.beginPath();c.arc(0,0,RM*.69,0,TAU);c.stroke();
+  const g=c.createRadialGradient(-RM*.16,-RM*.18,1,0,0,RM*.5);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');
+  c.fillStyle=g;dot(c,0,0,RM*.5);
+  c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=2.5;c.beginPath();c.arc(0,0,RM-4,Math.PI*1.1,Math.PI*1.45);c.stroke();
+  c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1.5;c.beginPath();c.arc(0,0,RM-.75,0,TAU);c.stroke();
+  c.restore();
 }
 function paintMallet(el,id,css){
   const r=Math.min(window.devicePixelRatio||1,3),n=Math.round(css*r);
@@ -447,11 +465,11 @@ const AIP=[
 function aiAt(x){x=clamp(x,0,4);const i=Math.min(3,Math.floor(x)),t=x-i,o={};for(const k in AIP[i])o[k]=lerp(AIP[i][k],AIP[i+1][k],t);return o}
 const QUICK=[{name:'Leicht',x:1,gems:5},{name:'Mittel',x:2,gems:10},{name:'Schwer',x:3,gems:20}];
 const LEAGUES=[
-  {name:'Bronze-Liga',col:'#e0965a',cost:0,win:10,opp:[['Flocke',.5,'blau'],['Kufen-Kalle',.9,'zucker'],['Bande-Berta',1.3,'punkte'],['Eis-Erik',1.7,'ziel','welle']]},
-  {name:'Silber-Liga',col:'#c9d1dc',cost:60,win:20,opp:[['Schlittschuh-Sam',2,'zebra'],['Turbo-Tina',2.2,'ozean'],['Puck-Paule',2.4,'melone','konfetti'],['Kapitänin Kira',2.6,'flagge','sterne']]},
-  {name:'Gold-Liga',col:'#ffd34d',cost:150,win:30,opp:[['Nebel-Nils',2.8,'tarn'],['Blitz-Bella',3,'sonne','gewitter'],['Doktor Hypno',3.15,'hypno','pixel'],['Goldene Greta',3.3,'gold','feuerwerk']]},
-  {name:'Diamant-Liga',col:'#7fdcf5',cost:300,win:50,opp:[['Neon-Ned',3.4,'neon','welle'],['Galaxie-Gabi',3.55,'galaxie','supernova'],['Regenbogen-Rex',3.7,'regenbogen','regenbogen'],['Der Eiskönig',3.85,'eis','schnee']]},
-].map((L,li)=>({...L,opp:L.opp.map(([name,x,skin,anim],oi)=>({id:`l${li}o${oi}`,li,oi,name,x,skin,anim:anim||'std'}))}));
+  {name:'Bronze-Liga',col:'#e0965a',cost:0,win:10,opp:[['Flocke',.5,'blau'],['Kufen-Kalle',.9,'zucker'],['Bande-Berta',1.3,'punkte',0,'mauer'],['Eis-Erik',1.7,'ziel','welle']]},
+  {name:'Silber-Liga',col:'#c9d1dc',cost:60,win:20,opp:[['Schlittschuh-Sam',2,'zebra',0,'flitzer'],['Turbo-Tina',2.2,'ozean'],['Puck-Paule',2.4,'melone','konfetti'],['Kapitänin Kira',2.5,'flagge','sterne','kraft']]},
+  {name:'Gold-Liga',col:'#ffd34d',cost:150,win:30,opp:[['Nebel-Nils',2.8,'tarn',0,'mauer'],['Blitz-Bella',3,'sonne','gewitter','flitzer'],['Doktor Hypno',3.1,'hypno','pixel','magnet'],['Goldene Greta',3.2,'gold','feuerwerk','rakete']]},
+  {name:'Diamant-Liga',col:'#7fdcf5',cost:300,win:50,opp:[['Neon-Ned',3.3,'neon','welle','kraft'],['Galaxie-Gabi',3.45,'galaxie','supernova','magnet'],['Regenbogen-Rex',3.6,'regenbogen','regenbogen','rakete'],['Der Eiskönig',3.75,'eis','schnee','titan']]},
+].map((L,li)=>({...L,opp:L.opp.map(([name,x,skin,anim,pin],oi)=>({id:`l${li}o${oi}`,li,oi,name,x,skin,anim:anim||'std',pin:pin||'std'}))}));
 const OPPS=LEAGUES.flatMap(L=>L.opp);
 const beaten=li=>LEAGUES[li].opp.filter(o=>save.beat[o.id]).length;
 const stars=x=>{const n=clamp(Math.round(x*1.25),1,5);return '★'.repeat(n)+'☆'.repeat(5-n)};
@@ -468,14 +486,15 @@ const ACH=[
   {id:'sammler',name:'Sammler',desc:'Besitz 8 Skins.',goal:8,val:()=>save.skins.length,gems:80},
   {id:'bronze',name:'Bronze-Meister',desc:'Besieg alle Gegner der Bronze-Liga.',goal:4,val:()=>beaten(0),gems:40},
   {id:'silber',name:'Silber-Meister',desc:'Besieg alle Gegner der Silber-Liga.',goal:4,val:()=>beaten(1),skin:'champ'},
-  {id:'gold',name:'Gold-Meister',desc:'Besieg alle Gegner der Gold-Liga.',goal:4,val:()=>beaten(2),anim:'supernova'},
+  {id:'pins3',name:'Pin-Sammler',desc:'Besitz 3 Pins.',goal:3,val:()=>save.pins.length,gems:40},
+  {id:'gold',name:'Gold-Meister',desc:'Besieg alle Gegner der Gold-Liga.',goal:4,val:()=>beaten(2),anim:'supernova',pin:'titan'},
   {id:'diamant',name:'Diamant-Meister',desc:'Besieg alle Gegner der Diamant-Liga.',goal:4,val:()=>beaten(3),skin:'diamant',anim:'loch'},
 ];
 const ACHM=Object.fromEntries(ACH.map(a=>[a.id,a]));
-const rewardHTML=a=>[a.gems&&`+${a.gems} ${GEM}`,a.skin&&`Skin „${SK[a.skin].name}“`,a.anim&&`Tor-Animation „${AN[a.anim].name}“`].filter(Boolean).join(' + ');
+const rewardHTML=a=>[a.gems&&`+${a.gems} ${GEM}`,a.skin&&`Skin „${SK[a.skin].name}“`,a.anim&&`Tor-Animation „${AN[a.anim].name}“`,a.pin&&`Pin „${PN[a.pin].name}“`].filter(Boolean).join(' + ');
 
 /* ---------- saved progress (stays on this device) ---------- */
-function defSave(){return{v:1,gems:0,skins:['rot'],skin:'rot',anims:['std'],anim:'std',open:LEAGUES.map((_,i)=>i===0),beat:{},ach:{},
+function defSave(){return{v:1,gems:0,skins:['rot'],skin:'rot',anims:['std'],anim:'std',pins:['std'],pin:'std',open:LEAGUES.map((_,i)=>i===0),beat:{},ach:{},
   st:{goals:0,wins:0,games:0,two:0,shut:0,comeback:0,schwer:0,buys:0},target:7,sound:true}}
 function fix(d){
   const s2=defSave();if(!d||typeof d!=='object')return s2;
@@ -484,6 +503,8 @@ function fix(d){
   if(s2.skins.includes(d.skin))s2.skin=d.skin;
   if(Array.isArray(d.anims))s2.anims=[...new Set(['std',...d.anims.filter(id=>AN[id])])];
   if(s2.anims.includes(d.anim))s2.anim=d.anim;
+  if(Array.isArray(d.pins))s2.pins=[...new Set(['std',...d.pins.filter(id=>PN[id])])];
+  if(s2.pins.includes(d.pin))s2.pin=d.pin;
   if(Array.isArray(d.open))s2.open=LEAGUES.map((_,i)=>i===0||d.open[i]===true);
   if(d.beat&&typeof d.beat==='object')for(const o of OPPS)if(d.beat[o.id]===true)s2.beat[o.id]=true;
   if(d.ach&&typeof d.ach==='object')for(const a of ACH)if(d.ach[a.id]===true)s2.ach[a.id]=true;
@@ -496,10 +517,11 @@ let save=defSave();
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 
 /* ---------- game state ---------- */
-let st={score:[0,0],mode:'two',ai:false,qi:1,li:0,oi:0,L:aiAt(2),oppSkin:'blau',oppAnim:'std',oppName:'',deficit:0};
-const puck={x:W/2,y:HALF,vx:0,vy:0,on:true};
+let st={score:[0,0],mode:'two',ai:false,qi:1,li:0,oi:0,L:aiAt(2),oppSkin:'blau',oppAnim:'std',oppPin:'std',oppName:'',deficit:0};
+const puck={x:W/2,y:HALF,vx:0,vy:0,on:true,pow:1,fire:0};
 // mode: 'hand' (a finger moves it), 'free' (let go, slides and stops), 'home' (glides back after a goal), 'ai' (the computer moves it)
-const mal=[0,1].map(k=>({k,x:W/2,y:home[k],tx:W/2,ty:home[k],ptx:W/2,pty:home[k],sx:W/2,sy:home[k],lx:W/2,ly:home[k],vx:0,vy:0,svx:0,svy:0,id:null,max:0,mode:'free'}));
+const mal=[0,1].map(k=>({k,x:W/2,y:home[k],tx:W/2,ty:home[k],ptx:W/2,pty:home[k],sx:W/2,sy:home[k],lx:W/2,ly:home[k],vx:0,vy:0,svx:0,svy:0,id:null,max:0,mode:'free',r:RM,pow:1,spd:1,mag:false,pin:'std'}));
+function setPin(m,id){const p=PN[id]||PN.std;Object.assign(m,{pin:p.id,r:p.r,pow:p.pow,spd:p.spd,mag:!!p.mag})}
 const bot={t:0,aT:0,gx:null};
 let phase='start',before='ready',msgT=0,scorer=0,flash=[0,0],sndT=0,last=0,ac=null;
 
@@ -575,7 +597,7 @@ function snd(kind,v){
 /* ---------- physics ---------- */
 // puck against a mallet; a let-go mallet is heavier than the puck but can be pushed
 function hitM(m){
-  const R=RM+RP,dx=puck.x-m.x,dy=puck.y-m.y,d=Math.hypot(dx,dy);
+  const R=m.r+RP,dx=puck.x-m.x,dy=puck.y-m.y,d=Math.hypot(dx,dy);
   if(d>=R||d<1e-6)return 0;
   const nx=dx/d,ny=dy/d;
   puck.x=m.x+nx*R;puck.y=m.y+ny*R;
@@ -584,8 +606,12 @@ function hitM(m){
   const imp=-vn,e=.3+.45*Math.min(1,imp/1800); // soft taps bounce off softly, hard hits keep more speed
   const im=m.mode==='free'?.25:0,j=(1+e)*imp/(1+im);
   const vt=rvx*-ny+rvy*nx; // a little grip along the edge of the mallet
-  puck.vx+=j*nx+.08*vt*ny;puck.vy+=j*ny-.08*vt*nx;
+  // a strong pin adds speed when it is pushed into the puck, a weak one takes some away
+  const push=Math.max(0,m.vx*nx+m.vy*ny),extra=im?0:(m.pow-1)*(1+e)*push;
+  puck.vx+=(j+extra)*nx+.08*vt*ny;puck.vy+=(j+extra)*ny-.08*vt*nx;
   m.vx-=j*im*nx;m.vy-=j*im*ny;
+  puck.pow=Math.max(1,m.pow);
+  if(m.pow>=1.3&&push>450)puck.fire=.5;
   return imp;
 }
 function hitPost(cx,cy){
@@ -597,28 +623,33 @@ function hitPost(cx,cy){
   return 0;
 }
 function clampM(m,k){
-  m.x=clamp(m.x,RM,W-RM);
-  m.y=k?clamp(m.y,HALF+RM,H-RM):clamp(m.y,RM,HALF-RM);
+  m.x=clamp(m.x,m.r,W-m.r);
+  m.y=k?clamp(m.y,HALF+m.r,H-m.r):clamp(m.y,m.r,HALF-m.r);
 }
 function moveM(m,h,f){
   if(m.mode==='free'){
     m.x+=m.vx*h;m.y+=m.vy*h;
-    const y0=m.k?HALF+RM:RM,y1=m.k?H-RM:HALF-RM;
-    if(m.x<RM){m.x=RM;m.vx=Math.abs(m.vx)*.35}else if(m.x>W-RM){m.x=W-RM;m.vx=-Math.abs(m.vx)*.35}
+    const r=m.r,y0=m.k?HALF+r:r,y1=m.k?H-r:HALF-r;
+    if(m.x<r){m.x=r;m.vx=Math.abs(m.vx)*.35}else if(m.x>W-r){m.x=W-r;m.vx=-Math.abs(m.vx)*.35}
     if(m.y<y0){m.y=y0;m.vy=Math.abs(m.vy)*.35}else if(m.y>y1){m.y=y1;m.vy=-Math.abs(m.vy)*.35}
     return;
   }
   // follow the target, spread evenly over the frame so the speed matches the finger
   let dx=lerp(m.sx,m.tx,f)-m.x,dy=lerp(m.sy,m.ty,f)-m.y;
-  const d=Math.hypot(dx,dy),mx=(m.max||MAXM)*h;
+  const d=Math.hypot(dx,dy),mx=(m.max||MAXM*m.spd)*h;
   if(d>mx){dx*=mx/d;dy*=mx/d}
   m.x+=dx;m.y+=dy;m.vx=dx/h;m.vy=dy/h;
 }
 function physics(h){
   puck.x+=puck.vx*h;puck.y+=puck.vy*h;
+  // magnet pin: pulls a slow puck in its own half towards itself
+  for(const m of mal)if(m.mag&&(m.k?puck.y>HALF:puck.y<HALF)){
+    const dx=m.x-puck.x,dy=m.y-puck.y,d=Math.hypot(dx,dy);
+    if(d<170&&d>m.r+RP+1&&Math.hypot(puck.vx,puck.vy)<450){const a=1100*(1-d/170)*h;puck.vx+=dx/d*a;puck.vy+=dy/d*a}
+  }
   for(const m of mal){const v=hitM(m);if(v>40)snd('hit',v)}
-  const sp=Math.hypot(puck.vx,puck.vy);
-  if(sp>MAXP){puck.vx*=MAXP/sp;puck.vy*=MAXP/sp}
+  const sp=Math.hypot(puck.vx,puck.vy),cap=MAXP*puck.pow;
+  if(sp>cap){puck.vx*=cap/sp;puck.vy*=cap/sp}
   if(puck.x<RP){puck.x=RP;if(puck.vx<0){puck.vx*=-EW;puck.vy*=.98;snd('wall',puck.vx)}}
   if(puck.x>W-RP){puck.x=W-RP;if(puck.vx>0){puck.vx*=-EW;puck.vy*=.98;snd('wall',-puck.vx)}}
   for(const y of [0,H])for(const x of [W/2-GW/2,W/2+GW/2]){const v=hitPost(x,y);if(v>40)snd('wall',v)}
@@ -631,7 +662,7 @@ function physics(h){
   if(puck.y<-RP){goal(1);return}
   if(puck.y>H+RP){goal(0);return}
   mal.forEach((m,k)=>{
-    const dx=m.x-puck.x,dy=m.y-puck.y,d=Math.hypot(dx,dy),R=RM+RP;
+    const dx=m.x-puck.x,dy=m.y-puck.y,d=Math.hypot(dx,dy),R=m.r+RP;
     if(d<R&&d>1e-6){m.x=puck.x+dx/d*R;m.y=puck.y+dy/d*R;clampM(m,k)}
   });
 }
@@ -649,7 +680,7 @@ function goal(k){
 }
 function serve(){
   const c=1-scorer;
-  Object.assign(puck,{x:W/2,y:c?HALF+HALF/2:HALF/2,vx:0,vy:0,on:true});
+  Object.assign(puck,{x:W/2,y:c?HALF+HALF/2:HALF/2,vx:0,vy:0,on:true,pow:1,fire:0});
   mal.forEach((m,i)=>{
     Object.assign(m,{vx:0,vy:0,max:0,ptx:m.x,pty:m.y,tx:m.x,ty:m.y});
     m.mode=st.ai&&i===0?'ai':m.id!=null?'hand':'free';
@@ -673,7 +704,7 @@ function segDist(px,py,ax,ay,bx,by){
   const vx=bx-ax,vy=by-ay,l=vx*vx+vy*vy||1,t=clamp(((px-ax)*vx+(py-ay)*vy)/l,0,1);
   return Math.hypot(px-ax-vx*t,py-ay-vy*t);
 }
-function aimTo(x,y,v){const m=mal[0];m.tx=clamp(x,RM,W-RM);m.ty=clamp(y,RM,HALF-RM);m.max=v}
+function aimTo(x,y,v){const m=mal[0];m.tx=clamp(x,m.r,W-m.r);m.ty=clamp(y,m.r,HALF-m.r);m.max=v}
 function think(dt){
   const L=st.L,m=mal[0];
   if((bot.t-=dt)>0)return;
@@ -687,15 +718,15 @@ function think(dt){
     }
     let dx=puck.x-bot.gx,dy=puck.y-(H+40);
     const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
-    const R=RM+RP+6,bx=puck.x+dx*R,by=puck.y+dy*R;
+    const R=m.r+RP+6,bx=puck.x+dx*R,by=puck.y+dy*R;
     const lined=m.y<puck.y-8&&Math.abs((m.x-puck.x)*dy-(m.y-puck.y)*dx)<12;
     if(lined||Math.hypot(m.x-bx,m.y-by)<16||bot.aT>.9){
       aimTo(puck.x-dx*70,puck.y-dy*70,L.strike);bot.aT=0;bot.gx=null;
     }else{
       bot.aT+=iv;
-      if(segDist(puck.x,puck.y,m.x,m.y,bx,by)<RM+RP+4){
+      if(segDist(puck.x,puck.y,m.x,m.y,bx,by)<m.r+RP+4){
         const side=m.x<puck.x?-1:1;
-        aimTo(puck.x+side*(RM+RP+14),puck.y-24,L.max);
+        aimTo(puck.x+side*(m.r+RP+14),puck.y-24,L.max);
       }else aimTo(bx,by,L.max);
     }
   }else{
@@ -721,6 +752,7 @@ function step(dt){
   // air table: the puck loses a little speed all the time, slow pucks a bit more
   const sp=Math.hypot(puck.vx,puck.vy);
   if(sp>0){const ns=Math.max(0,sp*Math.exp(-.42*dt)-14*dt);puck.vx*=ns/sp;puck.vy*=ns/sp}
+  if(puck.fire>0&&puck.on){puck.fire-=dt;for(let i=0;i<2;i++)addP(fx,{x:puck.x+rnd(-6,6),y:puck.y+rnd(-6,6),vx:rnd(-40,40),vy:rnd(-40,40),drag:3,size:rnd(3,6),life:rnd(.25,.45),col:pick(['#ff5a00','#ffb02e','#ffe066'])})}
   if(phase==='goal'&&(msgT-=dt)<=0)serve();
   flash=flash.map(v=>Math.max(0,v-dt*1.1));
 }
@@ -779,8 +811,12 @@ function draw(gt){
     }
   }
   if(st.ai&&phase!=='start')say(st.oppName,0,110,18,700,COL[0],.6);
+  if(phase!=='start')for(const m of mal)if(m.mag){
+    ctx.save();ctx.strokeStyle='rgba(70,130,255,.28)';ctx.lineWidth=2;ctx.setLineDash([5,7]);ctx.lineDashOffset=-gt*20;
+    ctx.beginPath();ctx.arc(m.x,m.y,m.r+16+3*Math.sin(gt*5),0,TAU);ctx.stroke();ctx.restore();
+  }
   if(puck.on)drawPuck();
-  mal.forEach((m,k)=>drawMalletAt(ctx,m.x,m.y,skinOf(k),s*dpr,gt));
+  mal.forEach((m,k)=>drawMalletAt(ctx,m.x,m.y,skinOf(k),s*dpr,gt,m.r));
 }
 function loop(t){
   const dt=Math.min(.033,last?(t-last)/1000:.016);last=t;
@@ -793,8 +829,8 @@ function loop(t){
 /* ---------- input ---------- */
 function aim(m,k,e){
   const p=toWorld(e.clientX,e.clientY);
-  m.tx=clamp(p.x,RM,W-RM);
-  m.ty=k?clamp(p.y,HALF+RM,H-RM):clamp(p.y,RM,HALF-RM);
+  m.tx=clamp(p.x,m.r,W-m.r);
+  m.ty=k?clamp(p.y,HALF+m.r,H-m.r):clamp(p.y,m.r,HALF-m.r);
 }
 cv.addEventListener('pointerdown',e=>{
   e.preventDefault();
@@ -835,6 +871,7 @@ function checkAch(){
     if(a.gems)save.gems+=a.gems;
     if(a.skin&&!save.skins.includes(a.skin))save.skins.push(a.skin);
     if(a.anim&&!save.anims.includes(a.anim))save.anims.push(a.anim);
+    if(a.pin&&!save.pins.includes(a.pin))save.pins.push(a.pin);
     toast(`<b>Erfolg: ${a.name}</b><span>${rewardHTML(a)}</span>`,'ach');
   }
   if(any){store();checkAch()}
@@ -867,7 +904,7 @@ function renderLiga(){
         const done=!!save.beat[o.id],can=oi===0||!!save.beat[L.opp[oi-1].id],next=can&&!done&&!nextSet;
         if(next)nextSet=true;
         h+=`<button class="opp${done?' done':''}${next?' next':''}" data-l="${li}" data-o="${oi}"${can?'':' disabled'}><canvas data-skin="${o.skin}"></canvas>`+
-          `<span class="on"><b>${o.name}</b><small aria-label="Stärke">${stars(o.x)}</small></span><span class="os">${done?'✓ Besiegt':can?'Spielen ›':'gesperrt'}</span></button>`;
+          `<span class="on"><b>${o.name}</b><small><span aria-label="Stärke">${stars(o.x)}</span>${o.pin!=='std'?` · Pin: ${PN[o.pin].name}`:''}</small></span><span class="os">${done?'✓ Besiegt':can?'Spielen ›':'gesperrt'}</span></button>`;
       });
       if(!nextSet&&n===4)h+=`<p class="hint">Alle besiegt! Du kannst jeden Gegner nochmal fordern.</p>`;
     }else if(li===0||beaten(li-1)===4){
@@ -880,24 +917,33 @@ function renderLiga(){
   $('ligaList').querySelectorAll('canvas[data-skin]').forEach(el=>paintMallet(el,el.dataset.skin,44));
 }
 let shopTab='skin',shopSel=null,pT=0,pLast='';
-function itemState(it,isSkin){
-  const own=(isSkin?save.skins:save.anims).includes(it.id),on=(isSkin?save.skin:save.anim)===it.id;
+const SHOP={
+  skin:{list:()=>SKINS.filter(x=>!x.hidden),map:SK,own:'skins',cur:'skin',what:'Dein Schläger-Look'},
+  pin:{list:()=>PINS,map:PN,own:'pins',cur:'pin',what:''},
+  anim:{list:()=>ANIMS,map:AN,own:'anims',cur:'anim',what:'Spielt, wenn du ein Tor schießt'}};
+function itemState(it,tab){
+  const T2=SHOP[tab],own=save[T2.own].includes(it.id),on=save[T2.cur]===it.id;
   return on?'on':own?'own':it.ach?'ach':'buy';
 }
+const bars=n=>'●'.repeat(n)+'○'.repeat(5-n);
+const pinStats=p=>`<span class="stat"><span>Größe <i>${bars(p.g)}</i></span><span>Kraft <i>${bars(p.k)}</i></span><span>Tempo <i>${bars(p.t)}</i></span></span>`;
 function renderShop(){
   syncGems();
-  const isSkin=shopTab==='skin',list=isSkin?SKINS.filter(x=>!x.hidden):ANIMS;
+  const T2=SHOP[shopTab],list=T2.list();
   for(const b of $('sTabs').children)b.setAttribute('aria-pressed',String(b.dataset.t===shopTab));
-  if(!list.some(x=>x.id===shopSel))shopSel=isSkin?save.skin:save.anim;
+  if(!list.some(x=>x.id===shopSel))shopSel=save[T2.cur];
   $('sGrid').innerHTML=list.map(it=>{
-    const stt=itemState(it,isSkin),lab={on:'Ausgewählt',own:'Gehört dir',ach:'🏆 Erfolg',buy:`${it.price} ${GEM}`}[stt];
-    const pic=isSkin?`<canvas data-skin="${it.id}"></canvas>`:`<span class="sw" style="background:conic-gradient(${[...it.cols,it.cols[0]].join(',')})"></span>`;
+    const stt=itemState(it,shopTab),lab={on:'Ausgewählt',own:'Gehört dir',ach:'🏆 Erfolg',buy:`${it.price} ${GEM}`}[stt];
+    const pic=shopTab==='skin'?`<canvas data-skin="${it.id}" data-css="56"></canvas>`:
+      shopTab==='pin'?`<span class="pinbox"><canvas data-skin="${save.skin}" data-css="${Math.round(56*it.r/43)}"></canvas></span>`:
+      `<span class="sw" style="background:conic-gradient(${[...it.cols,it.cols[0]].join(',')})"></span>`;
     return `<button class="item is-${stt}" data-id="${it.id}" aria-pressed="${it.id===shopSel}">${pic}<b>${it.name}</b><small>${lab}</small></button>`;
   }).join('');
-  $('sGrid').querySelectorAll('canvas[data-skin]').forEach(el=>paintMallet(el,el.dataset.skin,56));
-  const it=(isSkin?SK:AN)[shopSel],stt=itemState(it,isSkin),act=$('sAct');
+  $('sGrid').querySelectorAll('canvas[data-skin]').forEach(el=>paintMallet(el,el.dataset.skin,+el.dataset.css));
+  const it=T2.map[shopSel],stt=itemState(it,shopTab),act=$('sAct');
   $('sName').textContent=it.name;
-  $('sInfo').textContent=stt==='ach'?`Belohnung für den Erfolg „${ACHM[it.ach].name}“: ${ACHM[it.ach].desc}`:isSkin?'Dein Schläger':'Spielt, wenn du ein Tor schießt';
+  $('sInfo').innerHTML=stt==='ach'?`Belohnung für den Erfolg „${ACHM[it.ach].name}“: ${ACHM[it.ach].desc}`+(shopTab==='pin'?pinStats(it):''):
+    shopTab==='pin'?`${it.desc}${pinStats(it)}`:T2.what;
   act.disabled=stt==='on'||stt==='ach'||(stt==='buy'&&save.gems<it.price);
   act.innerHTML=stt==='on'?'Ausgewählt ✓':stt==='own'?'Auswählen':stt==='ach'?'🏆 Erfolg':save.gems>=it.price?`Kaufen: ${it.price} ${GEM}`:`Dir fehlen ${it.price-save.gems} ${GEM}`;
 }
@@ -908,12 +954,19 @@ function drawPreview(dt,gt){
   if(el.width!==pw||el.height!==ph){el.width=pw;el.height=ph}
   const c=el.getContext('2d');
   c.setTransform(1,0,0,1,0,0);
-  if(shopTab==='skin'){
+  if(shopTab!=='anim'){
     c.fillStyle='#f3f7fa';c.fillRect(0,0,pw,ph);
-    const k=ph*.6/(2*RM),hw=pw/2/k,hh=ph/2/k;
+    const pin=shopTab==='pin'?PN[shopSel]:null,k=ph*(pin?.42:.6)/(2*RM),hw=pw/2/k,hh=ph/2/k;
     c.setTransform(k,0,0,k,pw/2,ph/2);c.fillStyle='#cfdbe6';
     for(let y=-Math.ceil(hh/25)*25+12.5;y<hh;y+=25)for(let x=-Math.ceil(hw/25)*25+12.5;x<hw;x+=25)dot(c,x,y,1.6);
-    drawMalletAt(c,0,0,shopSel,k,gt);
+    if(pin){
+      // the pin next to a puck, so you can see how big it is
+      const px=pin.r+RP+40;
+      c.fillStyle='rgba(16,24,32,.22)';dot(c,px+2,4,RP);c.fillStyle='#16181c';dot(c,px,0,RP);
+      c.strokeStyle='#3a404a';c.lineWidth=2;c.beginPath();c.arc(px,0,RP*.68,0,TAU);c.stroke();
+      if(pin.mag){c.strokeStyle='rgba(70,130,255,.35)';c.lineWidth=2;c.setLineDash([5,7]);c.lineDashOffset=-gt*20;c.beginPath();c.arc(-20,0,pin.r+16+3*Math.sin(gt*5),0,TAU);c.stroke();c.setLineDash([])}
+      drawMalletAt(c,-20,0,save.skin,k,gt,pin.r);
+    }else drawMalletAt(c,0,0,shopSel,k,gt);
   }else{
     c.fillStyle='#1d2229';c.fillRect(0,0,pw,ph);
     const ps=Math.min(pw/(W+2*RAIL),ph/360);
@@ -938,21 +991,23 @@ function renderErf(){
 const RENDER={home:renderHome,liga:renderLiga,shop:renderShop,erf:renderErf};
 function reset(){
   st.score=[0,0];st.deficit=0;scorer=0;flash=[0,0];fx.p=[];fx.e=[];
-  Object.assign(puck,{x:W/2,y:HALF,vx:0,vy:0,on:true});
+  Object.assign(puck,{x:W/2,y:HALF,vx:0,vy:0,on:true,pow:1,fire:0});
   mal.forEach((m,k)=>Object.assign(m,{x:W/2,y:home[k],tx:W/2,ty:home[k],ptx:W/2,pty:home[k],sx:W/2,sy:home[k],lx:W/2,ly:home[k],
     vx:0,vy:0,svx:0,svy:0,id:null,max:0,mode:st.ai&&k===0?'ai':'free'}));
+  // your pin is red; the computer brings its own; two players both use your pin so it stays fair
+  setPin(mal[1],save.pin);setPin(mal[0],st.mode==='two'?save.pin:st.ai?st.oppPin:'std');
   Object.assign(bot,{t:0,aT:0,gx:null});
 }
 function show(name){
-  reset();phase='start';
+  reset();phase='start';setPin(mal[0],'std');
   menu.hidden=true;end.hidden=true;pauseBtn.hidden=true;
   for(const k in screens)screens[k].hidden=k!==name;
   RENDER[name]();
 }
 function newGame(mode,a,b){
   st.mode=mode;st.ai=mode!=='two';
-  if(mode==='quick'){const q=QUICK[a];Object.assign(st,{qi:a,L:aiAt(q.x),oppSkin:'blau',oppAnim:'std',oppName:'Computer: '+q.name})}
-  else if(mode==='league'){const o=LEAGUES[a].opp[b];Object.assign(st,{li:a,oi:b,L:aiAt(o.x),oppSkin:o.skin,oppAnim:o.anim,oppName:o.name})}
+  if(mode==='quick'){const q=QUICK[a];Object.assign(st,{qi:a,L:aiAt(q.x),oppSkin:'blau',oppAnim:'std',oppPin:'std',oppName:'Computer: '+q.name})}
+  else if(mode==='league'){const o=LEAGUES[a].opp[b];Object.assign(st,{li:a,oi:b,L:aiAt(o.x),oppSkin:o.skin,oppAnim:o.anim,oppPin:o.pin,oppName:o.name})}
   reset();phase='ready';
   for(const k in screens)screens[k].hidden=true;
   menu.hidden=true;end.hidden=true;pauseBtn.hidden=false;
@@ -1016,13 +1071,13 @@ $('ligaList').addEventListener('click',e=>{
 $('sTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){shopTab=b.dataset.t;shopSel=null;pLast='';renderShop()}});
 $('sGrid').addEventListener('click',e=>{const b=e.target.closest('.item');if(b){shopSel=b.dataset.id;renderShop()}});
 $('sAct').addEventListener('click',()=>{
-  const isSkin=shopTab==='skin',it=(isSkin?SK:AN)[shopSel],own=isSkin?save.skins:save.anims;
+  const T2=SHOP[shopTab],it=T2.map[shopSel],own=save[T2.own];
   if(!it)return;
   if(!own.includes(it.id)){
     if(it.ach||save.gems<it.price)return;
     save.gems-=it.price;own.push(it.id);save.st.buys++;snd('buy');
   }
-  if(isSkin)save.skin=it.id;else save.anim=it.id;
+  save[T2.cur]=it.id;
   store();checkAch();renderShop();
 });
 pauseBtn.addEventListener('click',openMenu);
