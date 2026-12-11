@@ -470,6 +470,10 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
 .chatlog{display:grid;gap:4px;min-height:0}
 .chatlog p{margin:0;padding:6px 10px;border-radius:10px;background:#252b33;font-size:14px}
 .chatlog b{color:var(--gold)}
+/* bigger menus on big screens: the windows grow with the screen, the table stays visible around them */
+.panel{width:min(var(--pw,520px),100%);zoom:var(--ui,1)}
+.card,.endbox{zoom:var(--ui,1)}
+@media (min-width:700px) and (min-height:700px){.screen{padding:max(30px,4vh) max(30px,5vw)}}
 </style>
 </head>
 <body>
@@ -1625,6 +1629,10 @@ function setPin(m,id){const p=PN[id]||PN.std;Object.assign(m,{pin:p.id,r:p.r,r0:
 let phase='start',before='ready',msgT=0,scorer=0,flash=[0,0],sndT=0,last=0,ac=null;
 
 function layout(){
+  // menus: phones keep their size; tablets and computers get bigger windows (zoom) and in landscape wider ones
+  {const vw=innerWidth,vh=innerHeight,wide=vw>vh*1.15&&vw>=900,pw=wide?640:520;
+   const k=Math.max(1,Math.min((vw-110)/pw,(vh-90)/(wide?640:780),1.4));
+   const r=document.documentElement.style;r.setProperty('--ui',k.toFixed(3));r.setProperty('--pw',pw+'px')}
   dpr=Math.min(window.devicePixelRatio||1,3);
   const vw=innerWidth,vh=innerHeight,g=14,tw=W+2*RAIL,th=H+2*RAIL;
   cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);
@@ -3477,7 +3485,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='8b3e21c1600f';
+const VERSION='c29702d576c1';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
