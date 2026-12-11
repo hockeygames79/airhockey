@@ -77,11 +77,29 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tile.gold small{color:#5b4a12}
 .tile.gold i{color:#121519}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.lv button{height:58px;display:grid;place-content:center;line-height:1.2;background:var(--blue);border-color:var(--blue);color:#fff}
-.lv button:active{transform:translateY(1px)}
-.lv b{font-weight:800}
-.lv small{display:flex;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:500}
-.lv .gem{width:13px;height:12px}
+.tile.main{min-height:86px;justify-content:flex-start;gap:14px}
+.tile.main>span:nth-child(2){flex:1}
+.tile .ti{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:28px;line-height:1;background:rgba(0,0,0,.14)}
+.tile.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.tile.blue small{color:#dbe6ff}
+.tile.blue i{color:#fff}
+.dock{display:flex;gap:8px;margin-top:6px}
+.dock button{flex:1 1 0;position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-height:82px;padding:10px 4px 8px;border-radius:16px;border:1px solid var(--line);background:#252b33;font-weight:700;font-size:14px}
+.dock button:active{transform:translateY(1px)}
+.dock button>span{font-size:26px;line-height:1}
+.dock small{font-size:11px;line-height:1;color:var(--soft);font-weight:500;min-height:11px}
+.dock em{position:absolute;top:8px;right:8px;width:11px;height:11px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #252b33}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts button{display:grid;gap:3px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#252b33;min-height:66px}
+.opts button b{font-size:17px;font-weight:800}
+.opts button small{display:flex;align-items:center;gap:3px;flex-wrap:wrap;font-size:12px;color:var(--soft)}
+.opts button small .gem{width:13px;height:12px}
+.opts .dots{font-size:11px;letter-spacing:1px;color:var(--gold);font-weight:500;vertical-align:2px}
+.opts button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold);background:#2d3440}
+.seg.ends{grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:center}
+.seg.ends span{font-size:13px;color:var(--soft);font-weight:700;padding-right:4px}
+.foot{flex:none;padding:12px 14px;border-top:1px solid var(--line)}
+.foot .big{width:100%;background:var(--gold);color:#121519;font-weight:800}
 /* league */
 .league{border:1px solid var(--line);border-top:4px solid var(--lc);border-radius:16px;padding:10px;display:grid;gap:8px;background:#20262e}
 .lh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 4px}
@@ -189,7 +207,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .toast b{font-weight:800}
 .toast span{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:14px}
 @keyframes tin{from{transform:translateY(-16px);opacity:0}}
-@media (max-height:560px){#sPrev{height:110px}.hero h1{font-size:32px}}
+@media (max-height:560px){#sPrev{height:110px}.hero h1{font-size:32px}.hero p{display:none}.tile.main{min-height:70px}.tile .ti{width:44px;height:44px;font-size:24px}.dock button{min-height:68px}}
+@media (max-width:420px){.panel header h2{font-size:20px}}
+@media (max-height:430px){#home .hero{display:none}.opts button{min-height:56px;padding:9px 12px}}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
 </style>
 </head>
@@ -202,22 +222,29 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <header><span class="gems" data-gems></span><span class="grow"></span><button class="chip" id="hAcc" hidden></button><button class="chip" id="hSet" aria-label="Einstellungen">⚙️</button></header>
     <div class="scroll">
       <div class="hero"><canvas id="hSkin" aria-hidden="true"></canvas><div><h1 id="hh">Airhockey</h1><p>Schieß den Puck ins Tor!</p></div></div>
-      <button class="tile gold" id="goLiga"><span><b>Liga</b><small id="ligaSub"></small></span><i aria-hidden="true">›</i></button>
-      <p class="lbl">Schnelles Spiel gegen den Computer:</p>
-      <div class="seg lv" id="lv"></div>
-      <button class="tile" id="two"><span><b>Zu zweit</b><small>Zwei Spieler an einem Gerät</small></span><i aria-hidden="true">›</i></button>
-      <p class="lbl">Spiel-Ende:</p>
-      <div class="seg" id="hTarget" role="group" aria-label="Spiel-Ende"></div>
-      <button class="tog" id="hParty" aria-pressed="false"><span><b>Party-Modus</b><small>Power-ups auf dem Tisch (nicht in der Liga)</small></span><i aria-hidden="true"></i></button>
-      <div class="row2" id="hRow">
-        <button class="tile" id="goAufg"><span><b>Täglich</b><small id="aufgSub"></small></span></button>
-        <button class="tile" id="goRang"><span><b>Rangliste</b><small>Wer ist am besten?</small></span></button>
-      </div>
-      <div class="row2">
-        <button class="tile" id="goShop"><span><b>Shop</b><small>Skins, Pucks, Tische und mehr</small></span></button>
-        <button class="tile" id="goErf"><span><b>Erfolge</b><small id="erfSub"></small></span></button>
-      </div>
+      <button class="tile main gold" id="goLiga"><span class="ti" aria-hidden="true">🏆</span><span><b>Liga</b><small id="ligaSub"></small></span><i aria-hidden="true">›</i></button>
+      <button class="tile main blue" id="goPlay"><span class="ti" aria-hidden="true">⚡</span><span><b>Schnelles Spiel</b><small id="playSub"></small></span><i aria-hidden="true">›</i></button>
+      <nav class="dock" aria-label="Mehr">
+        <button id="goShop"><span aria-hidden="true">🛒</span>Shop<small></small></button>
+        <button id="goAufg"><span aria-hidden="true">🎁</span>Täglich<small id="aufgSub"></small><em id="aufgDot" hidden></em></button>
+        <button id="goErf"><span aria-hidden="true">🎖️</span>Erfolge<small id="erfSub"></small></button>
+        <button id="goRang"><span aria-hidden="true">📊</span>Rangliste<small></small></button>
+      </nav>
     </div>
+  </div>
+</div>
+
+<div class="screen" id="spiel" hidden>
+  <div class="panel" role="dialog" aria-labelledby="pt">
+    <header><button class="chip" data-back>‹ Zurück</button><h2 id="pt">Schnelles Spiel</h2><span class="gems" data-gems></span></header>
+    <div class="scroll">
+      <p class="lbl">Gegner</p>
+      <div class="opts" id="pOpp" role="group" aria-label="Gegner"></div>
+      <p class="lbl">Spiel-Ende</p>
+      <div class="seg ends" id="hTarget" role="group" aria-label="Spiel-Ende"></div>
+      <button class="tog" id="hParty" aria-pressed="false"><span><b>Party-Modus</b><small>Power-ups auf dem Tisch</small></span><i aria-hidden="true"></i></button>
+    </div>
+    <div class="foot"><button class="big" id="pGo">Los geht's!</button></div>
   </div>
 </div>
 
@@ -280,7 +307,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button class="big" id="resume">Weiter spielen</button>
     <button class="big alt" id="quit">Zum Menü</button>
     <p class="lbl">Spiel-Ende:</p>
-    <div class="seg" id="seg"></div>
+    <div class="seg ends" id="seg"></div>
     <button class="big alt" id="sound">Ton: an</button>
   </div>
 </div>
@@ -306,7 +333,7 @@ const srand=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
 const cv=$('c'),ctx=cv.getContext('2d');
 const off=document.createElement('canvas'),oc=off.getContext('2d');
 const pauseBtn=$('pause'),menu=$('menu'),end=$('end');
-const screens={home:$('home'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),rang:$('rang'),einst:$('einst')};
+const screens={home:$('home'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),rang:$('rang'),einst:$('einst')};
 const KMH=.036,REPSPEED=.4; // km/h per unit/s (1 unit = 1 cm); replay speed
 const home=[62,H-62]; // mallets start inside their goal crease
 let dpr=1,s=1,land=false,T=[1,0,0,1,0,0];
@@ -763,7 +790,7 @@ function defSave(){return{v:1,gems:0,skins:['rot'],skin:'rot',anims:['std'],anim
   open:LEAGUES.map((_,i)=>i===0),beat:{},ach:{},
   st:{goals:0,wins:0,games:0,two:0,shut:0,comeback:0,schwer:0,buys:0,top:0,golden:0,bank:0,power:0,quests:0,days:0},
   daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},
-  target:7,time:0,party:false,sound:true,replay:true,speed:true,rank:true}}
+  target:7,time:0,opp:1,party:false,sound:true,replay:true,speed:true,rank:true}}
 function fix(d){
   const s2=defSave();if(!d||typeof d!=='object')return s2;
   if(Number.isFinite(d.gems))s2.gems=Math.max(0,Math.floor(d.gems));
@@ -783,6 +810,7 @@ function fix(d){
   if(d.st&&typeof d.st==='object')for(const k in s2.st)if(Number.isFinite(d.st[k]))s2.st[k]=Math.max(0,Math.floor(d.st[k]));
   if([5,7,10].includes(d.target))s2.target=d.target;
   if([0,2,3,5].includes(d.time))s2.time=d.time;
+  if([0,1,2,3].includes(d.opp))s2.opp=d.opp;
   for(const k of ['sound','party','replay','speed','rank'])if(typeof d[k]==='boolean')s2[k]=d[k];
   const dl=d.daily;
   if(dl&&typeof dl==='object'&&DAY_RE.test(dl.day)&&Number.isFinite(dl.n))s2.daily={day:dl.day,n:clamp(Math.floor(dl.n),0,99999)};
@@ -866,7 +894,7 @@ function merge(srv,loc,bas){
   for(const k of ['skins','anims','pins','pucks','tables'])m[k]=[...new Set([...srv[k],...loc[k]])];
   m.open=m.open.map((v,i)=>v||loc.open[i]);
   Object.assign(m.beat,loc.beat);Object.assign(m.ach,loc.ach);
-  for(const k of ['skin','anim','pin','puck','table','target','time','sound','party','replay','speed','rank'])m[k]=loc[k]!==bas[k]?loc[k]:srv[k];
+  for(const k of ['skin','anim','pin','puck','table','target','time','opp','sound','party','replay','speed','rank'])m[k]=loc[k]!==bas[k]?loc[k]:srv[k];
   // the newer daily reward and quests win; on the same day both devices' progress counts
   const sd=srv.daily,ld=loc.daily;m.daily=ld.day>sd.day?ld:sd.day>ld.day?sd:{day:sd.day,n:Math.max(sd.n,ld.n)};
   const sq=srv.quests,lq=loc.quests;
@@ -1555,8 +1583,8 @@ function checkDaily(){
   $('dGo').innerHTML=`Abholen: +${dailyGems(n)} ${GEM}`;
   $('daily').hidden=false;$('dGo').focus();
 }
-function fillEnd(el){el.innerHTML=ENDS.map(([k,v,l])=>`<button data-${k}="${v}">${l}</button>`).join('')}
-function markEnd(el){for(const b of el.children)b.setAttribute('aria-pressed',String(b.dataset.m?+b.dataset.m===save.time:!save.time&&+b.dataset.t===save.target))}
+function fillEnd(el){el.innerHTML=ENDS.map(([k,v],i)=>(i%3?'':`<span>${k==='t'?'Tore':'Zeit'}</span>`)+`<button data-${k}="${v}" aria-label="${k==='t'?v+' Tore':v+' Minuten'}">${k==='t'?v:v+' Min.'}</button>`).join('')}
+function markEnd(el){for(const b of el.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.m?+b.dataset.m===save.time:!save.time&&+b.dataset.t===save.target))}
 function pickEnd(e){
   const b=e.target.closest('button');if(!b)return false;
   if(b.dataset.m)save.time=+b.dataset.m;else{save.time=0;save.target=+b.dataset.t}
@@ -1575,15 +1603,22 @@ function ligaInfo(){
 function renderHome(){
   syncGems();
   $('ligaSub').innerHTML=ligaInfo();
-  $('erfSub').textContent=`${Object.keys(save.ach).length} von ${ACH.length} geschafft`;
-  markEnd($('hTarget'));
-  $('hParty').setAttribute('aria-pressed',String(save.party));
+  $('erfSub').textContent=`${Object.keys(save.ach).length}/${ACH.length}`;
+  $('playSub').textContent=[QOPP[save.opp].name,endName(),save.party?'Party':''].filter(Boolean).join(' · ');
   ensureQuests();
-  const qd=save.quests.done.filter(Boolean).length;
-  $('aufgSub').textContent=save.daily.day!==today()?'Belohnung wartet!':`${qd} von 3 Aufgaben`;
-  $('goRang').hidden=!API;$('hRow').style.gridTemplateColumns=API?'':'1fr';
+  const qd=save.quests.done.filter(Boolean).length,gift=save.daily.day!==today();
+  $('aufgSub').textContent=gift?'Belohnung!':`${qd}/3`;$('aufgDot').hidden=!gift;
+  $('goRang').hidden=!API;
   $('hAcc').hidden=!API;$('hAcc').textContent=acc&&acc.token?'👤 '+acc.name:'Anmelden';
   paintMallet($('hSkin'),save.skin,64);
+}
+const QOPP=[...QUICK.map((q,i)=>({name:q.name,dots:'●'.repeat(i+1)+'○'.repeat(2-i),sub:`Sieg +${q.gems} ${GEM}`})),{name:'Zu zweit',dots:'',sub:'An einem Gerät'}];
+const endName=()=>save.time?save.time+' Minuten':save.target+' Tore';
+function renderSpiel(){
+  syncGems();
+  for(const b of $('pOpp').children)b.setAttribute('aria-pressed',String(+b.dataset.o===save.opp));
+  markEnd($('hTarget'));
+  $('hParty').setAttribute('aria-pressed',String(save.party));
 }
 function renderLiga(){
   syncGems();
@@ -1776,7 +1811,7 @@ function paintRang(d,tab){
   h+=`<p class="hint">${{wins:'Siege gegen den Computer.',goals:'Tore gegen den Computer.',liga:'Besiegte Liga-Gegner (höchstens 16).',top:'Das härteste Tor gegen den Computer.'}[tab]} Es zählt, was im Account gespeichert ist.</p>`;
   $('rList').innerHTML=h;
 }
-const RENDER={home:renderHome,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,rang:renderRang,einst:renderEinst};
+const RENDER={home:renderHome,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,rang:renderRang,einst:renderEinst};
 function reset(){
   st.score=[0,0];st.deficit=0;scorer=0;flash=[0,0];fx.p=[];fx.e=[];
   Object.assign(st,{clock:save.time?save.time*60:null,golden:false,party:save.party&&st.mode!=='league',pw:[],item:null,itemT:3,pmsg:null,rep:null,kmh:0});
@@ -1803,7 +1838,7 @@ function newGame(mode,a,b){
   for(const k in screens)screens[k].hidden=true;
   menu.hidden=true;end.hidden=true;pauseBtn.hidden=false;
 }
-const backTo=()=>show(st.mode==='league'?'liga':'home');
+const backTo=()=>show(st.mode==='league'?'liga':'spiel');
 function finish(k){
   let html='';
   quest('games');if(st.clock!=null)quest('timed');
@@ -1842,15 +1877,16 @@ function openMenu(){
 }
 function closeMenu(){menu.hidden=true;phase=before}
 
-$('lv').innerHTML=QUICK.map((q,i)=>`<button data-l="${i}"><b>${q.name}</b><small>Sieg +${q.gems} ${GEM}</small></button>`).join('');
-$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(b)newGame('quick',+b.dataset.l)});
-$('two').addEventListener('click',()=>newGame('two'));
+$('pOpp').innerHTML=QOPP.map((o,i)=>`<button data-o="${i}"><b>${o.name}${o.dots?` <span class="dots" aria-label="Stärke ${i+1} von 3">${o.dots}</span>`:''}</b><small>${o.sub}</small></button>`).join('');
+$('pOpp').addEventListener('click',e=>{const b=e.target.closest('button');if(b){save.opp=+b.dataset.o;store();renderSpiel()}});
+$('pGo').addEventListener('click',()=>save.opp===3?newGame('two'):newGame('quick',save.opp));
+$('goPlay').addEventListener('click',()=>show('spiel'));
 $('goLiga').addEventListener('click',()=>show('liga'));
 $('goShop').addEventListener('click',()=>{shopSel=null;pLast='';show('shop')});
 $('goErf').addEventListener('click',()=>show('erf'));
 fillEnd($('hTarget'));fillEnd($('seg'));
-$('hTarget').addEventListener('click',e=>{if(pickEnd(e))renderHome()});
-$('hParty').addEventListener('click',()=>{save.party=!save.party;store();renderHome()});
+$('hTarget').addEventListener('click',e=>{if(pickEnd(e))renderSpiel()});
+$('hParty').addEventListener('click',()=>{save.party=!save.party;store();renderSpiel()});
 $('hSet').addEventListener('click',()=>show('einst'));
 $('goAufg').addEventListener('click',()=>show('aufg'));
 $('goRang').addEventListener('click',()=>show('rang'));
