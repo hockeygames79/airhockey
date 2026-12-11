@@ -391,6 +391,36 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .item .ok{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:#2f9e5b;color:#fff;display:grid;place-items:center}
 .item .ok .ico{width:12px;height:12px;stroke-width:3.2}
 .limh .ico.shp{color:#ffd34d}
+/* level, titles, profile */
+#home .hero{cursor:pointer;border-radius:16px}
+#home .hero:active{transform:translateY(1px)}
+.hlv{display:inline-flex;align-items:center;gap:6px;margin-top:7px;padding:4px 10px 4px 8px;border-radius:999px;background:#252b33;border:1px solid #343d49;font-size:13px;font-weight:700;color:#fff;max-width:100%}
+.hlv .ico{width:15px;height:15px;color:var(--gold);flex:none}
+.hlv .t{color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hlv .wb{width:46px;height:5px;border-radius:3px;background:#3a424e;overflow:hidden;flex:none}
+.hlv .wb i{display:block;height:100%;background:var(--gold)}
+#hLv{display:none}
+@media (max-height:430px){#hLv{display:inline-flex}}
+.pf{display:flex;gap:14px;align-items:center;padding:2px 4px}
+.pf canvas{flex:none}
+.pfn{display:block;font-size:22px;font-weight:800;color:#fff}
+.pft{display:block;color:var(--gold);font-weight:700;font-size:15px}
+.prof .lvl{display:flex;align-items:baseline;gap:8px;padding:0 4px}
+.prof .lvl b{font-size:26px;font-weight:800;color:#fff}
+.prof .bar{height:10px;border-radius:5px;margin:0 4px}
+.prof .bar i{background:linear-gradient(90deg,#ffb02e,#ffd34d)}
+.pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pstats span{display:grid;justify-items:center;gap:2px;padding:9px 4px;border-radius:12px;background:#252b33;border:1px solid var(--line)}
+.pstats b{font-size:18px;font-weight:800}
+.pstats small{color:var(--soft);font-size:12px;text-align:center}
+#profBody{display:grid;gap:8px;align-content:start}
+button.ach.ttl{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+button.ach.ttl:disabled{cursor:default;opacity:.62}
+button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.rk .lvb{min-width:30px;height:24px;padding:0 6px;border-radius:12px;background:#2f3742;color:var(--gold);font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.rk b small.rt{display:block;font-size:12px;font-weight:600;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot small.ttl{display:block;color:var(--gold);font-weight:600;font-size:12px}
+@media (max-width:420px){#profil header .gems{display:none}}
 </style>
 </head>
 <body>
@@ -399,9 +429,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 <div class="screen" id="home" hidden>
   <div class="panel" role="dialog" aria-labelledby="hh">
-    <header><span class="gems" data-gems></span><span class="grow"></span><button class="chip" id="hAcc" hidden></button><button class="chip ic-only" id="hSet" aria-label="Einstellungen" data-ic="einst"></button></header>
+    <header><span class="gems" data-gems></span><button class="chip" id="hLv" aria-label="Profil öffnen"></button><span class="grow"></span><button class="chip" id="hAcc" hidden></button><button class="chip ic-only" id="hSet" aria-label="Einstellungen" data-ic="einst"></button></header>
     <div class="scroll">
-      <div class="hero"><canvas id="hSkin" aria-hidden="true"></canvas><div><h1 id="hh">Airhockey</h1><p>Schieß den Puck ins Tor!</p></div></div>
+      <div class="hero" id="goProf" role="button" tabindex="0" aria-label="Profil öffnen"><canvas id="hSkin" aria-hidden="true"></canvas><div><h1 id="hh">Airhockey</h1><p>Schieß den Puck ins Tor!</p><span class="hlv" id="hLvl"></span></div></div>
       <div class="mains">
       <button class="tile main gold" id="goLiga"><span class="ti" aria-hidden="true" data-ic="liga"></span><span><b>Liga</b><small id="ligaSub"></small></span><i aria-hidden="true" data-ic="weiter"></i></button>
       <button class="tile main blue" id="goPlay"><span class="ti" aria-hidden="true" data-ic="schnell"></span><span><b>Schnelles Spiel</b><small id="playSub"></small></span><i aria-hidden="true" data-ic="weiter"></i></button>
@@ -491,6 +521,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div class="scroll" id="advList"></div>
   </div>
 </div>
+<div class="screen" id="profil" hidden>
+  <div class="panel" role="dialog" aria-labelledby="prt">
+    <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="prt">Profil</h2><span class="gems" data-gems></span></header>
+    <div class="scroll" id="profBody"></div>
+  </div>
+</div>
 <div class="screen" id="pass" hidden>
   <div class="panel" role="dialog" aria-labelledby="pht">
     <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="pht">Saison-Pass</h2><span class="gems" data-gems></span></header>
@@ -507,7 +543,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div class="screen" id="rang" hidden>
   <div class="panel" role="dialog" aria-labelledby="rht">
     <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="rht">Rangliste</h2><span class="gems" data-gems></span></header>
-    <div class="tabs t4" id="rTabs"><button data-t="wins">Siege</button><button data-t="goals">Tore</button><button data-t="liga">Liga</button><button data-t="top">Schuss</button></div>
+    <div class="tabs" id="rTabs"><button data-t="xp">Stufe</button><button data-t="wins">Siege</button><button data-t="goals">Tore</button><button data-t="liga">Liga</button><button data-t="top">Schuss</button></div>
     <div class="scroll" id="rList"></div>
   </div>
 </div>
@@ -551,7 +587,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div id="toasts" aria-live="polite"></div>
 <script>
 // own icons (24 x 24 line drawings): the same paths go into the menus (SVG) and onto the table (canvas)
-const ICP={pass:'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM16 6v2.5M16 11v2M16 15.5V18M9 9l1.1 2.2 2.4.35-1.75 1.7.42 2.4L9 14.5l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z',kalender:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2.5M13.5 14H16M8 17h2.5',liga:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8 21h8M9.5 17h5l.5 4h-6z',schnell:'M13.5 2.5 5 13.5h6.2L10 21.5l9-11.2h-6.4z',online:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.6 5.6-3.6 9s1 6.4 3.6 9M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9',shop:'M5 8h14l-1.2 12.5H6.2zM9 10V7a3 3 0 0 1 6 0v3',geschenk:'M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21M12 8.5C10 4 6 4.5 6.5 7c.3 1.3 2.7 1.5 5.5 1.5zM12 8.5c2-4.5 6-4 5.5-1.5-.3 1.3-2.7 1.5-5.5 1.5z',medaille:'M7.5 2.5 10 9M16.5 2.5 14 9M12 21.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',rang:'M3 20.5h18M4.5 20.5v-6h5v6M9.5 20.5V9.5h5v11M14.5 20.5v-8h5v8M12 3.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z',konto:'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2',einst:'M18.93 9.39L21.80 10.01L21.80 13.99L18.93 14.61L18.74 15.05L20.33 17.53L17.53 20.33L15.05 18.74L14.61 18.93L13.99 21.80L10.01 21.80L9.39 18.93L8.95 18.74L6.47 20.33L3.67 17.53L5.26 15.05L5.07 14.61L2.20 13.99L2.20 10.01L5.07 9.39L5.26 8.95L3.67 6.47L6.47 3.67L8.95 5.26L9.39 5.07L10.01 2.20L13.99 2.20L14.61 5.07L15.05 5.26L17.53 3.67L20.33 6.47L18.74 8.95zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8z',bot:'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9zM12 9V5.5M12 4.2v.1M9 14v1M15 14v1M1.5 13.5v2.5M22.5 13.5v2.5',plus:'M12 5v14M5 12h14',krone:'M4 19h16M4.5 16 3 7.5l5 3.5 4-6 4 6 5-3.5-1.5 8.5z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',zurueck:'M14.5 5.5 8 12l6.5 6.5',weiter:'M9.5 5.5 16 12l-6.5 6.5',haken:'M5 12.5l4.5 4.5L19 7.5',stern:'M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.8z',gross:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3.5 3.5l4 4M3.5 3.5h4M3.5 3.5v4M20.5 3.5l-4 4M20.5 3.5h-4M20.5 3.5v4M3.5 20.5l4-4M3.5 20.5h4M3.5 20.5v-4M20.5 20.5l-4-4M20.5 20.5h-4M20.5 20.5v-4',mini:'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 3l5 5M8 4v4H4M21 3l-5 5M16 4v4h4M3 21l5-5M8 20v-4H4M21 21l-5-5M16 20v-4h4',schild:'M12 2.8l7.5 3v5.4c0 5-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.2-7.5-10.2V5.8z',feuer:'M12 2.5c1.2 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.5-4.4 2.7-5.5.2 2 1.1 3.3 2.6 3.8-.6-3-1-6 .2-9.3z',eis:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3M4.6 10.5l3.1-.9-.8-3.2M19.4 13.5l-3.1.9.8 3.2M4.6 13.5l3.1.9-.8 3.2M19.4 10.5l-3.1-.9.8-3.2',doppel:'M8.5 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM15.5 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',mauer:'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19',flummi:'M2.5 19.5h4l2.5-15 3 15 3-15 2.5 15h4'};
+const ICP={schloss:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',pass:'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM16 6v2.5M16 11v2M16 15.5V18M9 9l1.1 2.2 2.4.35-1.75 1.7.42 2.4L9 14.5l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z',kalender:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2.5M13.5 14H16M8 17h2.5',liga:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8 21h8M9.5 17h5l.5 4h-6z',schnell:'M13.5 2.5 5 13.5h6.2L10 21.5l9-11.2h-6.4z',online:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.6 5.6-3.6 9s1 6.4 3.6 9M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9',shop:'M5 8h14l-1.2 12.5H6.2zM9 10V7a3 3 0 0 1 6 0v3',geschenk:'M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21M12 8.5C10 4 6 4.5 6.5 7c.3 1.3 2.7 1.5 5.5 1.5zM12 8.5c2-4.5 6-4 5.5-1.5-.3 1.3-2.7 1.5-5.5 1.5z',medaille:'M7.5 2.5 10 9M16.5 2.5 14 9M12 21.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',rang:'M3 20.5h18M4.5 20.5v-6h5v6M9.5 20.5V9.5h5v11M14.5 20.5v-8h5v8M12 3.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z',konto:'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2',einst:'M18.93 9.39L21.80 10.01L21.80 13.99L18.93 14.61L18.74 15.05L20.33 17.53L17.53 20.33L15.05 18.74L14.61 18.93L13.99 21.80L10.01 21.80L9.39 18.93L8.95 18.74L6.47 20.33L3.67 17.53L5.26 15.05L5.07 14.61L2.20 13.99L2.20 10.01L5.07 9.39L5.26 8.95L3.67 6.47L6.47 3.67L8.95 5.26L9.39 5.07L10.01 2.20L13.99 2.20L14.61 5.07L15.05 5.26L17.53 3.67L20.33 6.47L18.74 8.95zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8z',bot:'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9zM12 9V5.5M12 4.2v.1M9 14v1M15 14v1M1.5 13.5v2.5M22.5 13.5v2.5',plus:'M12 5v14M5 12h14',krone:'M4 19h16M4.5 16 3 7.5l5 3.5 4-6 4 6 5-3.5-1.5 8.5z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',zurueck:'M14.5 5.5 8 12l6.5 6.5',weiter:'M9.5 5.5 16 12l-6.5 6.5',haken:'M5 12.5l4.5 4.5L19 7.5',stern:'M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.8z',gross:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3.5 3.5l4 4M3.5 3.5h4M3.5 3.5v4M20.5 3.5l-4 4M20.5 3.5h-4M20.5 3.5v4M3.5 20.5l4-4M3.5 20.5h4M3.5 20.5v-4M20.5 20.5l-4-4M20.5 20.5h-4M20.5 20.5v-4',mini:'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 3l5 5M8 4v4H4M21 3l-5 5M16 4v4h4M3 21l5-5M8 20v-4H4M21 21l-5-5M16 20v-4h4',schild:'M12 2.8l7.5 3v5.4c0 5-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.2-7.5-10.2V5.8z',feuer:'M12 2.5c1.2 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.5-4.4 2.7-5.5.2 2 1.1 3.3 2.6 3.8-.6-3-1-6 .2-9.3z',eis:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3M4.6 10.5l3.1-.9-.8-3.2M19.4 13.5l-3.1.9.8 3.2M4.6 13.5l3.1.9-.8 3.2M19.4 10.5l-3.1-.9.8-3.2',doppel:'M8.5 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM15.5 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',mauer:'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19',flummi:'M2.5 19.5h4l2.5-15 3 15 3-15 2.5 15h4'};
 const ico=(n,c)=>`<svg class="ico${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICP[n]}"/></svg>`;
 document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ico(e.dataset.ic));
 {
@@ -567,7 +603,7 @@ const srand=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
 const cv=$('c'),ctx=cv.getContext('2d');
 const off=document.createElement('canvas'),oc=off.getContext('2d');
 const pauseBtn=$('pause'),menu=$('menu'),end=$('end');
-const screens={home:$('home'),online:$('online'),raum:$('raum'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),advent:$('advent'),pass:$('pass'),rang:$('rang'),einst:$('einst')};
+const screens={home:$('home'),online:$('online'),raum:$('raum'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),advent:$('advent'),pass:$('pass'),profil:$('profil'),rang:$('rang'),einst:$('einst')};
 const KMH=.036,REPSPEED=.4; // km/h per unit/s (1 unit = 1 cm); replay speed
 let dpr=1,s=1,land=false,T=[1,0,0,1,0,0];
 
@@ -1227,6 +1263,34 @@ const ACH=[
   {id:'treue',name:'Treue',desc:'Hol dir 7 Tage hintereinander die tägliche Belohnung.',goal:7,val:()=>save.daily.n,table:'lava'},
 ];
 const ACHM=Object.fromEntries(ACH.map(a=>[a.id,a]));
+// player level: experience from every game, quest and daily reward; each level needs a bit more
+const lvNeed=L=>100+25*(L-1);
+function lvOf(xp){let L=1,x=Math.max(0,Math.floor(xp)||0);while(x>=lvNeed(L)&&L<999){x-=lvNeed(L);L++}return {lv:L,into:x,need:lvNeed(L)}}
+// players from before levels existed start with experience for what they already played
+const xpFromSt=t=>t.wins*50+Math.max(0,t.games-t.wins)*20+t.goals*3+t.two*15+t.quests*30+t.days*20;
+const lvTitle=(id,name,L)=>({id,name,how:`Erreiche Stufe ${L}.`,ok:()=>lvOf(save.xp).lv>=L});
+const TITLES=[
+  {id:'neuling',name:'Neuling',how:'Hast du von Anfang an.',ok:()=>true},
+  lvTitle('puckschieber','Puckschieber',5),lvTitle('bandenspieler','Bandenspieler',10),lvTitle('tischprofi','Tischprofi',20),lvTitle('tischmeister','Tischmeister',30),lvTitle('legende','Airhockey-Legende',50),
+  {id:'torjaeger',name:'Torjäger',how:'Schieß 200 Tore gegen den Computer.',ok:()=>save.st.goals>=200},
+  {id:'bandenkoenig',name:'Bandenkönig',how:'Triff 30-mal über die Bande ins Tor.',ok:()=>save.st.bank>=30},
+  {id:'mauer',name:'Die Mauer',how:'Gewinn 10 Spiele zu null.',ok:()=>save.st.shut>=10},
+  {id:'comebackkid',name:'Comeback-Kid',how:'Gewinn 3 Spiele, obwohl du 3 Tore hinten lagst.',ok:()=>save.st.comeback>=3},
+  {id:'kanonier',name:'Kanonier',how:'Schieß ein Tor mit mindestens 90 km/h.',ok:()=>save.st.top>=90},
+  {id:'goldengoal',name:'Golden-Goal-Held',how:'Gewinn 5 Spiele mit einem Golden Goal.',ok:()=>save.st.golden>=5},
+  {id:'partyloewe',name:'Party-Löwe',how:'Sammle 100 Power-ups im Party-Modus.',ok:()=>save.st.power>=100},
+  {id:'grosssammler',name:'Großer Sammler',how:'Besitz 25 Skins.',ok:()=>save.skins.length>=25},
+  {id:'treueseele',name:'Treue Seele',how:'Hol dir an 30 Tagen die tägliche Belohnung.',ok:()=>save.st.days>=30},
+  {id:'bronzesieger',name:'Bronze-Sieger',how:'Besieg alle Gegner der Bronze-Liga.',ok:()=>beaten(0)>=4},
+  {id:'silbersieger',name:'Silber-Sieger',how:'Besieg alle Gegner der Silber-Liga.',ok:()=>beaten(1)>=4},
+  {id:'goldsieger',name:'Gold-Sieger',how:'Besieg alle Gegner der Gold-Liga.',ok:()=>beaten(2)>=4},
+  {id:'eiskoenig',name:'Eiskönig-Bezwinger',how:'Besieg den Eiskönig in der Diamant-Liga.',ok:()=>!!save.beat.l3o3},
+  {id:'saison1',name:'Saison-1-Held',how:'Erreiche Stufe 30 im Saison-Pass (Saison 1).',ok:()=>save.pass.s==='s1'&&passLvl(save.pass.xp)>=PASS_MAX},
+  {id:'admin',name:'Admin',how:'Nur für Admins.',admin:true,ok:()=>!!(acc&&acc.admin)},
+];
+const TM=Object.fromEntries(TITLES.map(t=>[t.id,t]));
+const titleOk=t=>t.admin?!!(acc&&acc.admin):t.id==='neuling'||save.titles.includes(t.id);
+function curTitle(){const t=TM[save.title];return t&&titleOk(t)?t:TM.neuling}
 // daily quests: three per day, the same on every device (picked from the date)
 const QUESTS=[
   {id:'tore5',ev:'goal',goal:5,gems:10,text:'Schieß 5 Tore gegen den Computer'},
@@ -1260,7 +1324,7 @@ const rewardHTML=a=>[a.gems&&`+${a.gems} ${GEM}`,a.skin&&`Skin „${SK[a.skin].n
 function defSave(){return{v:1,gems:0,skins:['rot'],skin:'rot',anims:['std'],anim:'std',pins:['std'],pin:'std',pucks:['std'],puck:'std',tables:['std'],table:'std',
   open:LEAGUES.map((_,i)=>i===0),beat:{},ach:{},
   st:{goals:0,wins:0,games:0,two:0,shut:0,comeback:0,schwer:0,buys:0,top:0,golden:0,bank:0,power:0,quests:0,days:0},
-  daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[]},
+  daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[]},xp:0,titles:[],title:'neuling',
   target:7,time:0,opp:1,n:1,duo:0,dlv:1,party:false,sound:true,replay:true,speed:true,rank:true}}
 const SHOP_KEYS=['skin','pin','puck','table','anim'];
 function fix(d){
@@ -1280,6 +1344,9 @@ function fix(d){
   if(d.beat&&typeof d.beat==='object')for(const o of OPPS)if(d.beat[o.id]===true)s2.beat[o.id]=true;
   if(d.ach&&typeof d.ach==='object')for(const a of ACH)if(d.ach[a.id]===true)s2.ach[a.id]=true;
   if(d.st&&typeof d.st==='object')for(const k in s2.st)if(Number.isFinite(d.st[k]))s2.st[k]=Math.max(0,Math.floor(d.st[k]));
+  s2.xp=Number.isFinite(d.xp)?clamp(Math.floor(d.xp),0,1e8):xpFromSt(s2.st);
+  if(Array.isArray(d.titles))s2.titles=[...new Set(d.titles.filter(id=>TM[id]&&!TM[id].admin))];
+  if(typeof d.title==='string'&&TM[d.title])s2.title=d.title;
   if([5,7,10].includes(d.target))s2.target=d.target;
   if([0,2,3,5].includes(d.time))s2.time=d.time;
   if([0,1,2,3].includes(d.opp))s2.opp=d.opp;
@@ -1373,10 +1440,11 @@ function merge(srv,loc,bas){
   const m=fix(srv),add=(a,b,c)=>Math.max(0,a+b-c);
   m.gems=add(srv.gems,loc.gems,bas.gems);
   for(const k in m.st)m.st[k]=k==='top'?Math.max(srv.st.top,loc.st.top):add(srv.st[k],loc.st[k],bas.st[k]);
-  for(const k of ['skins','anims','pins','pucks','tables'])m[k]=[...new Set([...srv[k],...loc[k]])];
+  for(const k of ['skins','anims','pins','pucks','tables','titles'])m[k]=[...new Set([...srv[k],...loc[k]])];
+  m.xp=add(srv.xp,loc.xp,bas.xp);
   m.open=m.open.map((v,i)=>v||loc.open[i]);
   Object.assign(m.beat,loc.beat);Object.assign(m.ach,loc.ach);
-  for(const k of ['skin','anim','pin','puck','table','target','time','opp','n','duo','dlv','sound','party','replay','speed','rank'])m[k]=loc[k]!==bas[k]?loc[k]:srv[k];
+  for(const k of ['skin','anim','pin','puck','table','title','target','time','opp','n','duo','dlv','sound','party','replay','speed','rank'])m[k]=loc[k]!==bas[k]?loc[k]:srv[k];
   // the newer daily reward and quests win; on the same day both devices' progress counts
   const sd=srv.daily,ld=loc.daily;m.daily=ld.day>sd.day?ld:sd.day>ld.day?sd:{day:sd.day,n:Math.max(sd.n,ld.n)};
   const sq=srv.quests,lq=loc.quests;
@@ -2165,7 +2233,7 @@ function netOpen(code,neu,tries){
   try{ws=new WebSocket(API.replace(/^http/,'ws')+'raum/'+code+(neu?'?neu=1':''),['airhockey',acc.token])}catch(e){oMsg('Keine Verbindung zum Server.');return}
   net={ws,code,room:null,me:0,lat:40,game:null,err:'',neu,tries:tries||0,pingT:0};
   const me=net;
-  ws.onopen=()=>{netSend({t:'ich',skin:save.skin,pin:save.pin});me.pingT=setInterval(()=>netSend({t:'ping',c:performance.now()}),2000);netSend({t:'ping',c:performance.now()})};
+  ws.onopen=()=>{netSend(meInfo());me.pingT=setInterval(()=>netSend({t:'ping',c:performance.now()}),2000);netSend({t:'ping',c:performance.now()})};
   ws.onmessage=e=>{if(net===me)netMsg(e.data)};
   ws.onclose=()=>{if(net===me)netGone()};
 }
@@ -2315,7 +2383,7 @@ function renderRaum(){
     R.slots.forEach((x,i)=>{
       if(i%2!==k)return;
       if(x&&x.bot)h+=`<div class="slot"><span>${ico('bot')} Bot</span>${host?`<button data-bot="${i}" aria-label="Bot entfernen">${ico('x')}</button>`:''}</div>`;
-      else if(x)h+=`<div class="slot"><span>${esc(x.name)}${x.id===me?' <small>(du)</small>':''}${x.id===R.host?` <small class="host">${ico('krone')}Gastgeber</small>`:''}</span></div>`;
+      else if(x)h+=`<div class="slot"><span>${esc(x.name)}${x.id===me?' <small>(du)</small>':''}${x.id===R.host?` <small class="host">${ico('krone')}Gastgeber</small>`:''}${x.lv?`<small class="ttl">Stufe ${+x.lv}${TM[x.title]?' · '+TM[x.title].name:''}</small>`:''}</span></div>`;
       else h+=`<div class="slot free"><span>Frei</span><button class="go" data-sit="${i}">Hier spielen</button>${host&&R.mode===2?`<button data-bot="${i}">${ico('plus')} Bot</button>`:''}</div>`;
     });
     h+='</section>';
@@ -2339,6 +2407,7 @@ function toast(html,kind){
   setTimeout(()=>d.remove(),3600);if(kind)snd(kind);
 }
 function checkAch(){
+  checkTitles();
   let any=false;
   for(const a of ACH){
     if(save.ach[a.id]||a.val()<a.goal)continue;
@@ -2361,7 +2430,7 @@ function quest(ev,n=1){
   q.ids.forEach((id,i)=>{
     const Q=QM[id];if(Q.ev!==ev||q.done[i])return;
     q.p[i]=Math.min(Q.goal,q.p[i]+n);
-    if(q.p[i]>=Q.goal){q.done[i]=true;save.gems+=Q.gems;save.st.quests++;toast(`<b>Aufgabe geschafft!</b><span>${Q.text} · +${Q.gems} ${GEM}</span>`,'ach');passAdd(30)}
+    if(q.p[i]>=Q.goal){q.done[i]=true;save.gems+=Q.gems;save.st.quests++;toast(`<b>Aufgabe geschafft!</b><span>${Q.text} · +${Q.gems} ${GEM}</span>`,'ach');gain(30)}
   });
 }
 const dailyNext=()=>save.daily.day===yesterday()?save.daily.n+1:1;
@@ -2373,7 +2442,7 @@ function daysHTML(cur,claimed){
 function claimDaily(){
   const d=today();if(save.daily.day===d)return;
   const n=dailyNext(),g=dailyGems(n);
-  save.daily={day:d,n};save.gems+=g;save.st.days++;passAdd(20);
+  save.daily={day:d,n};save.gems+=g;save.st.days++;gain(20);
   store();toast(`<b>Tägliche Belohnung</b><span>Tag ${n}: +${g} ${GEM}</span>`,'buy');checkAch();
 }
 // once a day on the home screen; with an account only after the first sync, so two devices don't both pay out
@@ -2499,6 +2568,31 @@ function passSettle(){
 }
 function passState(){passSettle();const S=passCur();if(S&&save.pass.s!==S.id)save.pass={s:S.id,xp:0,got:[]};return save.pass}
 function passReady(){const S=passCur();if(!S)return [];const p=passState(),lv=passLvl(p.xp),r=[];for(let n=1;n<=lv;n++)if(!p.got.includes(n))r.push(n);return r}
+function gain(n){
+  if(!n)return {xp:0,pass:0};
+  const l0=lvOf(save.xp).lv;save.xp+=n;const l1=lvOf(save.xp).lv;
+  if(l1>l0)toast(`<b>Stufe ${l1}!</b><span>Du bist eine Stufe aufgestiegen.</span>`,'ach');
+  return {xp:n,pass:passAdd(n)};
+}
+function checkTitles(){
+  const nw=[];for(const t of TITLES)if(!t.admin&&!save.titles.includes(t.id)&&t.ok()){save.titles.push(t.id);nw.push(t.name)}
+  if(!nw.length)return;store();
+  const n2=nw.filter(x=>x!=='Neuling');if(!n2.length)return;
+  toast(n2.length>2?`<b>${n2.length} neue Titel!</b><span>Schau in dein Profil.</span>`:`<b>Neuer Titel</b><span>„${n2.join('“, „')}“ – such ihn dir im Profil aus.</span>`,'ach');
+}
+const meInfo=()=>({t:'ich',skin:save.skin,pin:save.pin,title:curTitle().id,lv:lvOf(save.xp).lv});
+function renderProfil(){
+  syncGems();checkTitles();
+  const L=lvOf(save.xp),t=curTitle(),S=save.st,list=TITLES.filter(x=>!x.admin||titleOk(x)),have=list.filter(titleOk).length;
+  let h=`<section class="league prof" style="--lc:#ffd34d"><div class="pf"><canvas id="pfSkin" aria-hidden="true"></canvas><div><b class="pfn">${esc(acc&&acc.token?acc.name:'Du')}</b><span class="pft">${esc(t.name)}</span></div></div>`+
+    `<div class="lvl"><b>Stufe ${L.lv}</b></div><span class="bar"><i style="width:${L.into/L.need*100}%"></i></span><small class="hint">${L.into} von ${L.need} Erfahrung bis Stufe ${L.lv+1}</small>`+
+    `<p class="hint">Erfahrung bekommst du für jedes Spiel, jede Tagesaufgabe und die tägliche Belohnung.</p></section>`;
+  h+=`<div class="pstats">${[['Spiele',S.games+S.two],['Siege',S.wins],['Tore',S.goals],['Zu null',S.shut],['Härtester Schuss',S.top+' km/h'],['Liga-Gegner',Object.keys(save.beat).length]].map(([k,v])=>`<span><b>${v}</b><small>${k}</small></span>`).join('')}</div>`;
+  h+=`<p class="lbl">Titel: ${have} von ${list.length}. Tipp einen an, dann steht er unter deinem Namen.</p>`;
+  h+=list.map(x=>{const ok=titleOk(x),on=t.id===x.id;
+    return `<button class="ach ttl${ok?' got':''}${on?' on':''}" data-title="${x.id}"${ok?'':' disabled'}><span class="ic" aria-hidden="true">${ico(on?'haken':ok?'stern':'schloss')}</span><span class="tx"><b>${x.name}</b><small>${on?'Trägst du gerade':ok?'Freigeschaltet':x.how}</small></span></button>`}).join('');
+  $('profBody').innerHTML=h;paintMallet($('pfSkin'),save.skin,64);
+}
 function passAdd(n){
   if(!passCur()||!n)return 0;
   const p=passState(),max=PASS_MAX*PASS_XP;if(p.xp>=max)return 0;
@@ -2566,6 +2660,9 @@ function renderHome(){
   const qd=save.quests.done.filter(Boolean).length,gift=save.daily.day!==today();
   $('aufgSub').textContent=gift?'Belohnung!':`${qd}/3`;$('aufgDot').hidden=!gift;
   advHome();passHome();
+  {const L=lvOf(save.xp),t=curTitle();
+   $('hLvl').innerHTML=`${ico('stern')}<span>Stufe ${L.lv}</span><span class="t">${esc(t.name)}</span><span class="wb"><i style="width:${L.into/L.need*100}%"></i></span>`;
+   $('hLv').innerHTML=`${ico('stern')}<span>Stufe ${L.lv}</span>`}
   const nw=limNew();$('shopDot').hidden=!nw;$('shopSub').textContent=nw?'Neu!':'';
   $('goRang').hidden=!API;$('goOnline').hidden=!API;
   $('hAcc').hidden=!API;$('hAcc').innerHTML=acc&&acc.token?ico('konto')+`<span>${esc(acc.name)}</span>`:'Anmelden';
@@ -2866,16 +2963,17 @@ function renderRang(){
     .catch(e=>{if(rTab===tab&&!screens.rang.hidden&&!c)$('rList').innerHTML=`<p class="hint">${e.offline?'Keine Verbindung. Bist du online?':'Die Rangliste ist gerade nicht erreichbar.'}</p>`});
 }
 function paintRang(d,tab){
-  const unit={wins:'Siege',goals:'Tore',liga:'besiegt',top:'km/h'}[tab],me=acc&&acc.token?acc.name.toLowerCase():'',list=Array.isArray(d.list)?d.list:[];
-  const row=(n,name,v,cls)=>`<div class="rk${cls}"><span class="n">${n}.</span><b>${esc(name)}</b><span class="v">${+v||0} <small>${unit}</small></span></div>`;
-  let h=list.length?list.map((r,i)=>row(i+1,r.name,r.v,(i<3?' top':'')+(String(r.name).toLowerCase()===me?' me':''))).join(''):'<p class="hint">Hier steht noch niemand. Sei der Erste!</p>';
-  if(d.me&&me&&!list.some(r=>String(r.name).toLowerCase()===me))h+=row(d.me.rank,acc.name,d.me.v,' me');
+  const unit={wins:'Siege',goals:'Tore',liga:'besiegt',top:'km/h',xp:'Erfahrung'}[tab],me=acc&&acc.token?acc.name.toLowerCase():'',list=Array.isArray(d.list)?d.list:[];
+  const row=(n,r,cls)=>{const T=TM[r.t]&&!TM[r.t].admin?TM[r.t].name:r.t==='admin'&&r.a?'Admin':'',lv=lvOf(+r.x||0).lv;
+    return `<div class="rk${cls}"><span class="n">${n}.</span><span class="lvb" title="Stufe ${lv}">${lv}</span><b>${esc(r.name)}${T?`<small class="rt">${esc(T)}</small>`:''}</b><span class="v">${tab==='xp'?'Stufe '+lv:(+r.v||0)+` <small>${unit}</small>`}</span></div>`};
+  let h=list.length?list.map((r,i)=>row(i+1,r,(i<3?' top':'')+(String(r.name).toLowerCase()===me?' me':''))).join(''):'<p class="hint">Hier steht noch niemand. Sei der Erste!</p>';
+  if(d.me&&me&&!list.some(r=>String(r.name).toLowerCase()===me))h+=row(d.me.rank,{name:acc.name,v:d.me.v,x:save.xp,t:curTitle().id,a:acc.admin?1:0},' me');
   if(!me)h+='<p class="hint">Melde dich an, dann stehst du auch in der Rangliste.</p>';
   else if(!save.rank)h+='<p class="hint">Du bist ausgeblendet. Das kannst du in den Einstellungen ändern.</p>';
-  h+=`<p class="hint">${{wins:'Siege gegen den Computer.',goals:'Tore gegen den Computer.',liga:'Besiegte Liga-Gegner (höchstens 16).',top:'Das härteste Tor gegen den Computer.'}[tab]} Es zählt, was im Account gespeichert ist.</p>`;
+  h+=`<p class="hint">${{xp:'Die Stufe aus allen Spielen, Aufgaben und Belohnungen.',wins:'Siege gegen den Computer.',goals:'Tore gegen den Computer.',liga:'Besiegte Liga-Gegner (höchstens 16).',top:'Das härteste Tor gegen den Computer.'}[tab]} Es zählt, was im Account gespeichert ist.</p>`;
   $('rList').innerHTML=h;
 }
-const RENDER={home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,advent:renderAdvent,pass:()=>renderPass(true),rang:renderRang,einst:renderEinst};
+const RENDER={home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,advent:renderAdvent,pass:()=>renderPass(true),profil:renderProfil,rang:renderRang,einst:renderEinst};
 function reset(){
   st.score=[0,0];st.deficit=0;scorer=0;flash=[0,0];fx.p=[];fx.e=[];
   // the league has fixed goals to win; online the room decides; otherwise your own setting
@@ -2930,10 +3028,10 @@ function finish(k){
       save.gems+=g;html=`+${g} ${GEM}${first?' · Erster Sieg: doppelt!':''}`;
     }else html='Diesmal keine Gems – versuch es nochmal!';
   }
-  const pp=passAdd(!st.ai?15:(st.mode==='net'?(k===1?60:25):(k===1?50:20))+3*Math.min(10,st.score[1]));
+  const gx=gain(!st.ai?15:(st.mode==='net'?(k===1?60:25):(k===1?50:20))+3*Math.min(10,st.score[1]));
   store();checkAch();
   $('reward').innerHTML=html;$('reward').hidden=!html;
-  $('passGain').innerHTML=pp?`${ico('pass')} Saison-Pass +${pp} Punkte`:'';$('passGain').hidden=!pp;
+  $('passGain').innerHTML=gx.xp?`${ico('stern')} +${gx.xp} Erfahrung${gx.pass?` · Pass +${gx.pass}`:''}`:'';$('passGain').hidden=!gx.xp;
   const next=st.mode==='league'&&k===1&&st.oi<3;
   $('again').textContent=next?'Nächster Gegner':'Nochmal spielen';
   $('again').dataset.next=next?'1':'';
@@ -2989,7 +3087,9 @@ $('rBody').addEventListener('click',e=>{
 $('rGo').addEventListener('click',()=>netSend({t:'start'}));
 $('goLiga').addEventListener('click',()=>show('liga'));
 $('goShop').addEventListener('click',()=>{shopSel=null;limSel=null;pLast='';if(limNew())shopTab='lim';show('shop')});
-$('goPass').addEventListener('click',()=>show('pass'));$('goPass2').addEventListener('click',()=>show('pass'));
+$('goPass').addEventListener('click',()=>show('pass'));
+$('goProf').addEventListener('click',()=>show('profil'));$('goProf').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show('profil')}});$('hLv').addEventListener('click',()=>show('profil'));
+$('profBody').addEventListener('click',e=>{const b=e.target.closest('[data-title]');if(!b||b.disabled)return;save.title=b.dataset.title;store();renderProfil();if(net&&net.ws&&net.ws.readyState===1)netSend(meInfo())});$('goPass2').addEventListener('click',()=>show('pass'));
 $('passList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='passAll'){const r=passReady();let g=0;const its=[];for(const n of r){const x=claimPass(n);if(x){g+=x.g;if(x.it)its.push(x.it)}}passToast(g,its);renderPass()}
   else if(b.dataset.n){const x=claimPass(+b.dataset.n);if(x){passToast(x.g,x.it?[x.it]:[]);renderPass()}}});
@@ -3109,7 +3209,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='4ce4629b6f32';
+const VERSION='bd690ff000a8';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
