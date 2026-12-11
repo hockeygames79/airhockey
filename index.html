@@ -133,6 +133,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .opp .on b{display:block;font-size:16px}
 .opp .on small{color:var(--gold);letter-spacing:1px;font-size:13px}
 .opp .os{font-weight:700;font-size:14px;white-space:nowrap}
+.opp .boss{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;font-style:normal;font-size:12px;font-weight:800;color:var(--bc);margin-top:3px}
+.opp .boss .ico{width:14px;height:14px}
+.opp .boss i{flex-basis:100%;font-style:normal;font-weight:500;color:var(--soft)}
 .opp.done .os{color:#7ee2a8}
 .opp.next .os{background:var(--gold);color:#121519;border-radius:10px;padding:7px 12px}
 .buyL{height:50px;border-radius:12px;border:0;background:var(--gold);color:#121519;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px}
@@ -1485,15 +1488,27 @@ const AIP=[
   {max:420,strike:480,react:.45,err:110,atk:200,bank:0,acc:2600},
   {max:600,strike:650,react:.32,err:80,atk:260,bank:0,acc:3600},
   {max:1200,strike:1000,react:.15,err:28,atk:480,bank:.2,acc:5500},
-  {max:1900,strike:1400,react:.07,err:10,atk:760,bank:.3,acc:8000}];
-function aiAt(x){x=clamp(x,0,4);const i=Math.min(3,Math.floor(x)),t=x-i,o={};for(const k in AIP[i])o[k]=lerp(AIP[i][k],AIP[i+1][k],t);return o}
+  {max:1900,strike:1400,react:.07,err:10,atk:760,bank:.3,acc:8000},
+  {max:2300,strike:1650,react:.055,err:7,atk:880,bank:.34,acc:9200}];
+function aiAt(x){const n=AIP.length-1;x=clamp(x,0,n);const i=Math.min(n-1,Math.floor(x)),t=x-i,o={};for(const k in AIP[i])o[k]=lerp(AIP[i][k],AIP[i+1][k],t);return o}
 const QUICK=[{name:'Leicht',x:1,gems:5},{name:'Mittel',x:2,gems:10},{name:'Schwer',x:3,gems:20}];
 const LEAGUES=[
-  {name:'Bronze-Liga',col:'#e0965a',cost:0,win:10,goals:5,opp:[['Flocke',.5,'blau'],['Kufen-Kalle',.9,'zucker'],['Bande-Berta',1.3,'punkte',0,'mauer'],['Eis-Erik',1.7,'ziel','welle']]},
-  {name:'Silber-Liga',col:'#c9d1dc',cost:60,win:20,goals:5,opp:[['Schlittschuh-Sam',2,'zebra',0,'flitzer'],['Turbo-Tina',2.2,'ozean'],['Puck-Paule',2.4,'melone','konfetti'],['Kapitänin Kira',2.5,'flagge','sterne','kraft']]},
-  {name:'Gold-Liga',col:'#ffd34d',cost:150,win:30,goals:6,opp:[['Nebel-Nils',2.8,'tarn',0,'mauer'],['Blitz-Bella',3,'sonne','gewitter','flitzer'],['Doktor Hypno',3.1,'hypno','pixel','magnet'],['Goldene Greta',3.2,'gold','feuerwerk','rakete']]},
-  {name:'Diamant-Liga',col:'#7fdcf5',cost:300,win:50,goals:7,opp:[['Neon-Ned',3.3,'neon','welle','kraft'],['Galaxie-Gabi',3.45,'galaxie','supernova','magnet'],['Regenbogen-Rex',3.6,'regenbogen','regenbogen','rakete'],['Der Eiskönig',3.75,'eis','schnee','titan']]},
-].map((L,li)=>({...L,opp:L.opp.map(([name,x,skin,anim,pin],oi)=>({id:`l${li}o${oi}`,li,oi,name,x,skin,anim:anim||'std',pin:pin||'std'}))}));
+  {name:'Bronze-Liga',col:'#e0965a',cost:0,win:10,goals:5,opp:[['Flocke',.5,'blau'],['Kufen-Kalle',.9,'zucker'],['Bande-Berta',1.3,'punkte',0,'mauer'],['Eis-Erik',1.7,'ziel','welle',0,'flummi']]},
+  {name:'Silber-Liga',col:'#c9d1dc',cost:60,win:20,goals:5,opp:[['Schlittschuh-Sam',2,'zebra',0,'flitzer'],['Turbo-Tina',2.2,'ozean'],['Puck-Paule',2.4,'melone','konfetti'],['Kapitänin Kira',2.5,'flagge','sterne','kraft','riese']]},
+  {name:'Gold-Liga',col:'#ffd34d',cost:150,win:30,goals:6,opp:[['Nebel-Nils',2.8,'tarn',0,'mauer'],['Blitz-Bella',3,'sonne','gewitter','flitzer'],['Doktor Hypno',3.1,'hypno','pixel','magnet'],['Goldene Greta',3.2,'gold','feuerwerk','rakete','feuer']]},
+  {name:'Diamant-Liga',col:'#7fdcf5',cost:300,win:50,goals:7,opp:[['Neon-Ned',3.3,'neon','welle','kraft'],['Galaxie-Gabi',3.45,'galaxie','supernova','magnet'],['Regenbogen-Rex',3.6,'regenbogen','regenbogen','rakete'],['Der Eiskönig',3.75,'eis','schnee','titan','glatt']]},
+  {name:'Meister-Liga',col:'#b98cff',cost:500,win:70,goals:7,opp:[['Wirbel-Wanda',3.8,'blitz','gewitter','flitzer'],['Lava-Lars',3.9,'lava','vulkan','kraft'],['Professor Puck',4,'champ','pixel','magnet'],['Baumeisterin Bea',4.1,'flagge','feuerwerk','mauer','mauer']]},
+  {name:'Legenden-Liga',col:'#ff6fa8',cost:800,win:100,goals:7,opp:[['Diamant-Dana',4.15,'diamant','loch','rakete'],['Galaxo',4.25,'galaxie','supernova','titan'],['Regenbogen-Rita',4.35,'regenbogen','regenbogen','flitzer'],['Die Legende',4.45,'gold','vulkan','titan','chaos']]},
+].map((L,li)=>({...L,opp:L.opp.map(([name,x,skin,anim,pin,rule],oi)=>({id:`l${li}o${oi}`,li,oi,name,x,skin,anim:anim||'std',pin:pin||'std',rule:rule||''}))}));
+// the last opponent of every league plays with a special rule
+const BOSS={
+  flummi:{name:'Flummi-Bande',desc:'Die Bande federt das ganze Spiel lang.',ic:'flummi',col:'#ff2d95',fx:[['flummi',-1]]},
+  riese:{name:'Riesen-Schläger',desc:'Ihr Schläger ist das ganze Spiel riesig.',ic:'gross',col:'#13a89e',fx:[['gross',0]]},
+  feuer:{name:'Feuerschuss',desc:'Alle 8 Sekunden lädt sie einen Feuerschuss auf.',ic:'feuer',col:'#ff5a00',fx:[['feuer',0]]},
+  glatt:{name:'Glatteis',desc:'Der Puck wird fast nicht langsamer.',ic:'eis',col:'#3fb6ec',fx:[['glatt',-1]]},
+  mauer:{name:'Mauer-Tor',desc:'Ihr Tor mauert sich immer wieder für 4 Sekunden zu.',ic:'mauer',col:'#b4532a',fx:[],cd0:6},
+  chaos:{name:'Chaos',desc:'Alle 10 Sekunden gilt eine neue Regel.',ic:'stern',col:'#ffd34d',fx:[],cd0:4}};
+const CHAOS=[['flummi',-1,7,'Flummi-Bande'],['gross',0,7,'Riesen-Schläger'],['mini',1,7,'Du schrumpfst'],['glatt',-1,7,'Glatteis'],['mauer',0,4,'Tor zugemauert'],['feuer',0,7,'Feuerschuss']];
 const OPPS=LEAGUES.flatMap(L=>L.opp);
 const beaten=li=>LEAGUES[li].opp.filter(o=>save.beat[o.id]).length;
 const stars=x=>{const n=clamp(Math.round(x*1.25),1,5);return `<span class="stars" aria-label="Stärke ${n} von 5">${ico('stern','on').repeat(n)+ico('stern').repeat(5-n)}</span>`};
@@ -2050,9 +2065,11 @@ function physics(h){
   if(sp>cap){puck.vx*=cap/sp;puck.vy*=cap/sp}
   puck.topV=Math.max(puck.topV,Math.min(sp,cap));
   // power-up "Flummi-Bande": the rails throw the puck back much faster
-  const fl=hasPw('flummi',-1),bo=v=>fl?Math.max(v*1.45,560):v*EW;
-  if(puck.x<RP){puck.x=RP;if(puck.vx<0){puck.vx=bo(-puck.vx);puck.vy*=.98;puck.bank=true;snd(fl?'boing':'wall',puck.vx);if(fl)boing()}}
-  if(puck.x>W-RP){puck.x=W-RP;if(puck.vx>0){puck.vx=-bo(puck.vx);puck.vy*=.98;puck.bank=true;snd(fl?'boing':'wall',-puck.vx);if(fl)boing()}}
+  // (capped, and a flat puck is turned a little steeper the way it already goes, so it can never bounce side to side for ever)
+  const fl=hasPw('flummi',-1),bo=v=>fl?Math.min(Math.max(v*1.45,560),Math.max(v,1100)):v*EW;
+  const flat=()=>{if(fl&&Math.abs(puck.vy)<Math.abs(puck.vx)*.35)puck.vy=(Math.sign(puck.vy)||Math.sign(puck.y-HALF)||1)*Math.abs(puck.vx)*.35};
+  if(puck.x<RP){puck.x=RP;if(puck.vx<0){puck.vx=bo(-puck.vx);puck.vy*=.98;flat();puck.bank=true;snd(fl?'boing':'wall',puck.vx);if(fl)boing()}}
+  if(puck.x>W-RP){puck.x=W-RP;if(puck.vx>0){puck.vx=-bo(puck.vx);puck.vy*=.98;flat();puck.bank=true;snd(fl?'boing':'wall',-puck.vx);if(fl)boing()}}
   for(const y of [0,H])for(const x of [W/2-GW/2,W/2+GW/2]){const v=hitPost(x,y);if(v>40)snd('wall',v)}
   const cn=inCorner(puck,RP);
   if(cn){const vn=puck.vx*cn[0]+puck.vy*cn[1];if(vn>0){const e2=bo(vn)/vn;puck.vx-=(1+e2)*vn*cn[0];puck.vy-=(1+e2)*vn*cn[1];puck.bank=true;if(fl)boing();if(vn>40)snd(fl?'boing':'wall',vn)}}
@@ -2135,9 +2152,27 @@ function clockStep(dt){
 }
 const clockText=t=>{const c=Math.ceil(t);return Math.floor(c/60)+':'+String(c%60).padStart(2,'0')};
 /* ---------- party mode: power-ups ---------- */
-const hasPw=(type,k)=>st.party&&st.pw.some(e=>e.type===type&&e.k===k);
+const hasPw=(type,k)=>!!((st.party&&st.pw.some(e=>e.type===type&&e.k===k))||(st.bfx&&st.bfx.some(e=>e.type===type&&e.k===k)));
 function addPw(type,k,t){const e=st.pw.find(e=>e.type===type&&e.k===k);if(e)e.t=t;else st.pw.push({type,k,t})}
-function usePw(type,k){const i=st.party?st.pw.findIndex(e=>e.type===type&&e.k===k):-1;if(i<0)return false;st.pw.splice(i,1);return true}
+function usePw(type,k){
+  const i=st.party?st.pw.findIndex(e=>e.type===type&&e.k===k):-1;if(i>=0){st.pw.splice(i,1);return true}
+  const j=st.bfx?st.bfx.findIndex(e=>e.type===type&&e.k===k):-1;if(j<0)return false;
+  st.bfx.splice(j,1);if(st.boss&&st.boss.rule==='feuer')st.boss.cd=8;return true;
+}
+// boss rules: some last all game, some come and go
+function bossStep(dt){
+  const B=st.boss;
+  for(const e of st.bfx)e.t-=dt;
+  st.bfx=st.bfx.filter(e=>e.t>0);
+  if((B.cd-=dt)>0)return;
+  if(B.rule==='feuer'){if(!st.bfx.some(e=>e.type==='feuer'))st.bfx.push({type:'feuer',k:0,t:Infinity});B.cd=1e9}
+  else if(B.rule==='mauer'){st.bfx.push({type:'mauer',k:0,t:4});B.cd=12;st.pmsg={text:'Tor zugemauert!',k:0,t:1.4,col:BOSS.mauer.col}}
+  else if(B.rule==='chaos'){
+    const L=CHAOS.filter(c=>c[0]!==B.last),[type,k,t,name]=L[Math.floor(Math.random()*L.length)];
+    st.bfx=st.bfx.filter(e=>e.t===Infinity);st.bfx.push({type,k,t});B.last=type;B.cd=10;
+    st.pmsg={text:name+'!',k:-1,t:1.8,col:BOSS.chaos.col};
+  }
+}
 function powerStep(dt){
   for(const e of st.pw)e.t-=dt;
   st.pw=st.pw.filter(e=>e.t>0);
@@ -2336,6 +2371,7 @@ function recFrame(){
 }
 function step(dt){
   if(st.party&&phase==='play')powerStep(dt);
+  if(st.boss&&phase==='play')bossStep(dt);
   if(st.mode==='net')netStep(dt);
   botsStep(dt);
   for(const m of mal){
@@ -2360,7 +2396,7 @@ function step(dt){
   for(const p of pucks){
     // air table: the puck loses a little speed all the time, slow pucks a bit more
     const sp=Math.hypot(p.vx,p.vy);
-    if(sp>0){const ns=Math.max(0,sp*Math.exp(-.42*dt)-14*dt);p.vx*=ns/sp;p.vy*=ns/sp}
+    if(sp>0){const gl=hasPw('glatt',-1),ns=Math.max(0,sp*Math.exp((gl?-.1:-.42)*dt)-(gl?3:14)*dt);p.vx*=ns/sp;p.vy*=ns/sp}
     p.rot+=p.spin*dt;p.spin*=Math.exp(-1.2*dt);
     if(!p.on)continue;
     if(p.wet>0){p.wet-=dt;for(let i=0;i<2;i++)addP(fx,{x:p.x+rnd(-7,7),y:p.y+rnd(-7,7),vx:rnd(-45,45)-p.vx*.08,vy:rnd(-45,45)-p.vy*.08,drag:3,size:rnd(2.5,5.5),life:rnd(.3,.55),col:pick(['#48cae4','#90e0ef','#ffffff','#0096c7']),shape:i?'dot':'bubble'})}
@@ -2395,6 +2431,13 @@ function say(str,k,oy,size,weight,fill,alpha){
   ctx.restore();
 }
 function drawPowers(gt){
+  // black ice: a cold shine moves over the table
+  if(hasPw('glatt',-1)){
+    ctx.save();rr(ctx,0,0,W,H,RC);ctx.clip();ctx.globalAlpha=.16;ctx.fillStyle='#bfe9ff';ctx.fillRect(0,0,W,H);
+    const x=((gt*90)%(W+H*1.6))-H*.8,g=ctx.createLinearGradient(x,0,x+H*.6,H);
+    g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.globalAlpha=.22;ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();
+  }
   // bouncy rails: a pink glow runs around the table
   if(hasPw('flummi',-1)){
     ctx.save();ctx.globalAlpha=.55+.35*Math.sin(gt*10);ctx.strokeStyle='#ff2d95';ctx.lineWidth=7;
@@ -2449,7 +2492,7 @@ function draw(gt){
     ctx.beginPath();ctx.arc(W/2,y,GW/2+18,a0,a0+Math.PI);ctx.closePath();ctx.fill();
     ctx.globalAlpha=1;
   }
-  if(st.party&&phase!=='start'&&phase!=='replay')drawPowers(gt);
+  if((st.party||st.boss)&&phase!=='start'&&phase!=='replay')drawPowers(gt);
   if(st.mode==='train'&&phase!=='start')drawTrain(gt);
   if(fx.p.length||fx.e.length){ctx.save();rr(ctx,-RAIL,-RAIL,W+2*RAIL,H+2*RAIL,RC+RAIL);ctx.clip();drawFX(fx,ctx);ctx.restore()}
   const readers=st.ai?[1]:[0,1],k0=s*dpr,dark=(TBM[save.table]||TBM.std).dark;
@@ -2489,6 +2532,7 @@ function draw(gt){
         say('Zieh deinen Schläger',k,-100,22,700,INK,.75);
         if(st.mode==='cup')say(`${CUPS[st.cup].name} · ${ROUNDS[st.cr]}`,k,-134,18,800,'#b8860b',.9);
         say(st.clock!=null?`Wer nach ${st.time} Minuten vorn liegt, gewinnt`:`Wer zuerst ${st.target} Tore hat, gewinnt`,k,-70,16,500,INK,.6);
+        if(st.boss)say(BOSS[st.boss.rule].desc,k,-44,16,700,BOSS[st.boss.rule].col,.9);
       }
     }else if(st.clock!=null)for(const k of readers)
       say(st.golden?'Golden Goal!':clockText(st.clock),k,-118,st.golden?26:30,800,st.golden?'#b8860b':st.clock<=10?'#e5483b':INK,.85);
@@ -3213,6 +3257,7 @@ const NEWS_UPD=[
   {id:'zuschauen',day:'2026-12-11',t:'Neu: Zuschauen',x:'Unter „Online spielen“ siehst du laufende Spiele und kannst live zuschauen.',go:'online'},
   {id:'etappe5',day:'2026-12-11',t:'Neu: Training und Turniere',x:'Übe Ziele, Bandentore und Paraden. Hol dir Pokale gegen Bots oder im Online-Turnier mit Freunden.',go:'train'},
   {id:'saison2',day:'2026-12-11',t:'Vorschau: Saison 2 · Ozean',x:'Ab 1. März 2027 im Saison-Pass: Orca, Leuchtqualle, der Tisch Tiefsee, der Pin Hai und zwei neue Titel.',go:'shop:lim'},
+  {id:'ligen9',day:'2026-12-11',t:'Neu: Meister- und Legenden-Liga',x:'Zwei neue Ligen nach Diamant. Und jeder Endgegner spielt jetzt mit einer eigenen Regel.',go:'liga'},
   {id:'umbenennen',day:'2026-12-11',t:'Neu: Namen ändern',x:'Im Account-Menü kannst du deinen Benutzernamen einmal im Monat ändern. Freunde und Rangliste bleiben.',go:'konto'},
   {id:'sprachchat',day:'2026-12-11',t:'Neu: Sprachchat mit Freunden',x:'Im Online-Raum auf „Sprachchat beitreten“ tippen. Das Mikrofon bleibt aus, bis du es einschaltest.',go:'online'},
   {id:'news',day:'2026-12-11',t:'Neu: Neuigkeiten',x:'Hier siehst du, wer dich in der Rangliste überholt hat und was neu im Shop ist.'}];
@@ -3815,7 +3860,7 @@ function renderLiga(){
         const done=!!save.beat[o.id],can=oi===0||!!save.beat[L.opp[oi-1].id],next=can&&!done&&!nextSet;
         if(next)nextSet=true;
         h+=`<button class="opp${done?' done':''}${next?' next':''}" data-l="${li}" data-o="${oi}"${can?'':' disabled'}><canvas data-skin="${o.skin}"></canvas>`+
-          `<span class="on"><b>${o.name}</b><small><span aria-label="Stärke">${stars(o.x)}</span>${o.pin!=='std'?` · Pin: ${PN[o.pin].name}`:''}</small></span><span class="os">${done?ico('haken')+' Besiegt':can?'Spielen ›':'gesperrt'}</span></button>`;
+          `<span class="on"><b>${o.name}</b><small><span aria-label="Stärke">${stars(o.x)}</span>${o.pin!=='std'?` · Pin: ${PN[o.pin].name}`:''}</small>${o.rule?`<em class="boss" style="--bc:${BOSS[o.rule].col}">${ico(BOSS[o.rule].ic)}Endgegner: ${BOSS[o.rule].name}<i>${BOSS[o.rule].desc}</i></em>`:''}</span><span class="os">${done?ico('haken')+' Besiegt':can?'Spielen ›':'gesperrt'}</span></button>`;
       });
       if(!nextSet&&n===4)h+=`<p class="hint">Alle besiegt! Du kannst jeden Gegner nochmal fordern.</p>`;
     }else if(li===0||beaten(li-1)===4){
@@ -4107,6 +4152,9 @@ function reset(){
   // the league has fixed goals to win; online the room decides; otherwise your own setting
   const R=st.mode==='net'&&net?net.room:st.mode==='league'?{target:LEAGUES[st.li].goals,time:0}:st.mode==='cup'?{target:rGoals(st.cr),time:0}:save;st.target=R.target;st.time=R.time;
   Object.assign(st,{clock:st.time?st.time*60:null,golden:false,party:save.party&&st.mode!=='league'&&st.mode!=='net'&&st.mode!=='cup'&&st.mode!=='train',pw:[],item:null,itemT:3,pmsg:null,rep:null,kmh:0});
+  {const bo=st.mode==='league'&&LEAGUES[st.li].opp[st.oi].rule;
+   st.boss=bo?{rule:bo,cd:BOSS[bo].cd0||0,last:''}:null;st.bfx=bo?BOSS[bo].fx.map(([type,k])=>({type,k,t:Infinity})):[];
+   if(bo)st.pmsg={text:'Endgegner: '+BOSS[bo].name,k:-1,t:3.2,col:BOSS[bo].col}}
   pucks.length=1;puck=pucks[0];rec.length=0;
   Object.assign(puck,{x:W/2,y:HALF,vx:0,vy:0,on:true,pow:1,fire:0,wet:0,rot:0,spin:0,topV:0,last:null,bank:false});
   for(const m of mal){
@@ -4686,7 +4734,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='f450536b3d37';
+const VERSION='3ff553f83e99';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
