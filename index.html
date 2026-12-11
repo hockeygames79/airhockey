@@ -345,6 +345,46 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .limh.is-now span{color:var(--gold)}
 .limh.is-past{opacity:.7}
 .item.is-lim{opacity:.55}
+/* weekly offers */
+.item.is-deal{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.item small s{opacity:.6;margin-right:1px}
+/* season pass */
+#goPass{flex:none;min-height:62px;background:linear-gradient(180deg,#7b4dff,#4a1fb8);color:#fff;margin-top:2px;position:relative;overflow:hidden}
+#goPass::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.45;background:radial-gradient(circle at 14% 28%,#fff 0 1.3px,transparent 2.3px),radial-gradient(circle at 46% 80%,#fff 0 1.3px,transparent 2.3px),radial-gradient(circle at 72% 20%,#ffd34d 0 1.5px,transparent 2.5px),radial-gradient(circle at 90% 68%,#fff 0 1.2px,transparent 2.2px)}
+#goPass small{color:#e4dbff}
+#goPass i{color:#fff}
+#goPass .ti{width:44px;height:44px;color:#ffd34d}
+#goPass .ti .ico{width:24px;height:24px}
+#goPass .pbar2{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.22);margin-top:6px;overflow:hidden;max-width:280px}
+#goPass .pbar2 i{display:block;height:100%;background:#ffd34d}
+#goPass em{position:absolute;top:9px;right:9px;width:11px;height:11px;border-radius:50%;background:#ffd34d;box-shadow:0 0 0 2px #4a1fb8}
+#goPass2{display:none}
+#goPass2>span{color:#b18cff}
+@media (max-height:430px){#goPass{display:none!important}#goPass2:not([hidden]){display:grid}}
+@media (max-width:420px){#pass header .gems{display:none}}
+.ptop .lvl{display:flex;align-items:baseline;gap:8px;padding:0 4px}
+.ptop .lvl b{font-size:30px;font-weight:800;color:#fff}
+.ptop .lvl span{color:var(--soft);font-size:14px}
+.ptop .bar{height:10px;border-radius:5px;margin:0 4px}
+.ptop .bar i{background:linear-gradient(90deg,#b18cff,#ffd34d)}
+.ptop small.hint{font-size:13px}
+#passList{display:grid;gap:8px;align-content:start}
+.prow{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:#252b33}
+.prow .pn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:#2f3742;color:#8b95a3;flex:none}
+.prow.reach .pn{background:#7b4dff;color:#fff}
+.prow.ready{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.prow.got{opacity:.75}
+.prow .pp{width:48px;height:48px;display:grid;place-items:center;flex:none}
+.prow .pp .sw{width:40px;height:40px}
+.prow .pgem .gem{width:30px;height:27px}
+.prow .tx{flex:1;display:grid;gap:2px;min-width:0}
+.prow .tx b{font-weight:800;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.prow .tx small{color:var(--soft);font-size:12px}
+.prow button{height:38px;padding:0 14px;border-radius:10px;border:0;background:var(--gold);color:#121519;font-weight:800;flex:none}
+.prow .st{font-size:13px;color:var(--soft);display:flex;align-items:center;gap:4px;flex:none}
+.prow .st .ico{width:16px;height:16px}
+.prow.got .st{color:#7ee2a8}
+#passGain{background:linear-gradient(180deg,#7b4dff,#4a1fb8);color:#fff}
 </style>
 </head>
 <body>
@@ -361,6 +401,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <button class="tile main blue" id="goPlay"><span class="ti" aria-hidden="true" data-ic="schnell"></span><span><b>Schnelles Spiel</b><small id="playSub"></small></span><i aria-hidden="true" data-ic="weiter"></i></button>
       <button class="tile main green" id="goOnline" hidden><span class="ti" aria-hidden="true" data-ic="online"></span><span><b>Online spielen</b><small>Mit Freunden, 1 gegen 1 oder 2 gegen 2</small></span><i aria-hidden="true" data-ic="weiter"></i></button>
       </div>
+      <button class="tile main" id="goPass" hidden><span class="ti" aria-hidden="true" data-ic="pass"></span><span><b>Saison-Pass</b><small id="passSub"></small><span class="pbar2"><i id="passBar"></i></span></span><em id="passDot" hidden></em><i aria-hidden="true" data-ic="weiter"></i></button>
       <button class="tile main" id="goAdv" hidden><span class="ti" aria-hidden="true" data-ic="kalender"></span><span><b>Adventskalender</b><small id="advSub"></small></span><em id="advDot" hidden></em><i aria-hidden="true" data-ic="weiter"></i></button>
       <nav class="dock" aria-label="Mehr">
         <button id="goShop"><span aria-hidden="true" data-ic="shop"></span>Shop<small id="shopSub"></small><em id="shopDot" hidden></em></button>
@@ -368,6 +409,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
         <button id="goErf"><span aria-hidden="true" data-ic="medaille"></span>Erfolge<small id="erfSub"></small></button>
         <button id="goRang"><span aria-hidden="true" data-ic="rang"></span>Rangliste<small></small></button>
         <button id="goAdv2" hidden><span aria-hidden="true" data-ic="kalender"></span>Advent<small id="advSub2"></small><em id="advDot2" hidden></em></button>
+        <button id="goPass2" hidden><span aria-hidden="true" data-ic="pass"></span>Pass<small id="passSub2"></small><em id="passDot2" hidden></em></button>
       </nav>
     </div>
   </div>
@@ -443,6 +485,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div class="scroll" id="advList"></div>
   </div>
 </div>
+<div class="screen" id="pass" hidden>
+  <div class="panel" role="dialog" aria-labelledby="pht">
+    <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="pht">Saison-Pass</h2><span class="gems" data-gems></span></header>
+    <div class="scroll" id="passList"></div>
+  </div>
+</div>
 <div class="screen" id="aufg" hidden>
   <div class="panel" role="dialog" aria-labelledby="aht">
     <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="aht">Täglich</h2><span class="gems" data-gems></span></header>
@@ -476,7 +524,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button class="big alt" id="sound">Ton: an</button>
   </div>
 </div>
-<div class="sheet clear" id="end" hidden><div class="endbox"><div class="pill" id="reward" hidden></div><button id="again">Nochmal spielen</button><button id="toMenu">Menü</button></div></div>
+<div class="sheet clear" id="end" hidden><div class="endbox"><div class="pill" id="reward" hidden></div><div class="pill" id="passGain" hidden></div><button id="again">Nochmal spielen</button><button id="toMenu">Menü</button></div></div>
 <div class="sheet" id="daily" hidden>
   <div class="card" role="dialog" aria-labelledby="dht">
     <h2 id="dht">Tägliche Belohnung</h2>
@@ -497,7 +545,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div id="toasts" aria-live="polite"></div>
 <script>
 // own icons (24 x 24 line drawings): the same paths go into the menus (SVG) and onto the table (canvas)
-const ICP={kalender:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2.5M13.5 14H16M8 17h2.5',liga:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8 21h8M9.5 17h5l.5 4h-6z',schnell:'M13.5 2.5 5 13.5h6.2L10 21.5l9-11.2h-6.4z',online:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.6 5.6-3.6 9s1 6.4 3.6 9M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9',shop:'M5 8h14l-1.2 12.5H6.2zM9 10V7a3 3 0 0 1 6 0v3',geschenk:'M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21M12 8.5C10 4 6 4.5 6.5 7c.3 1.3 2.7 1.5 5.5 1.5zM12 8.5c2-4.5 6-4 5.5-1.5-.3 1.3-2.7 1.5-5.5 1.5z',medaille:'M7.5 2.5 10 9M16.5 2.5 14 9M12 21.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',rang:'M3 20.5h18M4.5 20.5v-6h5v6M9.5 20.5V9.5h5v11M14.5 20.5v-8h5v8M12 3.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z',konto:'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2',einst:'M18.93 9.39L21.80 10.01L21.80 13.99L18.93 14.61L18.74 15.05L20.33 17.53L17.53 20.33L15.05 18.74L14.61 18.93L13.99 21.80L10.01 21.80L9.39 18.93L8.95 18.74L6.47 20.33L3.67 17.53L5.26 15.05L5.07 14.61L2.20 13.99L2.20 10.01L5.07 9.39L5.26 8.95L3.67 6.47L6.47 3.67L8.95 5.26L9.39 5.07L10.01 2.20L13.99 2.20L14.61 5.07L15.05 5.26L17.53 3.67L20.33 6.47L18.74 8.95zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8z',bot:'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9zM12 9V5.5M12 4.2v.1M9 14v1M15 14v1M1.5 13.5v2.5M22.5 13.5v2.5',plus:'M12 5v14M5 12h14',krone:'M4 19h16M4.5 16 3 7.5l5 3.5 4-6 4 6 5-3.5-1.5 8.5z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',zurueck:'M14.5 5.5 8 12l6.5 6.5',weiter:'M9.5 5.5 16 12l-6.5 6.5',haken:'M5 12.5l4.5 4.5L19 7.5',stern:'M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.8z',gross:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3.5 3.5l4 4M3.5 3.5h4M3.5 3.5v4M20.5 3.5l-4 4M20.5 3.5h-4M20.5 3.5v4M3.5 20.5l4-4M3.5 20.5h4M3.5 20.5v-4M20.5 20.5l-4-4M20.5 20.5h-4M20.5 20.5v-4',mini:'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 3l5 5M8 4v4H4M21 3l-5 5M16 4v4h4M3 21l5-5M8 20v-4H4M21 21l-5-5M16 20v-4h4',schild:'M12 2.8l7.5 3v5.4c0 5-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.2-7.5-10.2V5.8z',feuer:'M12 2.5c1.2 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.5-4.4 2.7-5.5.2 2 1.1 3.3 2.6 3.8-.6-3-1-6 .2-9.3z',eis:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3M4.6 10.5l3.1-.9-.8-3.2M19.4 13.5l-3.1.9.8 3.2M4.6 13.5l3.1.9-.8 3.2M19.4 10.5l-3.1-.9.8-3.2',doppel:'M8.5 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM15.5 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',mauer:'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19',flummi:'M2.5 19.5h4l2.5-15 3 15 3-15 2.5 15h4'};
+const ICP={pass:'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM16 6v2.5M16 11v2M16 15.5V18M9 9l1.1 2.2 2.4.35-1.75 1.7.42 2.4L9 14.5l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z',kalender:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2.5M13.5 14H16M8 17h2.5',liga:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8 21h8M9.5 17h5l.5 4h-6z',schnell:'M13.5 2.5 5 13.5h6.2L10 21.5l9-11.2h-6.4z',online:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.6 5.6-3.6 9s1 6.4 3.6 9M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9',shop:'M5 8h14l-1.2 12.5H6.2zM9 10V7a3 3 0 0 1 6 0v3',geschenk:'M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21M12 8.5C10 4 6 4.5 6.5 7c.3 1.3 2.7 1.5 5.5 1.5zM12 8.5c2-4.5 6-4 5.5-1.5-.3 1.3-2.7 1.5-5.5 1.5z',medaille:'M7.5 2.5 10 9M16.5 2.5 14 9M12 21.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',rang:'M3 20.5h18M4.5 20.5v-6h5v6M9.5 20.5V9.5h5v11M14.5 20.5v-8h5v8M12 3.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z',konto:'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2',einst:'M18.93 9.39L21.80 10.01L21.80 13.99L18.93 14.61L18.74 15.05L20.33 17.53L17.53 20.33L15.05 18.74L14.61 18.93L13.99 21.80L10.01 21.80L9.39 18.93L8.95 18.74L6.47 20.33L3.67 17.53L5.26 15.05L5.07 14.61L2.20 13.99L2.20 10.01L5.07 9.39L5.26 8.95L3.67 6.47L6.47 3.67L8.95 5.26L9.39 5.07L10.01 2.20L13.99 2.20L14.61 5.07L15.05 5.26L17.53 3.67L20.33 6.47L18.74 8.95zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8z',bot:'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9zM12 9V5.5M12 4.2v.1M9 14v1M15 14v1M1.5 13.5v2.5M22.5 13.5v2.5',plus:'M12 5v14M5 12h14',krone:'M4 19h16M4.5 16 3 7.5l5 3.5 4-6 4 6 5-3.5-1.5 8.5z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',zurueck:'M14.5 5.5 8 12l6.5 6.5',weiter:'M9.5 5.5 16 12l-6.5 6.5',haken:'M5 12.5l4.5 4.5L19 7.5',stern:'M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.8z',gross:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3.5 3.5l4 4M3.5 3.5h4M3.5 3.5v4M20.5 3.5l-4 4M20.5 3.5h-4M20.5 3.5v4M3.5 20.5l4-4M3.5 20.5h4M3.5 20.5v-4M20.5 20.5l-4-4M20.5 20.5h-4M20.5 20.5v-4',mini:'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 3l5 5M8 4v4H4M21 3l-5 5M16 4v4h4M3 21l5-5M8 20v-4H4M21 21l-5-5M16 20v-4h4',schild:'M12 2.8l7.5 3v5.4c0 5-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.2-7.5-10.2V5.8z',feuer:'M12 2.5c1.2 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.5-4.4 2.7-5.5.2 2 1.1 3.3 2.6 3.8-.6-3-1-6 .2-9.3z',eis:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3M4.6 10.5l3.1-.9-.8-3.2M19.4 13.5l-3.1.9.8 3.2M4.6 13.5l3.1.9-.8 3.2M19.4 10.5l-3.1-.9.8-3.2',doppel:'M8.5 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM15.5 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',mauer:'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19',flummi:'M2.5 19.5h4l2.5-15 3 15 3-15 2.5 15h4'};
 const ico=(n,c)=>`<svg class="ico${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICP[n]}"/></svg>`;
 document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ico(e.dataset.ic));
 {
@@ -513,7 +561,7 @@ const srand=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
 const cv=$('c'),ctx=cv.getContext('2d');
 const off=document.createElement('canvas'),oc=off.getContext('2d');
 const pauseBtn=$('pause'),menu=$('menu'),end=$('end');
-const screens={home:$('home'),online:$('online'),raum:$('raum'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),advent:$('advent'),rang:$('rang'),einst:$('einst')};
+const screens={home:$('home'),online:$('online'),raum:$('raum'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),advent:$('advent'),pass:$('pass'),rang:$('rang'),einst:$('einst')};
 const KMH=.036,REPSPEED=.4; // km/h per unit/s (1 unit = 1 cm); replay speed
 let dpr=1,s=1,land=false,T=[1,0,0,1,0,0];
 
@@ -640,6 +688,30 @@ const P={
     c.fillStyle='#1d1f24';c.beginPath();c.ellipse(-r*.13,-r*.1,r*.07,r*.1,0,0,TAU);c.fill();c.beginPath();c.ellipse(r*.13,-r*.1,r*.07,r*.1,0,0,TAU);c.fill();
     c.beginPath();c.ellipse(0,r*.13,r*.07,r*.09,0,0,TAU);c.fill();
     c.fillStyle='rgba(255,158,196,.6)';dot(c,-r*.25,r*.04,r*.06);dot(c,r*.25,r*.04,r*.06)},
+  zig:(a,b)=>(c,r)=>{disc(c,r,a);c.strokeStyle=b;c.lineWidth=r*.16;c.lineJoin='miter';
+    for(let y=-r*1.05;y<=r*1.1;y+=r*.46){c.beginPath();for(let i=0;i<=10;i++)c.lineTo(-r*1.1+i*r*.22,y+(i%2?r*.13:-r*.13));c.stroke()}},
+  starP:(a,b,a2)=>(c,r)=>{disc(c,r,a);c.fillStyle=a2;for(let i=0;i<10;i++){const g=i*TAU/10;starPath(c,Math.cos(g)*r*.8,Math.sin(g)*r*.8,r*.09,5,.45);c.fill()}
+    c.fillStyle=b;starPath(c,0,0,r*.6,5,.45);c.fill()},
+  aurora:()=>(c,r)=>{const g=c.createLinearGradient(0,-r,0,r);g.addColorStop(0,'#04122e');g.addColorStop(1,'#0b2a4a');disc(c,r,g);
+    c.fillStyle='#fff';const R=srand(41);for(let i=0;i<22;i++){c.globalAlpha=.3+R()*.6;dot(c,(R()*2-1)*r,(R()*2-1)*r,r*(.012+R()*.02))}c.globalAlpha=1;
+    [['#3dffa8',-.2,.55],['#29d3ff',.15,.45],['#b26bff',.45,.35]].forEach(([col,y0,h])=>{for(let x=-r;x<=r;x+=r*.06){const y=y0*r+Math.sin(x/r*3+y0*5)*r*.16,l=c.createLinearGradient(0,y-h*r,0,y);
+      l.addColorStop(0,'rgba(0,0,0,0)');l.addColorStop(1,col);c.fillStyle=l;c.globalAlpha=.55;c.fillRect(x,y-h*r,r*.05,h*r)}c.globalAlpha=1});
+    c.fillStyle='#071a33';c.beginPath();c.moveTo(-r,r*.75);for(let i=0;i<=8;i++)c.lineTo(-r+i*r*.25,r*(i%2?.48:.72));c.lineTo(r,r);c.lineTo(-r,r);c.fill()},
+  crown:()=>(c,r)=>{const g=c.createRadialGradient(-r*.3,-r*.3,0,0,0,r);g.addColorStop(0,'#e8f8ff');g.addColorStop(.6,'#8fd0f5');g.addColorStop(1,'#3d8fd1');disc(c,r,g);
+    c.strokeStyle='rgba(255,255,255,.75)';c.lineCap='round';c.lineWidth=r*.03;for(const [x,y,z] of [[-.62,-.5,.13],[.66,-.42,.11],[-.6,.55,.1],[.6,.58,.12]])flakeAt(c,x*r,y*r,z*r);
+    const s2=c.createLinearGradient(0,-r*.5,0,r*.35);s2.addColorStop(0,'#ffffff');s2.addColorStop(1,'#a9c7de');c.fillStyle=s2;
+    c.beginPath();c.moveTo(-r*.5,r*.3);c.lineTo(-r*.55,-r*.32);c.lineTo(-r*.27,-r*.06);c.lineTo(0,-r*.48);c.lineTo(r*.27,-r*.06);c.lineTo(r*.55,-r*.32);c.lineTo(r*.5,r*.3);c.closePath();c.fill();
+    c.strokeStyle='#5f86a8';c.lineWidth=r*.035;c.lineJoin='round';c.stroke();
+    c.fillStyle='#e9f4fb';rr(c,-r*.52,r*.2,r*1.04,r*.16,r*.04);c.fill();c.stroke();
+    c.fillStyle='#2a7fe0';dot(c,0,r*.06,r*.08);c.fillStyle='#7b4dff';dot(c,-r*.3,r*.1,r*.055);dot(c,r*.3,r*.1,r*.055);
+    c.fillStyle='#fff';for(const [x,y] of [[-.55,-.32],[0,-.48],[.55,-.32]])dot(c,x*r,y*r,r*.055)},
+  champ1:()=>(c,r)=>{const g=c.createRadialGradient(0,-r*.2,0,0,0,r);g.addColorStop(0,'#5b2dc9');g.addColorStop(1,'#1f0d5c');disc(c,r,g);
+    const gd=c.createLinearGradient(-r,-r,r,r);gd.addColorStop(0,'#8a6510');gd.addColorStop(.5,'#ffe9a0');gd.addColorStop(1,'#b88a1e');
+    c.strokeStyle=gd;c.lineWidth=r*.09;c.beginPath();c.arc(0,0,r*.9,0,TAU);c.stroke();
+    c.fillStyle=gd;for(const sg of [-1,1])for(let i=0;i<7;i++){const a=Math.PI/2+sg*(.45+i*.29),x=Math.cos(a)*r*.66,y=Math.sin(a)*r*.66;
+      c.save();c.translate(x,y);c.rotate(a+sg*Math.PI/2+sg*.5);c.beginPath();c.ellipse(0,0,r*.06,r*.15,0,0,TAU);c.fill();c.restore()}
+    c.fillStyle=gd;starPath(c,0,-r*.62,r*.13,5,.45);c.fill();
+    c.font=`800 ${r*.62}px Rubik, sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=gd;c.fillText('S1',0,r*.07)},
   bolt:()=>(c,r)=>{disc(c,r,'#1b1f4b');c.strokeStyle='#ffd34d';c.lineWidth=r*.08;c.beginPath();c.arc(0,0,r*.86,0,TAU);c.stroke();
     poly(c,[[.15,-.75],[-.35,.08],[-.02,.08],[-.18,.75],[.38,-.12],[.05,-.12]].map(([x,y])=>[x*r,y*r]),'#ffd34d')},
 };
@@ -675,11 +747,38 @@ const SKINS=[
   {id:'hase',name:'Osterhase',lim:'o27',price:120,p:P.bunny()},
   {id:'eisstiel',name:'Eis am Stiel',lim:'so27',price:120,p:P.popsicle()},
   {id:'geist',name:'Geist',lim:'h27',price:120,p:P.ghost()},
+  {id:'nordlicht',name:'Nordlicht',pass:'p1',lvl:10,p:P.aurora()},
+  {id:'frostkrone',name:'Frostkrone',pass:'p1',lvl:25,p:P.crown()},
+  {id:'champ1',name:'Saison-1-Champion',pass:'p1',lvl:30,p:P.champ1()},
   {id:'blau',name:'Klassik Blau',hidden:true,p:P.plain('#2563eb','#1a44a8')},
   {id:'hellblau',name:'Hellblau',hidden:true,p:P.plain('#60a5fa','#1d4ed8')},
   {id:'orange',name:'Orange',hidden:true,p:P.plain('#fb923c','#c2410c')},
 ];
 const SK=Object.fromEntries(SKINS.map(x=>[x.id,x]));
+// the skin of the week: a new one every Monday, made from the week's number (the same on every device)
+const WK0=new Date(2026,11,7);
+function weekIdx(d){const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));return Math.round((m-WK0)/6048e5)}
+const weekMon=i=>new Date(2026,11,7+7*i);
+const WK_ACC=[['Mango','#ffb703'],['Minze','#2ec4b6'],['Himbeer','#e5383b'],['Lila','#8b5cf6'],['Himmel','#4cc9f0'],['Limette','#a3e635'],['Flamingo','#ff70a6'],['Orange','#fb5607'],['Zitronen','#ffe347'],['Türkis','#06d6a0'],['Kobalt','#3a86ff'],['Korallen','#ff7f6e']];
+const WK_BASE=['#16181c','#f5f5f5','#1d2b53','#2a1450','#123d3a'];
+const WK_PAT=[['Streifen',(a,b,R)=>P.stripes(b,a,6+2*(R()*3|0),R()*3)],['Punkte',(a,b,R)=>P.dots(b,a,.09+R()*.05)],['Karo',(a,b)=>P.checker(b,a)],['Ringe',(a,b,R,a2)=>P.rings([a,b,a2])],
+  ['Spirale',(a,b)=>P.spiral(b,a)],['Tarn',(a,b,R,a2,i)=>P.camo([b,a,a2,b],i+3)],['Neon',(a,b,R,a2)=>P.neon(a,a2)],['Zickzack',(a,b)=>P.zig(b,a)],['Sterne',(a,b,R,a2)=>P.starP(b,a,a2)],['Verlauf',(a,b,R,a2)=>{const g=R()*3;return (c,r)=>{P.lin([a2,a,a2],g)(c,r);c.save();c.rotate(g+1.2);c.fillStyle='rgba(255,255,255,.22)';for(let x=-r;x<r;x+=r*.3)c.fillRect(x,-r,r*.08,2*r);c.restore()}}]];
+function wkGet(id){
+  const m=/^wk(\d{1,3})$/.exec(id||'');if(!m)return null;if(SK[id])return SK[id];
+  const i=+m[1];if(i>600)return null;
+  const R=srand(i*7919+101),ai=(i*5+3)%WK_ACC.length,[an,a]=WK_ACC[ai],a2=WK_ACC[(ai+3+(R()*6|0))%WK_ACC.length][1],[pn,pf]=WK_PAT[(i*7)%WK_PAT.length];
+  let b=WK_BASE[R()*WK_BASE.length|0];if(b==='#f5f5f5'&&(a==='#ffe347'||a==='#a3e635'))b='#16181c';
+  const it={id,name:`${an}-${pn}`,wk:i,price:100,p:pf(a,b,R,a2,i)};if(pn==='Spirale')it.spin=1.6;
+  SKINS.push(it);SK[id]=it;return it;
+}
+const skinOf=id=>SK[id]||wkGet(id)||SK.rot;
+// the free season pass: points from every game, 30 levels with rewards
+const PASS_SEASONS=[{id:'p1',name:'Saison 1',from:'2026-12-11',to:'2027-02-14'}];
+const PASS_M=Object.fromEntries(PASS_SEASONS.map(x=>[x.id,x]));
+const PASS_XP=200,PASS_MAX=30;
+const PASS_ITEMS={p1:{5:['puck','sternschnuppe'],10:['skin','nordlicht'],15:['anim','eisblitz'],20:['table','eispalast'],25:['skin','frostkrone'],30:['skin','champ1']}};
+function passReward(sid,n){const it=(PASS_ITEMS[sid]||{})[n]||null;return {g:n===PASS_MAX?100:it?0:10+5*Math.floor((n-1)/5),item:it}}
+const passLvl=xp=>Math.min(PASS_MAX,Math.floor(xp/PASS_XP));
 // pins: the mallet itself. r = size, pow = extra power on a strike, spd = top speed; g/k/t are the 1–5 bars in the shop
 const PINS=[
   {id:'std',name:'Standard',price:0,r:34,pow:1,spd:1,g:3,k:3,t:3,desc:'Der Klassiker, alles ausgeglichen.'},
@@ -731,6 +830,9 @@ const PUCKS=[
   {id:'wasserball',name:'Wasserball',lim:'so27',price:80,p:(c,r)=>{const cols=['#e63946','#ffffff','#1d70d6','#ffd23f','#ffffff','#2a9d4f'];
     for(let i=0;i<6;i++){c.fillStyle=cols[i];c.beginPath();c.moveTo(0,0);c.arc(0,0,r,i*TAU/6-Math.PI/2,(i+1)*TAU/6-Math.PI/2);c.closePath();c.fill()}
     c.fillStyle='#ffffff';dot(c,0,0,r*.2);c.strokeStyle='rgba(0,0,0,.12)';c.lineWidth=r*.04;c.beginPath();c.arc(0,0,r*.2,0,TAU);c.stroke()}},
+  {id:'sternschnuppe',name:'Sternschnuppe',pass:'p1',lvl:5,glow:'#ffd34d',p:(c,r)=>{const g=c.createRadialGradient(-r*.3,-r*.3,0,0,0,r);g.addColorStop(0,'#2b3f8f');g.addColorStop(1,'#0b1235');disc(c,r,g);
+    c.strokeStyle='rgba(255,211,77,.65)';c.lineCap='round';for(const [o,w] of [[-.18,.09],[0,.12],[.18,.07]]){c.lineWidth=r*w;c.beginPath();c.moveTo(-r*.85,r*(.6+o));c.lineTo(-r*.05,r*(.05+o*.4));c.stroke()}
+    c.fillStyle='#ffd34d';starPath(c,r*.18,-r*.12,r*.46,5,.45);c.fill();c.fillStyle='#fff6cf';starPath(c,r*.18,-r*.12,r*.2,5,.45);c.fill()}},
   {id:'kuerbis',name:'Kürbis',lim:'h27',price:80,glow:'#ff9a1f',p:(c,r)=>{const g=c.createRadialGradient(-r*.3,-r*.3,0,0,0,r);g.addColorStop(0,'#ffb347');g.addColorStop(1,'#d9620b');disc(c,r,g);
     c.strokeStyle='rgba(150,60,0,.45)';c.lineWidth=r*.06;for(const w of [.35,.7]){c.beginPath();c.ellipse(0,0,r*w,r*.98,0,0,TAU);c.stroke()}
     poly(c,[[-r*.44,-r*.04],[-r*.1,-r*.04],[-r*.27,-r*.36]],'#3a1a00');poly(c,[[r*.44,-r*.04],[r*.1,-r*.04],[r*.27,-r*.36]],'#3a1a00');
@@ -765,6 +867,14 @@ function lavaPaint(c,k){c.fillStyle='#1f0804';c.fillRect(0,0,W,H);const R=srand(
   for(let i=0;i<26;i++){let x=R()*W,y=R()*H,a=R()*TAU;c.lineWidth=1.5+R()*3;c.beginPath();c.moveTo(x,y);for(let j=0;j<6;j++){a+=(R()-.5)*1.4;x+=Math.cos(a)*30;y+=Math.sin(a)*30;c.lineTo(x,y)}c.stroke()}
   c.shadowBlur=0}
 function goldPaint(c){const g=c.createLinearGradient(0,0,W,H);['#b8891c','#f7da7a','#c99a2a','#fff0b8','#b8891c'].forEach((s2,i)=>g.addColorStop(i/4,s2));c.fillStyle=g;c.fillRect(0,0,W,H)}
+function palacePaint(c){const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#eef9ff');g.addColorStop(.5,'#d3ecfb');g.addColorStop(1,'#bfe1f6');c.fillStyle=g;c.fillRect(0,0,W,H);
+  const R=srand(97);c.strokeStyle='rgba(120,170,210,.45)';c.lineWidth=1.4;
+  for(let i=0;i<9;i++){let x=R()*W,y=R()*H;c.beginPath();c.moveTo(x,y);for(let j=0;j<6;j++){x+=(R()-.5)*90;y+=(R()-.5)*90;c.lineTo(x,y);if(R()<.4){c.moveTo(x,y);c.lineTo(x+(R()-.5)*40,y+(R()-.5)*40);c.moveTo(x,y)}}c.stroke()}
+  const cry=(x,y,s,rot)=>{c.save();c.translate(x,y);c.rotate(rot);for(const [dx,h,w] of [[0,1,.32],[-.3,.7,.24],[.3,.62,.22]]){
+    const gg=c.createLinearGradient(0,-h*s,0,0);gg.addColorStop(0,'#ffffff');gg.addColorStop(1,'#7fc4ef');c.fillStyle=gg;
+    c.beginPath();c.moveTo(dx*s,-h*s);c.lineTo(dx*s+w*s*.5,-h*s*.75);c.lineTo(dx*s+w*s*.5,0);c.lineTo(dx*s-w*s*.5,0);c.lineTo(dx*s-w*s*.5,-h*s*.75);c.closePath();c.fill();
+    c.strokeStyle='rgba(60,120,170,.5)';c.lineWidth=1;c.stroke()}c.restore()};
+  cry(30,42,58,2.4);cry(W-30,42,58,-2.4);cry(30,H-42,58,.75);cry(W-30,H-42,58,-.75)}
 function winterPaint(c){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#16305e');g.addColorStop(.5,'#21437f');g.addColorStop(1,'#16305e');c.fillStyle=g;c.fillRect(0,0,W,H);
   const R=srand(61);c.fillStyle='#fff';for(let i=0;i<70;i++){c.globalAlpha=.25+R()*.5;dot(c,R()*W,R()*H,.6+R()*1.2)}c.globalAlpha=1;
   c.fillStyle='rgba(234,244,255,.92)';for(const sd of [0,1]){const x0=sd?W:0,dir=sd?-1:1;c.beginPath();c.moveTo(x0,0);for(let y=0;y<=H;y+=25)c.lineTo(x0+dir*(9+Math.abs(Math.sin(y/60))*12),y);c.lineTo(x0,H);c.closePath();c.fill()}
@@ -795,6 +905,7 @@ const TABLES=[
   {id:'weltraum',name:'Weltraum',price:200,paint:spacePaint,dark:1,ink:'#cfd8ff',rail:['#1b1a3a','#0b0a1c']},
   {id:'lava',name:'Lavafeld',ach:'treue',paint:lavaPaint,dark:1,glow:1,ink:'#ffb02e',rail:['#3a0a00','#160400']},
   {id:'gold',name:'Gold',ach:'golden',paint:goldPaint,ink:'#6e4f0a',dots:'rgba(110,79,10,.22)',rail:['#8a6510','#4a3608']},
+  {id:'eispalast',name:'Eispalast',pass:'p1',lvl:20,paint:palacePaint,ink:'#2a6fb0',dots:'rgba(60,120,170,.16)',rail:['#f4fbff','#8fb8d8']},
   {id:'winternacht',name:'Winternacht',lim:'w26',price:150,paint:winterPaint,dark:1,snow:1,ink:'#bfe0ff',dots:'rgba(255,255,255,.07)',rail:['#f2f7fb','#a9c0d6']},
   {id:'fruehling',name:'Frühlingswiese',lim:'o27',price:150,paint:springPaint,ink:'#4f9a35',dots:'rgba(60,120,40,.14)',rail:['#ffd6e7','#e48fb4']},
   {id:'strand',name:'Strand',lim:'so27',price:150,paint:beachPaint,ink:'#e76f51',dots:'rgba(120,90,40,.16)',rail:['#3bb3a6','#1d6f66']},
@@ -814,13 +925,13 @@ function discImg(id,k){
   const n=Math.max(8,Math.ceil(2*R*k)),c=im.getContext('2d'),q=n/(2*R);
   im.width=im.height=n;c.setTransform(q,0,0,q,n/2,n/2);
   c.beginPath();c.arc(0,0,RM,0,TAU);c.clip();
-  SK[id].p(c,RM,q);
+  skinOf(id).p(c,RM,q);
   if(discCache.size>90)discCache.clear();
   discCache.set(key,im);return im;
 }
 // r: the pin's radius (pins come in different sizes); the skin is scaled to fit
 function drawMalletAt(c,x,y,id,k,t,r=RM){
-  const sk=SK[id]||SK.rot,R=RM+2,z=r/RM;
+  const sk=skinOf(id),R=RM+2,z=r/RM;
   c.save();c.translate(x,y);c.scale(z,z);
   c.fillStyle='rgba(16,24,32,.2)';dot(c,3,5,RM);
   c.save();if(sk.spin)c.rotate((t||0)*sk.spin);
@@ -942,6 +1053,8 @@ const SHAPE={
     c.moveTo(0,-z*.2);c.quadraticCurveTo(-z*.5,-z*f,-z*1.2,-z*.2*f);c.quadraticCurveTo(-z*.9,0,-z*.75,z*.25);c.quadraticCurveTo(-z*.45,z*.05,0,z*.35);
     c.quadraticCurveTo(z*.45,z*.05,z*.75,z*.25);c.quadraticCurveTo(z*.9,0,z*1.2,-z*.2*f);c.quadraticCurveTo(z*.5,-z*f,0,-z*.2);c.fill();dot(c,0,0,z*.3);
     c.fillStyle='#ffb02e';dot(c,-z*.1,-z*.05,z*.06);dot(c,z*.1,-z*.05,z*.06);c.restore()},
+  shard:(c,q)=>{const z=q.size;c.save();c.translate(q.x,q.y);c.rotate(q.rot);c.fillStyle=q.col;c.beginPath();c.moveTo(0,-z*1.6);c.lineTo(z*.45,0);c.lineTo(0,z*.7);c.lineTo(-z*.45,0);c.closePath();c.fill();
+    c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.moveTo(0,-z*1.6);c.lineTo(z*.18,-z*.2);c.lineTo(0,0);c.closePath();c.fill();c.restore()},
   spark:(c,q)=>{const v=Math.hypot(q.vx,q.vy)||1,l=Math.min(28,v*.035+2);c.strokeStyle=q.col;c.lineWidth=q.size;c.lineCap='round';c.beginPath();c.moveTo(q.x,q.y);c.lineTo(q.x-q.vx/v*l,q.y-q.vy/v*l);c.stroke()},
 };
 function drawFX(f,c){
@@ -1038,6 +1151,11 @@ const ANIMS=[
     ring(f,x,y,{dur:.7,r1:260,col:'#ffd34d',w:10});
     burst(f,x,y,d,28,{cols:['#e5383b','#1f8a4c','#2563eb','#b14dff'],shape:'gift',v:[250,850],s:[8,13],l:[1.4,2.1],drag:2,vr:4,spread:1.2});
     burst(f,x,y,d,44,{cols:['#ffd34d','#fff4b0','#ffffff'],shape:'star',v:[200,950],s:[3,7],l:[.8,1.4],drag:2.2,vr:5,spread:1.4})}},
+  {id:'eisblitz',name:'Eisblitz',pass:'p1',lvl:15,cols:['#e9f8ff','#5ac8fa','#2a6fb0'],play(f,x,y,d){
+    tint(f,d,'#bfe9ff',1.2,.55);
+    ring(f,x,y,{dur:.45,r1:200,col:'#ffffff',w:12});ring(f,x,y,{dur:.8,r1:330,col:'#5ac8fa',w:6});
+    burst(f,x,y,d,46,{cols:['#ffffff','#bfe9ff','#5ac8fa','#8fd3ff'],shape:'shard',v:[350,1150],s:[5,10],l:[.7,1.3],drag:2.4,vr:6,spread:1.5});
+    burst(f,x,y,d,26,{cols:['#ffffff','#e9f8ff'],shape:'flake',v:[120,480],s:[4,7],l:[1.2,2],drag:1.5,vr:2,spread:1.6})}},
   {id:'polarlicht',name:'Polarlicht',lim:'w26',price:150,cols:['#3dffa8','#29d3ff','#b26bff'],play(f,x,y,d){
     tint(f,d,'#06122b',2.1,.62);
     addE(f,{dur:2,draw(c,k){c.globalAlpha=k<.2?k/.2:k>.7?(1-k)/.3:1;c.lineCap='round';
@@ -1136,12 +1254,13 @@ const rewardHTML=a=>[a.gems&&`+${a.gems} ${GEM}`,a.skin&&`Skin „${SK[a.skin].n
 function defSave(){return{v:1,gems:0,skins:['rot'],skin:'rot',anims:['std'],anim:'std',pins:['std'],pin:'std',pucks:['std'],puck:'std',tables:['std'],table:'std',
   open:LEAGUES.map((_,i)=>i===0),beat:{},ach:{},
   st:{goals:0,wins:0,games:0,two:0,shut:0,comeback:0,schwer:0,buys:0,top:0,golden:0,bank:0,power:0,quests:0,days:0},
-  daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},adv:{y:0,d:[]},
+  daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[]},
   target:7,time:0,opp:1,n:1,duo:0,dlv:1,party:false,sound:true,replay:true,speed:true,rank:true}}
+const SHOP_KEYS=['skin','pin','puck','table','anim'];
 function fix(d){
   const s2=defSave();if(!d||typeof d!=='object')return s2;
   if(Number.isFinite(d.gems))s2.gems=Math.max(0,Math.floor(d.gems));
-  if(Array.isArray(d.skins))s2.skins=[...new Set(['rot',...d.skins.filter(id=>SK[id]&&!SK[id].hidden)])];
+  if(Array.isArray(d.skins))s2.skins=[...new Set(['rot',...d.skins.filter(id=>(SK[id]||wkGet(id))&&!SK[id].hidden)])];
   if(s2.skins.includes(d.skin))s2.skin=d.skin;
   if(Array.isArray(d.anims))s2.anims=[...new Set(['std',...d.anims.filter(id=>AN[id])])];
   if(s2.anims.includes(d.anim))s2.anim=d.anim;
@@ -1166,6 +1285,11 @@ function fix(d){
   if(dl&&typeof dl==='object'&&DAY_RE.test(dl.day)&&Number.isFinite(dl.n))s2.daily={day:dl.day,n:clamp(Math.floor(dl.n),0,99999)};
   const ad=d.adv;
   if(ad&&typeof ad==='object'&&Number.isInteger(ad.y)&&ad.y>=2020&&ad.y<=2200&&Array.isArray(ad.d))s2.adv={y:ad.y,d:[...new Set(ad.d.filter(n=>Number.isInteger(n)&&n>=1&&n<=24))].sort((a,b)=>a-b)};
+  const wk=d.wk;
+  if(wk&&typeof wk==='object'&&Number.isInteger(wk.w)&&wk.w>=-1&&wk.w<=600&&(wk.k===''||(SHOP_KEYS.includes(wk.k)&&typeof wk.id==='string')))s2.wk={w:wk.w,k:wk.k,id:wk.k?wk.id:''};
+  const ps=d.pass;
+  if(ps&&typeof ps==='object'&&PASS_M[ps.s]&&Number.isFinite(ps.xp)&&Array.isArray(ps.got))
+    s2.pass={s:ps.s,xp:clamp(Math.floor(ps.xp),0,PASS_MAX*PASS_XP),got:[...new Set(ps.got.filter(n=>Number.isInteger(n)&&n>=1&&n<=PASS_MAX))].sort((a,b)=>a-b)};
   const q=d.quests;
   if(q&&typeof q==='object'&&DAY_RE.test(q.day)&&Array.isArray(q.ids)&&q.ids.length===3&&q.ids.every(id=>QM[id])){
     const p=Array.isArray(q.p)?q.p:[],dn=Array.isArray(q.done)?q.done:[];
@@ -1254,6 +1378,12 @@ function merge(srv,loc,bas){
   else if(lq.day>sq.day)m.quests=lq;
   // advent calendar: doors opened on either device stay open
   const sa=srv.adv,la=loc.adv;m.adv=la.y>sa.y?la:sa.y>la.y?sa:{y:sa.y,d:[...sa.d,...la.d]};
+  // weekly offer: the newer week wins
+  if(loc.wk.w>srv.wk.w)m.wk=loc.wk;
+  // season pass: points from both devices count, claimed levels stay claimed
+  const sp=srv.pass,lp=loc.pass,bp=bas.pass,pi=x=>PASS_SEASONS.findIndex(S=>S.id===x.s);
+  if(pi(lp)>pi(sp))m.pass=lp;
+  else if(lp.s&&lp.s===sp.s)m.pass={s:sp.s,xp:bp.s===sp.s?add(sp.xp,lp.xp,bp.xp):Math.max(sp.xp,lp.xp),got:[...sp.got,...lp.got]};
   return fix(m);
 }
 // admin account: everything unlocked
@@ -2082,7 +2212,7 @@ function netStart(m){
   for(const mm of mal){
     const x=info[mm.i];mm.nm=x.bot?'Bot':x.id===net.me?'':x.name;
     // the plain red skin on the other team is shown blue, so the teams look different
-    if(!x.bot){setPin(mm,PN[x.pin]?x.pin:'std');mm.skin=x.id===net.me?save.skin:SK[x.skin]&&!(x.skin==='rot'&&!mm.k)?x.skin:mm.k?'rot':'blau'}
+    if(!x.bot){setPin(mm,PN[x.pin]?x.pin:'std');mm.skin=x.id===net.me?save.skin:(SK[x.skin]||wkGet(x.skin))&&!(x.skin==='rot'&&!mm.k)?x.skin:mm.k?'rot':'blau'}
     else{setPin(mm,'std');mm.skin=mm.k?'orange':'hellblau'}
     mm.nvx=mm.nvy=0;
   }
@@ -2225,7 +2355,7 @@ function quest(ev,n=1){
   q.ids.forEach((id,i)=>{
     const Q=QM[id];if(Q.ev!==ev||q.done[i])return;
     q.p[i]=Math.min(Q.goal,q.p[i]+n);
-    if(q.p[i]>=Q.goal){q.done[i]=true;save.gems+=Q.gems;save.st.quests++;toast(`<b>Aufgabe geschafft!</b><span>${Q.text} · +${Q.gems} ${GEM}</span>`,'ach')}
+    if(q.p[i]>=Q.goal){q.done[i]=true;save.gems+=Q.gems;save.st.quests++;toast(`<b>Aufgabe geschafft!</b><span>${Q.text} · +${Q.gems} ${GEM}</span>`,'ach');passAdd(30)}
   });
 }
 const dailyNext=()=>save.daily.day===yesterday()?save.daily.n+1:1;
@@ -2237,7 +2367,7 @@ function daysHTML(cur,claimed){
 function claimDaily(){
   const d=today();if(save.daily.day===d)return;
   const n=dailyNext(),g=dailyGems(n);
-  save.daily={day:d,n};save.gems+=g;save.st.days++;
+  save.daily={day:d,n};save.gems+=g;save.st.days++;passAdd(20);
   store();toast(`<b>Tägliche Belohnung</b><span>Tag ${n}: +${g} ${GEM}</span>`,'buy');checkAch();
 }
 // once a day on the home screen; with an account only after the first sync, so two devices don't both pay out
@@ -2345,6 +2475,65 @@ function advHome(){
   $('advSub2').textContent=w.length?`${w.length} ${w.length>1?'warten':'wartet'}`:a.d.length>=24?'alle offen':'morgen';
   $('advSub').textContent=w.length>1?`${w.length} Türchen warten auf dich!`:w.length?`Türchen ${w[0]} wartet auf dich!`:a.d.length>=24?'Alle Türchen offen. Frohe Weihnachten!':'Morgen wartet das nächste Türchen';
 }
+const KIND_NAME={skin:'Skin',puck:'Puck',table:'Tisch',anim:'Torjubel',pin:'Pin'};
+const passCur=()=>PASS_SEASONS.find(S=>seaState(S)==='now')||null;
+function claimPass(n){
+  const p=save.pass;if(!PASS_M[p.s]||n>passLvl(p.xp)||p.got.includes(n))return null;
+  const r=passReward(p.s,n);p.got.push(n);p.got.sort((a,b)=>a-b);save.gems+=r.g;let it=null;
+  if(r.item){const T2=SHOP[r.item[0]];it=T2.map[r.item[1]];if(!save[T2.own].includes(it.id))save[T2.own].push(it.id)}
+  snd('buy');store();checkAch();return {g:r.g,it};
+}
+function passToast(g,its){toast(`<b>Saison-Pass</b><span>${[g?`+${g} ${GEM}`:'',...its.map(x=>x.name)].filter(Boolean).join(' · ')}</span>`,'buy')}
+// when a season is over, rewards you reached but did not pick up come to you anyway
+function passSettle(){
+  const p=save.pass;if(!booted||!PASS_M[p.s]||seaState(PASS_M[p.s])!=='past')return;
+  const lv=passLvl(p.xp),left=[];for(let n=1;n<=lv;n++)if(!p.got.includes(n))left.push(n);
+  if(!left.length)return;let g=0;const its=[];for(const n of left){const x=claimPass(n);if(x){g+=x.g;if(x.it)its.push(x.it)}}
+  toast(`<b>${PASS_M[p.s].name} ist vorbei</b><span>Deine Belohnungen: ${[g?`+${g} ${GEM}`:'',...its.map(x=>x.name)].filter(Boolean).join(' · ')}</span>`,'buy');
+}
+function passState(){passSettle();const S=passCur();if(S&&save.pass.s!==S.id)save.pass={s:S.id,xp:0,got:[]};return save.pass}
+function passReady(){const S=passCur();if(!S)return [];const p=passState(),lv=passLvl(p.xp),r=[];for(let n=1;n<=lv;n++)if(!p.got.includes(n))r.push(n);return r}
+function passAdd(n){
+  if(!passCur()||!n)return 0;
+  const p=passState(),max=PASS_MAX*PASS_XP;if(p.xp>=max)return 0;
+  const l0=passLvl(p.xp);p.xp=Math.min(max,p.xp+n);const l1=passLvl(p.xp);
+  if(l1>l0)toast(`<b>Saison-Pass: Stufe ${l1}!</b><span>Hol dir deine Belohnung ab.</span>`,'ach');
+  return n;
+}
+function passPic(kind,it){
+  return kind==='skin'?`<canvas data-skin="${it.id}"></canvas>`:kind==='puck'?`<canvas data-puck="${it.id}"></canvas>`:kind==='table'?`<canvas data-table="${it.id}"></canvas>`:
+    `<span class="sw" style="background:conic-gradient(${[...it.cols,it.cols[0]].join(',')})"></span>`;
+}
+function renderPass(first){
+  syncGems();const el=$('passList'),S=passCur();
+  if(!S){el.innerHTML='<p class="hint">Gerade läuft keine Saison. Die nächste Saison startet bald.</p>';return}
+  const p=passState(),lv=passLvl(p.xp),into=p.xp-lv*PASS_XP,ready=passReady();
+  let h=`<section class="league ptop" style="--lc:#b18cff"><div class="lh"><b>${S.name}</b><span>${ico('kalender')} ${seaLeft(S)}</span></div>`+
+    `<div class="lvl"><b>Stufe ${lv}</b><span>von ${PASS_MAX}</span></div>`+
+    (lv>=PASS_MAX?'<p class="hint">Du hast alle Stufen geschafft!</p>':`<span class="bar"><i style="width:${into/PASS_XP*100}%"></i></span><small class="hint">${into} von ${PASS_XP} Punkten bis Stufe ${lv+1}</small>`)+
+    `<p class="hint">Punkte bekommst du für jedes Spiel: Sieg 50, Niederlage 20, online 60 oder 25, dazu 3 für jedes eigene Tor. Jede Tagesaufgabe bringt 30, die tägliche Belohnung 20.</p>`+
+    (ready.length>1?`<button class="buyL" id="passAll">Alle abholen (${ready.length})</button>`:'')+'</section>';
+  for(let n=1;n<=PASS_MAX;n++){
+    const r=passReward(p.s,n),got=p.got.includes(n),reach=n<=lv,it=r.item?SHOP[r.item[0]].map[r.item[1]]:null;
+    const pic=it?passPic(r.item[0],it):`<span class="pgem">${GEM}</span>`;
+    h+=`<div class="prow${reach?' reach':''}${reach&&!got?' ready':''}${got?' got':''}" data-row="${n}"><span class="pn">${n}</span><span class="pp">${pic}</span>`+
+      `<span class="tx"><b>${it?`${KIND_NAME[r.item[0]]} „${it.name}“`:''}${r.g?`${it?' + ':''}${r.g} ${GEM}`:''}</b>${it?'<small>Gibt es nur im Saison-Pass</small>':''}</span>`+
+      (got?`<span class="st">${ico('haken')} Erhalten</span>`:reach?`<button data-n="${n}">Abholen</button>`:`<span class="st">Stufe ${n}</span>`)+'</div>';
+  }
+  el.innerHTML=h;
+  el.querySelectorAll('canvas[data-skin]').forEach(c=>paintMallet(c,c.dataset.skin,44));
+  el.querySelectorAll('canvas[data-puck]').forEach(c=>paintPuck(c,c.dataset.puck,38));
+  el.querySelectorAll('canvas[data-table]').forEach(c=>paintThumb(c,c.dataset.table,28,44));
+  if(first){const row=el.querySelector('.prow.ready')||el.querySelector(`[data-row="${Math.min(PASS_MAX,lv+1)}"]`);if(row&&lv>1)requestAnimationFrame(()=>row.scrollIntoView({block:'center'}))}
+}
+function passHome(){
+  const S=passCur();passSettle();$('goPass').hidden=$('goPass2').hidden=!S;if(!S)return;
+  const p=passState(),lv=passLvl(p.xp),r=passReady().length;
+  $('passDot').hidden=$('passDot2').hidden=!r;
+  $('passSub').textContent=r?(r>1?`${r} Belohnungen warten auf dich!`:'Eine Belohnung wartet auf dich!'):`Stufe ${lv} von ${PASS_MAX} · ${seaLeft(S)}`;
+  $('passSub2').textContent=r?'Belohnung!':`Stufe ${lv}`;
+  $('passBar').style.width=(lv>=PASS_MAX?100:(p.xp-lv*PASS_XP)/PASS_XP*100)+'%';
+}
 function fillEnd(el){el.innerHTML=ENDS.map(([k,v],i)=>(i%3?'':`<span>${k==='t'?'Tore':'Zeit'}</span>`)+`<button data-${k}="${v}" aria-label="${k==='t'?v+' Tore':v+' Minuten'}">${k==='t'?v:v+' Min.'}</button>`).join('')}
 function markEnd(el){for(const b of el.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.m?+b.dataset.m===save.time:!save.time&&+b.dataset.t===save.target))}
 function pickEnd(e){
@@ -2370,7 +2559,7 @@ function renderHome(){
   ensureQuests();
   const qd=save.quests.done.filter(Boolean).length,gift=save.daily.day!==today();
   $('aufgSub').textContent=gift?'Belohnung!':`${qd}/3`;$('aufgDot').hidden=!gift;
-  advHome();
+  advHome();passHome();
   const nw=limNew();$('shopDot').hidden=!nw;$('shopSub').textContent=nw?'Neu!':'';
   $('goRang').hidden=!API;$('goOnline').hidden=!API;
   $('hAcc').hidden=!API;$('hAcc').innerHTML=acc&&acc.token?ico('konto')+`<span>${esc(acc.name)}</span>`:'Anmelden';
@@ -2441,26 +2630,47 @@ const fmtDay=d=>{const [,m,dd]=ymd(d);return `${dd}. ${MONTHS[m-1]}`},fmtLong=d=
 function seaState(S){const d=dayStr(nowDate());return d<S.from?'soon':d>S.to?'past':'now'}
 const limState=id=>seaState(SEA[id]);
 function seaLeft(S){const [y,m,dd]=ymd(S.to),n=Math.ceil((new Date(y,m-1,dd+1)-nowDate())/864e5);return n<=1?'nur noch heute':`noch ${n} Tage`}
-const limOf=it=>it.lim?SEA[it.lim]:it.adv?ADV_SEA:null;
+const PASS_SEA=Object.fromEntries(PASS_SEASONS.map(S=>[S.id,{id:'pass-'+S.id,name:'Saison-Pass: '+S.name,from:S.from,to:S.to,pass:true}]));
+const wkCur=()=>weekIdx(nowDate());
+const WKS={};
+function wkSea(i){if(!WKS[i]){const m=weekMon(i),e=new Date(m.getFullYear(),m.getMonth(),m.getDate()+6);WKS[i]={id:'wk'+i,name:'Angebote der Woche',from:dayStr(m),to:dayStr(e),wk:true}}return WKS[i]}
+function wkEnsure(){const i=wkCur();if(i>=0)wkGet('wk'+i)}
+const limOf=it=>it.lim?SEA[it.lim]:it.adv?ADV_SEA:it.pass?PASS_SEA[it.pass]:it.wk!=null?wkSea(it.wk):null;
+// this week's offer: one thing you don't have yet, at half price (picked once per week)
+function wkOffer(){
+  const i=wkCur();if(i<0)return null;
+  if(save.wk.w!==i){
+    const c=[];for(const k of SHOP_KEYS)for(const it of SHOP[k].list())if(it.price>0&&!it.ach&&!it.adv&&!it.lim&&!it.pass&&it.wk==null&&!save[SHOP[k].own].includes(it.id))c.push([k,it.id]);
+    const R=srand(i*104729+7),pk=c.length?c[R()*c.length|0]:['',''];save.wk={w:i,k:pk[0],id:pk[1]};store(true);
+  }
+  const o=save.wk;return o.k&&SHOP[o.k].map[o.id]?{k:o.k,it:SHOP[o.k].map[o.id]}:null;
+}
+const half=p=>Math.max(5,Math.round(p/10)*5);
+function priceOf(k,it){const o=save.wk;return o.w===wkCur()&&o.k===k&&o.id===it.id?half(it.price):it.price}
 function itemState(it,tab){
   const T2=SHOP[tab],own=save[T2.own].includes(it.id),on=save[T2.cur]===it.id;
-  return on?'on':own?'own':it.ach?'ach':it.adv?'adv':it.lim&&limState(it.lim)!=='now'?'lim':'buy';
+  return on?'on':own?'own':it.ach?'ach':it.adv?'adv':it.pass?'pass':(it.lim||it.wk!=null)&&seaState(limOf(it))!=='now'?'lim':'buy';
 }
 const curKind=()=>shopTab==='lim'?(limSel?limSel.kind:'skin'):shopTab,curId=()=>shopTab==='lim'?(limSel?limSel.id:save.skin):shopSel;
 // a normal tab shows limited things only while you can get them, or once they are yours
-function shopList(kind){const T2=SHOP[kind];return T2.list().filter(it=>!limOf(it)||save[T2.own].includes(it.id)||seaState(limOf(it))==='now')}
+function shopList(kind){wkEnsure();wkOffer();const T2=SHOP[kind];return T2.list().filter(it=>!limOf(it)||save[T2.own].includes(it.id)||seaState(limOf(it))==='now')}
 // the "Limitiert" tab: seasons running now first, then the coming ones, then past ones you have something from
 function limGroups(){
-  const gs=[ADV_SEA,...SEASONS].map(S=>({S,st:seaState(S),items:[]}));
-  for(const kind of ['skin','puck','table','anim'])for(const it of SHOP[kind].list()){const S=limOf(it);if(S)gs.find(g=>g.S===S).items.push([kind,it])}
+  wkEnsure();
+  const out=[],ci=wkCur();
+  if(ci>=0){const items=[],ws=SK['wk'+ci],o=wkOffer();if(ws)items.push(['skin',ws]);if(o&&!save[SHOP[o.k].own].includes(o.it.id))items.push([o.k,o.it]);if(items.length)out.push({S:wkSea(ci),st:'now',items})}
+  const gs=[ADV_SEA,...SEASONS,...PASS_SEASONS.map(S=>PASS_SEA[S.id])].map(S=>({S,st:seaState(S),items:[]}));
+  for(const kind of ['skin','puck','table','anim'])for(const it of SHOP[kind].list()){if(it.wk!=null)continue;const S=limOf(it);if(S)gs.find(g=>g.S===S).items.push([kind,it])}
   for(const g of gs)if(g.st==='past')g.items=g.items.filter(([k,it])=>save[SHOP[k].own].includes(it.id));
+  const old=SKINS.filter(x=>x.wk!=null&&x.wk!==ci&&save.skins.includes(x.id));
+  if(old.length)gs.push({S:{id:'wkalt',name:'Frühere Wochen-Skins',from:'9999',to:'9999',wk:true},st:'past',items:old.map(x=>['skin',x])});
   const rank={now:0,soon:1,past:2};
-  return gs.filter(g=>g.items.length).sort((a,b)=>rank[a.st]-rank[b.st]||(a.S.from<b.S.from?-1:a.S.from>b.S.from?1:0));
+  return out.concat(gs.filter(g=>g.items.length).sort((a,b)=>rank[a.st]-rank[b.st]||(a.S.from<b.S.from?-1:a.S.from>b.S.from?1:0)));
 }
 const SEEN_KEY='airhockey.limGesehen';
 function limSeen(){try{const s2=JSON.parse(localStorage.getItem(SEEN_KEY)||'[]');return Array.isArray(s2)?s2:[]}catch(e){return []}}
-const limNew=()=>{const s2=limSeen();return SEASONS.some(S=>seaState(S)==='now'&&!s2.includes(S.id))};
-function markLimSeen(){const s2=limSeen(),n=SEASONS.filter(S=>seaState(S)==='now'&&!s2.includes(S.id)).map(S=>S.id);if(n.length)try{localStorage.setItem(SEEN_KEY,JSON.stringify([...s2,...n]))}catch(e){}}
+const limNew=()=>{const s2=limSeen(),ci=wkCur();return (ci>=0&&!s2.includes('wk'+ci))||SEASONS.some(S=>seaState(S)==='now'&&!s2.includes(S.id))};
+function markLimSeen(){const s2=limSeen(),ci=wkCur(),n=SEASONS.filter(S=>seaState(S)==='now'&&!s2.includes(S.id)).map(S=>S.id);if(ci>=0&&!s2.includes('wk'+ci))n.push('wk'+ci);if(n.length)try{localStorage.setItem(SEEN_KEY,JSON.stringify([...s2,...n]))}catch(e){}}
 const bars=n=>'●'.repeat(n)+'○'.repeat(5-n);
 const pinStats=p=>`<span class="stat"><span>Größe <i>${bars(p.g)}</i></span><span>Kraft <i>${bars(p.k)}</i></span><span>Tempo <i>${bars(p.t)}</i></span></span>`;
 function itemPic(kind,it){
@@ -2470,20 +2680,27 @@ function itemPic(kind,it){
     kind==='table'?`<canvas data-table="${it.id}"></canvas>`:
     `<span class="sw" style="background:conic-gradient(${[...it.cols,it.cols[0]].join(',')})"></span>`;
 }
-function itemLab(it,stt){
-  if(stt==='lim'){const S=SEA[it.lim];return seaState(S)==='soon'?ico('kalender')+' ab '+fmtShort(S.from):'Vorbei'}
-  return {on:'Ausgewählt',own:'Gehört dir',ach:ico('medaille')+' Erfolg',adv:ico('kalender')+' Advent',buy:`${it.price} ${GEM}`}[stt];
+function itemLab(kind,it,stt){
+  if(stt==='lim'){const S=limOf(it);return seaState(S)==='soon'?ico('kalender')+' ab '+fmtShort(S.from):'Vorbei'}
+  if(stt==='buy'){const pr=priceOf(kind,it);return pr<it.price?`<s>${it.price}</s> ${pr} ${GEM}`:`${it.price} ${GEM}`}
+  return {on:'Ausgewählt',own:'Gehört dir',ach:ico('medaille')+' Erfolg',adv:ico('kalender')+' Advent',pass:ico('pass')+' Pass'}[stt];
 }
-const itemBtn=(kind,it,sel,lim)=>{const stt=itemState(it,kind);
-  return `<button class="item is-${stt}" data-id="${it.id}"${lim?` data-k="${kind}"`:''} aria-pressed="${sel}">${itemPic(kind,it)}<b>${it.name}</b><small>${itemLab(it,stt)}</small></button>`};
+const itemBtn=(kind,it,sel,lim)=>{const stt=itemState(it,kind),deal=stt==='buy'&&priceOf(kind,it)<it.price;
+  return `<button class="item is-${stt}${deal?' is-deal':''}" data-id="${it.id}"${lim?` data-k="${kind}"`:''} aria-pressed="${sel}">${itemPic(kind,it)}<b>${it.name}</b><small>${itemLab(kind,it,stt)}</small></button>`};
 function itemInfo(kind,it,stt){
   if(stt==='ach')return `Belohnung für den Erfolg „${ACHM[it.ach].name}“: ${ACHM[it.ach].desc}`+(kind==='pin'?pinStats(it):'');
   if(stt==='adv')return `Gibt es nur im Adventskalender ${it.adv}, hinter Türchen ${it.door}.`;
+  if(it.pass){const S=PASS_M[it.pass];return seaState(S)==='now'?`Belohnung im Saison-Pass (${S.name}), Stufe ${it.lvl}. ${seaLeft(S)[0].toUpperCase()+seaLeft(S).slice(1)}.`:`Belohnung im Saison-Pass (${S.name}), Stufe ${it.lvl}. Gibt es nicht mehr.`}
+  if(it.wk!=null){const S=wkSea(it.wk),st2=seaState(S);
+    if(st2==='now')return `Skin der Woche: gibt es nur diese Woche, ${seaLeft(S)}. Danach nie wieder.`;
+    return stt==='lim'?`Gab es nur in der Woche vom ${fmtDay(S.from)} bis ${fmtLong(S.to)}.`:`Skin der Woche vom ${fmtDay(S.from)} bis ${fmtLong(S.to)}. Gibt es nicht mehr.`}
   if(it.lim){const S=SEA[it.lim],st2=seaState(S);
     if(st2==='soon')return `Limitiert: gibt es nur vom ${fmtDay(S.from)} bis ${fmtLong(S.to)} im Shop.`;
     if(st2==='now')return `Limitiert: ${S.name}, ${seaLeft(S)} im Shop.`;
     return stt==='lim'?`Gab es nur bis zum ${fmtLong(S.to)}.`:`Limitiert: ${S.name}. Gibt es nicht mehr im Shop.`}
-  return kind==='pin'?`${it.desc}${pinStats(it)}`:SHOP[kind].what;
+  const base=kind==='pin'?`${it.desc}${pinStats(it)}`:SHOP[kind].what;
+  if(stt==='buy'&&priceOf(kind,it)<it.price)return `Angebot der Woche: statt ${it.price} nur ${priceOf(kind,it)} ${GEM}, ${seaLeft(wkSea(wkCur()))}. `+base;
+  return base;
 }
 function renderShop(){
   syncGems();
@@ -2492,7 +2709,7 @@ function renderShop(){
   if(shopTab==='lim'){
     const groups=limGroups(),flat=groups.flatMap(g=>g.items);
     if(!limSel||!flat.some(([k,x])=>k===limSel.kind&&x.id===limSel.id)){const f2=flat.find(([k,x])=>!save[SHOP[k].own].includes(x.id))||flat[0];limSel=f2?{kind:f2[0],id:f2[1].id}:null}
-    $('sGrid').innerHTML=groups.map(g=>`<p class="limh is-${g.st}">${ico(g.S.adv?'kalender':'stern')}<b>${g.S.name}</b><span>${g.st==='now'?seaLeft(g.S):g.st==='soon'?'ab '+fmtDay(g.S.from):'vorbei'}</span></p>`+
+    $('sGrid').innerHTML=groups.map(g=>`<p class="limh is-${g.st}">${ico(g.S.adv?'kalender':g.S.pass?'pass':g.S.wk?'shop':'stern')}<b>${g.S.name}</b><span>${g.st==='now'?seaLeft(g.S):g.st==='soon'?'ab '+fmtDay(g.S.from):g.S.id==='wkalt'?'':'vorbei'}</span></p>`+
       g.items.map(([k,x])=>itemBtn(k,x,!!limSel&&k===limSel.kind&&x.id===limSel.id,true)).join('')).join('');
     markLimSeen();
     if(!limSel){shopTab='skin';return renderShop()}
@@ -2506,14 +2723,15 @@ function renderShop(){
   $('sGrid').querySelectorAll('canvas[data-skin]').forEach(el=>paintMallet(el,el.dataset.skin,+el.dataset.css));
   $('sGrid').querySelectorAll('canvas[data-puck]').forEach(el=>paintPuck(el,el.dataset.puck,50));
   $('sGrid').querySelectorAll('canvas[data-table]').forEach(el=>paintThumb(el,el.dataset.table,42,64));
-  const stt=itemState(it,K),act=$('sAct'),S=limOf(it);
+  const stt=itemState(it,K),act=$('sAct'),S=limOf(it),pr=priceOf(K,it),passNow=!!it.pass&&seaState(PASS_M[it.pass])==='now';
   $('sName').textContent=it.name;
   $('sInfo').innerHTML=itemInfo(K,it,stt);
-  act.disabled=stt==='on'||stt==='ach'||stt==='lim'||(stt==='adv'&&seaState(ADV_SEA)!=='now')||(stt==='buy'&&save.gems<it.price);
+  act.disabled=stt==='on'||stt==='ach'||stt==='lim'||(stt==='adv'&&seaState(ADV_SEA)!=='now')||(stt==='pass'&&!passNow)||(stt==='buy'&&save.gems<pr);
   act.innerHTML=stt==='on'?ico('haken')+' Ausgewählt':stt==='own'?'Auswählen':stt==='ach'?ico('medaille')+' Erfolg':
     stt==='adv'?ico('kalender')+(seaState(ADV_SEA)==='now'?' Zum Kalender':' Adventskalender'):
+    stt==='pass'?ico('pass')+(passNow?' Zum Saison-Pass':' Saison-Pass'):
     stt==='lim'?(seaState(S)==='soon'?ico('kalender')+' ab '+fmtShort(S.from):'Vorbei'):
-    save.gems>=it.price?`Kaufen: ${it.price} ${GEM}`:`Dir fehlen ${it.price-save.gems} ${GEM}`;
+    save.gems>=pr?`Kaufen: ${pr} ${GEM}`:`Dir fehlen ${pr-save.gems} ${GEM}`;
 }
 function drawPreview(dt,gt){
   const K=curKind(),ID=curId();
@@ -2647,7 +2865,7 @@ function paintRang(d,tab){
   h+=`<p class="hint">${{wins:'Siege gegen den Computer.',goals:'Tore gegen den Computer.',liga:'Besiegte Liga-Gegner (höchstens 16).',top:'Das härteste Tor gegen den Computer.'}[tab]} Es zählt, was im Account gespeichert ist.</p>`;
   $('rList').innerHTML=h;
 }
-const RENDER={home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,advent:renderAdvent,rang:renderRang,einst:renderEinst};
+const RENDER={home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,advent:renderAdvent,pass:()=>renderPass(true),rang:renderRang,einst:renderEinst};
 function reset(){
   st.score=[0,0];st.deficit=0;scorer=0;flash=[0,0];fx.p=[];fx.e=[];
   // the league has fixed goals to win; online the room decides; otherwise your own setting
@@ -2702,8 +2920,10 @@ function finish(k){
       save.gems+=g;html=`+${g} ${GEM}${first?' · Erster Sieg: doppelt!':''}`;
     }else html='Diesmal keine Gems – versuch es nochmal!';
   }
+  const pp=passAdd(!st.ai?15:(st.mode==='net'?(k===1?60:25):(k===1?50:20))+3*Math.min(10,st.score[1]));
   store();checkAch();
   $('reward').innerHTML=html;$('reward').hidden=!html;
+  $('passGain').innerHTML=pp?`${ico('pass')} Saison-Pass +${pp} Punkte`:'';$('passGain').hidden=!pp;
   const next=st.mode==='league'&&k===1&&st.oi<3;
   $('again').textContent=next?'Nächster Gegner':'Nochmal spielen';
   $('again').dataset.next=next?'1':'';
@@ -2759,6 +2979,10 @@ $('rBody').addEventListener('click',e=>{
 $('rGo').addEventListener('click',()=>netSend({t:'start'}));
 $('goLiga').addEventListener('click',()=>show('liga'));
 $('goShop').addEventListener('click',()=>{shopSel=null;limSel=null;pLast='';if(limNew())shopTab='lim';show('shop')});
+$('goPass').addEventListener('click',()=>show('pass'));$('goPass2').addEventListener('click',()=>show('pass'));
+$('passList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='passAll'){const r=passReady();let g=0;const its=[];for(const n of r){const x=claimPass(n);if(x){g+=x.g;if(x.it)its.push(x.it)}}passToast(g,its);renderPass()}
+  else if(b.dataset.n){const x=claimPass(+b.dataset.n);if(x){passToast(x.g,x.it?[x.it]:[]);renderPass()}}});
 $('goErf').addEventListener('click',()=>show('erf'));
 fillEnd($('hTarget'));fillEnd($('seg'));
 $('hTarget').addEventListener('click',e=>{if(pickEnd(e))renderSpiel()});
@@ -2846,8 +3070,10 @@ $('sAct').addEventListener('click',()=>{
   if(!it)return;
   if(!own.includes(it.id)){
     if(it.adv){if(seaState(ADV_SEA)==='now')show('advent');return}
-    if(it.ach||(it.lim&&limState(it.lim)!=='now')||save.gems<it.price)return;
-    save.gems-=it.price;own.push(it.id);save.st.buys++;snd('buy');
+    if(it.pass){if(seaState(PASS_M[it.pass])==='now')show('pass');return}
+    const pr=priceOf(curKind(),it),S=limOf(it);
+    if(it.ach||(S&&seaState(S)!=='now')||(API&&!clockOk&&S)||save.gems<pr)return;
+    save.gems-=pr;own.push(it.id);save.st.buys++;snd('buy');
   }
   save[T2.cur]=it.id;
   store();checkAch();renderShop();
@@ -2873,7 +3099,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='ca2f537a7364';
+const VERSION='fb5e6d77b131';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
