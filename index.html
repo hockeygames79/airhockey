@@ -435,6 +435,29 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
 .srch .vs{font-size:22px;font-weight:800}
 #rangGain{background:linear-gradient(180deg,#3a2f63,#241c45);color:#fff}
 @media (prefers-reduced-motion:reduce){.srch .spin{animation:none}}
+/* friends */
+.tile.main.teal{background:linear-gradient(180deg,#2bb3a3,#17877b);color:#fff}
+.tile.main.teal .ti{background:rgba(255,255,255,.16)}
+.tile em,.tile.main em{position:absolute;top:10px;right:12px;width:12px;height:12px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+#goOnline,.tile.main.teal{position:relative}
+.fr{display:flex;align-items:center;gap:10px;padding:9px 10px 9px 12px;border-radius:12px;background:#252b33;border:1px solid var(--line)}
+.fr .od{width:10px;height:10px;border-radius:50%;background:#56606d;flex:none}
+.fr .od.on{background:#3ddc84;box-shadow:0 0 0 3px rgba(61,220,132,.2)}
+.fr .nm{flex:1;min-width:0}
+.fr .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr .nm small{color:var(--soft);font-size:12px}
+.fr button{flex:none;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid #3a4452;background:#2f3742;color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.fr button.go{background:var(--green,#2f9e5b);border-color:transparent}
+.fr button.x{width:36px;padding:0;display:grid;place-items:center}
+.fr button .ico{width:16px;height:16px}
+#frBody{display:grid;gap:8px;align-content:start}
+#invBar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 24px));z-index:40;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:16px;background:#1d6f66;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.3);animation:tin .35s ease-out}
+#invBar[hidden]{display:none}
+#invBar .ico{width:22px;height:22px;flex:none}
+#invBar span{flex:1;font-size:15px}
+#invBar button{min-height:40px;padding:0 14px;border-radius:12px;border:0;font:inherit;font-weight:800;cursor:pointer}
+#invBar .go{background:#fff;color:#14524b}
+#invBar .x{background:rgba(255,255,255,.18);color:#fff;width:40px;padding:0;display:grid;place-items:center}
 </style>
 </head>
 <body>
@@ -449,7 +472,7 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
       <div class="mains">
       <button class="tile main gold" id="goLiga"><span class="ti" aria-hidden="true" data-ic="liga"></span><span><b>Liga</b><small id="ligaSub"></small></span><i aria-hidden="true" data-ic="weiter"></i></button>
       <button class="tile main blue" id="goPlay"><span class="ti" aria-hidden="true" data-ic="schnell"></span><span><b>Schnelles Spiel</b><small id="playSub"></small></span><i aria-hidden="true" data-ic="weiter"></i></button>
-      <button class="tile main green" id="goOnline" hidden><span class="ti" aria-hidden="true" data-ic="online"></span><span><b>Online spielen</b><small>Mit Freunden, 1 gegen 1 oder 2 gegen 2</small></span><i aria-hidden="true" data-ic="weiter"></i></button>
+      <button class="tile main green" id="goOnline" hidden><span class="ti" aria-hidden="true" data-ic="online"></span><span><b>Online spielen</b><small id="onSub">Mit Freunden, 1 gegen 1 oder 2 gegen 2</small></span><em id="onDot" hidden></em><i aria-hidden="true" data-ic="weiter"></i></button>
       </div>
       <button class="tile main" id="goPass" hidden><span class="ti" aria-hidden="true" data-ic="pass"></span><span><b>Saison-Pass</b><small id="passSub"></small><span class="pbar2"><i id="passBar"></i></span></span><em id="passDot" hidden></em><i aria-hidden="true" data-ic="weiter"></i></button>
       <button class="tile main" id="goAdv" hidden><span class="ti" aria-hidden="true" data-ic="kalender"></span><span><b>Adventskalender</b><small id="advSub"></small></span><em id="advDot" hidden></em><i aria-hidden="true" data-ic="weiter"></i></button>
@@ -535,6 +558,13 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
     <div class="scroll" id="advList"></div>
   </div>
 </div>
+<div class="screen" id="freunde" hidden>
+  <div class="panel" role="dialog" aria-labelledby="frt">
+    <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="frt">Freunde</h2></header>
+    <div class="scroll" id="frBody"></div>
+  </div>
+</div>
+<div id="invBar" role="status" hidden></div>
 <div class="screen" id="profil" hidden>
   <div class="panel" role="dialog" aria-labelledby="prt">
     <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="prt">Profil</h2><span class="gems" data-gems></span></header>
@@ -601,7 +631,7 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
 <div id="toasts" aria-live="polite"></div>
 <script>
 // own icons (24 x 24 line drawings): the same paths go into the menus (SVG) and onto the table (canvas)
-const ICP={schloss:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',pass:'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM16 6v2.5M16 11v2M16 15.5V18M9 9l1.1 2.2 2.4.35-1.75 1.7.42 2.4L9 14.5l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z',kalender:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2.5M13.5 14H16M8 17h2.5',liga:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8 21h8M9.5 17h5l.5 4h-6z',schnell:'M13.5 2.5 5 13.5h6.2L10 21.5l9-11.2h-6.4z',online:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.6 5.6-3.6 9s1 6.4 3.6 9M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9',shop:'M5 8h14l-1.2 12.5H6.2zM9 10V7a3 3 0 0 1 6 0v3',geschenk:'M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21M12 8.5C10 4 6 4.5 6.5 7c.3 1.3 2.7 1.5 5.5 1.5zM12 8.5c2-4.5 6-4 5.5-1.5-.3 1.3-2.7 1.5-5.5 1.5z',medaille:'M7.5 2.5 10 9M16.5 2.5 14 9M12 21.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',rang:'M3 20.5h18M4.5 20.5v-6h5v6M9.5 20.5V9.5h5v11M14.5 20.5v-8h5v8M12 3.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z',konto:'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2',einst:'M18.93 9.39L21.80 10.01L21.80 13.99L18.93 14.61L18.74 15.05L20.33 17.53L17.53 20.33L15.05 18.74L14.61 18.93L13.99 21.80L10.01 21.80L9.39 18.93L8.95 18.74L6.47 20.33L3.67 17.53L5.26 15.05L5.07 14.61L2.20 13.99L2.20 10.01L5.07 9.39L5.26 8.95L3.67 6.47L6.47 3.67L8.95 5.26L9.39 5.07L10.01 2.20L13.99 2.20L14.61 5.07L15.05 5.26L17.53 3.67L20.33 6.47L18.74 8.95zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8z',bot:'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9zM12 9V5.5M12 4.2v.1M9 14v1M15 14v1M1.5 13.5v2.5M22.5 13.5v2.5',plus:'M12 5v14M5 12h14',krone:'M4 19h16M4.5 16 3 7.5l5 3.5 4-6 4 6 5-3.5-1.5 8.5z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',zurueck:'M14.5 5.5 8 12l6.5 6.5',weiter:'M9.5 5.5 16 12l-6.5 6.5',haken:'M5 12.5l4.5 4.5L19 7.5',stern:'M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.8z',gross:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3.5 3.5l4 4M3.5 3.5h4M3.5 3.5v4M20.5 3.5l-4 4M20.5 3.5h-4M20.5 3.5v4M3.5 20.5l4-4M3.5 20.5h4M3.5 20.5v-4M20.5 20.5l-4-4M20.5 20.5h-4M20.5 20.5v-4',mini:'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 3l5 5M8 4v4H4M21 3l-5 5M16 4v4h4M3 21l5-5M8 20v-4H4M21 21l-5-5M16 20v-4h4',schild:'M12 2.8l7.5 3v5.4c0 5-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.2-7.5-10.2V5.8z',feuer:'M12 2.5c1.2 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.5-4.4 2.7-5.5.2 2 1.1 3.3 2.6 3.8-.6-3-1-6 .2-9.3z',eis:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3M4.6 10.5l3.1-.9-.8-3.2M19.4 13.5l-3.1.9.8 3.2M4.6 13.5l3.1.9-.8 3.2M19.4 10.5l-3.1-.9.8-3.2',doppel:'M8.5 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM15.5 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',mauer:'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19',flummi:'M2.5 19.5h4l2.5-15 3 15 3-15 2.5 15h4'};
+const ICP={freunde:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.6 3.2-6 6.5-6s5.9 2.4 6.5 6M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.2c2 .8 3.2 2.9 3.5 5.8',brief:'M3.5 6.5h17v11h-17zM3.5 7l8.5 6.5L20.5 7',schloss:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',pass:'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM16 6v2.5M16 11v2M16 15.5V18M9 9l1.1 2.2 2.4.35-1.75 1.7.42 2.4L9 14.5l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z',kalender:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2.5M13.5 14H16M8 17h2.5',liga:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8 21h8M9.5 17h5l.5 4h-6z',schnell:'M13.5 2.5 5 13.5h6.2L10 21.5l9-11.2h-6.4z',online:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.6 5.6-3.6 9s1 6.4 3.6 9M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9',shop:'M5 8h14l-1.2 12.5H6.2zM9 10V7a3 3 0 0 1 6 0v3',geschenk:'M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21M12 8.5C10 4 6 4.5 6.5 7c.3 1.3 2.7 1.5 5.5 1.5zM12 8.5c2-4.5 6-4 5.5-1.5-.3 1.3-2.7 1.5-5.5 1.5z',medaille:'M7.5 2.5 10 9M16.5 2.5 14 9M12 21.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',rang:'M3 20.5h18M4.5 20.5v-6h5v6M9.5 20.5V9.5h5v11M14.5 20.5v-8h5v8M12 3.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z',konto:'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2',einst:'M18.93 9.39L21.80 10.01L21.80 13.99L18.93 14.61L18.74 15.05L20.33 17.53L17.53 20.33L15.05 18.74L14.61 18.93L13.99 21.80L10.01 21.80L9.39 18.93L8.95 18.74L6.47 20.33L3.67 17.53L5.26 15.05L5.07 14.61L2.20 13.99L2.20 10.01L5.07 9.39L5.26 8.95L3.67 6.47L6.47 3.67L8.95 5.26L9.39 5.07L10.01 2.20L13.99 2.20L14.61 5.07L15.05 5.26L17.53 3.67L20.33 6.47L18.74 8.95zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8z',bot:'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9zM12 9V5.5M12 4.2v.1M9 14v1M15 14v1M1.5 13.5v2.5M22.5 13.5v2.5',plus:'M12 5v14M5 12h14',krone:'M4 19h16M4.5 16 3 7.5l5 3.5 4-6 4 6 5-3.5-1.5 8.5z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',zurueck:'M14.5 5.5 8 12l6.5 6.5',weiter:'M9.5 5.5 16 12l-6.5 6.5',haken:'M5 12.5l4.5 4.5L19 7.5',stern:'M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.8z',gross:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3.5 3.5l4 4M3.5 3.5h4M3.5 3.5v4M20.5 3.5l-4 4M20.5 3.5h-4M20.5 3.5v4M3.5 20.5l4-4M3.5 20.5h4M3.5 20.5v-4M20.5 20.5l-4-4M20.5 20.5h-4M20.5 20.5v-4',mini:'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 3l5 5M8 4v4H4M21 3l-5 5M16 4v4h4M3 21l5-5M8 20v-4H4M21 21l-5-5M16 20v-4h4',schild:'M12 2.8l7.5 3v5.4c0 5-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.2-7.5-10.2V5.8z',feuer:'M12 2.5c1.2 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.5-4.4 2.7-5.5.2 2 1.1 3.3 2.6 3.8-.6-3-1-6 .2-9.3z',eis:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3M4.6 10.5l3.1-.9-.8-3.2M19.4 13.5l-3.1.9.8 3.2M4.6 13.5l3.1.9-.8 3.2M19.4 10.5l-3.1-.9.8-3.2',doppel:'M8.5 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM15.5 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',mauer:'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19',flummi:'M2.5 19.5h4l2.5-15 3 15 3-15 2.5 15h4'};
 const ico=(n,c)=>`<svg class="ico${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICP[n]}"/></svg>`;
 document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ico(e.dataset.ic));
 {
@@ -617,7 +647,7 @@ const srand=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
 const cv=$('c'),ctx=cv.getContext('2d');
 const off=document.createElement('canvas'),oc=off.getContext('2d');
 const pauseBtn=$('pause'),menu=$('menu'),end=$('end');
-const screens={home:$('home'),online:$('online'),raum:$('raum'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),advent:$('advent'),pass:$('pass'),profil:$('profil'),rang:$('rang'),einst:$('einst')};
+const screens={home:$('home'),online:$('online'),raum:$('raum'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),advent:$('advent'),pass:$('pass'),profil:$('profil'),freunde:$('freunde'),rang:$('rang'),einst:$('einst')};
 const KMH=.036,REPSPEED=.4; // km/h per unit/s (1 unit = 1 cm); replay speed
 let dpr=1,s=1,land=false,T=[1,0,0,1,0,0];
 
@@ -2282,6 +2312,78 @@ function rankJoin(m){
   renderOnline();
   netOpen(m.code,false);
 }
+/* ---------- friends ---------- */
+// The list comes from the server every 30 seconds; fetching it also tells the server you are online.
+let fr={list:[],inv:[],at:0,err:''},frTimer=0,frBusy=false;
+const invSeen=new Set();
+function frPoll(){
+  if(!acc||!acc.token||!API||document.hidden||frBusy)return;
+  frBusy=true;
+  const who=acc.name;
+  api('freunde','GET').then(d=>{if(!acc||acc.name!==who)return;fr={list:Array.isArray(d.list)?d.list:[],inv:Array.isArray(d.inv)?d.inv:[],at:Date.now(),err:'',who};frShow()})
+    .catch(e=>{fr.err=e.offline?'Keine Verbindung. Bist du online?':e.message;if(!screens.freunde.hidden)renderFreunde()})
+    .finally(()=>{frBusy=false});
+}
+function frStart(){clearInterval(frTimer);frTimer=setInterval(frPoll,30000);frPoll()}
+const frIn=()=>fr.list.filter(f=>!f.ok&&!f.mine);
+const frNew=()=>fr.inv.filter(i=>!invSeen.has(i.name+i.code));
+function frShow(){
+  const on=fr.list.filter(f=>f.ok&&f.on).length,ask=frIn().length,inv=frNew().length;
+  if($('onDot'))$('onDot').hidden=!(ask||inv);
+  if($('onSub'))$('onSub').textContent=inv?'Du hast eine Einladung!':ask?`${ask} Freundschaftsanfrage${ask>1?'n':''}`:on?`${on} Freund${on>1?'e':''} online`:'Mit Freunden, 1 gegen 1 oder 2 gegen 2';
+  if(!screens.freunde.hidden)renderFreunde();
+  if(!screens.online.hidden&&!srch&&!rankOpp&&$('oFr'))$('oFrSub').textContent=frSub();
+  invBar();
+}
+const frSub=()=>{const on=fr.list.filter(f=>f.ok&&f.on).length,ask=frIn().length;return ask?`${ask} neue Anfrage${ask>1?'n':''}`:on?`${on} online`:'Freunde hinzufügen und einladen'};
+function invBar(){
+  const b=$('invBar'),i=frNew()[0],menus=Object.values(screens).some(x=>!x.hidden);
+  if(!i||!menus||(net&&net.room)){b.hidden=true;return}
+  b.innerHTML=`${ico('brief')}<span><b>${esc(i.name)}</b> lädt dich zum Spielen ein!</span><button class="go" data-inv="${esc(i.code)}" data-n="${esc(i.name)}">Mitspielen</button><button class="x" data-no="${esc(i.code)}" data-n="${esc(i.name)}" aria-label="Einladung ablehnen">${ico('x')}</button>`;
+  b.hidden=false;
+}
+$('invBar').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const code=t.dataset.inv||t.dataset.no,name=t.dataset.n;invSeen.add(name+code);
+  api('freunde/absagen','POST',{name}).catch(()=>{});
+  $('invBar').hidden=true;
+  if(t.dataset.inv){stopSearch();show('online');oMsg('Verbinde …');netOpen(code,false)}
+  else frShow();
+});
+const agoTxt=t=>{if(!t)return 'noch nie online';const m=Math.floor((Date.now()-t)/60000);return m<60?`vor ${Math.max(1,m)} Min. online`:m<1440?`vor ${Math.floor(m/60)} Std. online`:`vor ${Math.floor(m/1440)} Tag${m>=2880?'en':''} online`};
+function renderFreunde(){
+  if(!acc||!acc.token){$('frBody').innerHTML='<p class="hint">Freunde gibt es mit deinem Account. Melde dich an.</p>';return}
+  if(Date.now()-fr.at>10000)frPoll();
+  const ok=fr.list.filter(f=>f.ok).sort((a,b)=>b.on-a.on||a.name.localeCompare(b.name)),ins=frIn(),outs=fr.list.filter(f=>!f.ok&&f.mine);
+  let h=`<p class="lbl">Freund hinzufügen</p><div class="form join"><input id="frName" maxlength="16" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Benutzername" aria-label="Benutzername deines Freundes"><button class="big" id="frAdd">Hinzufügen</button></div><p class="hint" id="frMsg" role="status">${esc(fr.err)}</p>`;
+  const invs=frNew();
+  if(invs.length)h+=`<p class="lbl">Einladungen</p>`+invs.map(i=>`<div class="fr"><span class="od on"></span><span class="nm"><b>${esc(i.name)}</b><small>lädt dich ein</small></span><button class="go" data-join="${esc(i.code)}" data-n="${esc(i.name)}">Mitspielen</button></div>`).join('');
+  if(ins.length)h+=`<p class="lbl">Anfragen an dich</p>`+ins.map(f=>`<div class="fr"><span class="od"></span><span class="nm"><b>${esc(f.name)}</b><small>möchte dein Freund sein</small></span><button class="go" data-yes="${esc(f.name)}">Annehmen</button><button class="x" data-nein="${esc(f.name)}" aria-label="Ablehnen">${ico('x')}</button></div>`).join('');
+  h+=`<p class="lbl">Deine Freunde (${ok.length})</p>`;
+  h+=ok.length?ok.map(f=>`<div class="fr"><span class="od${f.on?' on':''}"></span><span class="nm"><b>${esc(f.name)}</b><small>${f.on?'online':agoTxt(f.last)}</small></span>${f.on?`<button class="go" data-inv="${esc(f.name)}">Einladen</button>`:''}<button class="x" data-del="${esc(f.name)}" aria-label="${esc(f.name)} entfernen">${ico('x')}</button></div>`).join(''):'<p class="hint">Noch keine Freunde. Gib oben den Benutzernamen ein. Sobald dein Freund die Anfrage annimmt, steht er hier.</p>';
+  if(outs.length)h+=`<p class="lbl">Gesendet</p>`+outs.map(f=>`<div class="fr"><span class="od"></span><span class="nm"><b>${esc(f.name)}</b><small>wartet auf Antwort</small></span><button class="x" data-del="${esc(f.name)}" aria-label="Anfrage zurückziehen">${ico('x')}</button></div>`).join('');
+  h+='<p class="hint">Wer online ist, hat einen grünen Punkt. Mit „Einladen“ erstellst du einen Raum, und dein Freund bekommt eine Einladung.</p>';
+  const keep=$('frName')&&$('frName').value;
+  $('frBody').innerHTML=h;
+  if(keep)$('frName').value=keep;
+}
+function frMsg(t){const e=$('frMsg');if(e)e.textContent=t}
+$('frBody').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const go=(path,body,done)=>{t.disabled=true;api(path,'POST',body).then(d=>{done&&done(d);fr.at=0;frPoll()}).catch(x=>{t.disabled=false;frMsg(x.offline?'Keine Verbindung.':x.message)})};
+  if(t.id==='frAdd'){
+    const n=($('frName').value||'').trim();
+    if(!/^[A-Za-z0-9_-]{3,16}$/.test(n)){frMsg('Der Name hat 3 bis 16 Zeichen.');return}
+    go('freunde/anfrage',{name:n},d=>{$('frName').value='';toast(d.ok?`<b>Ihr seid jetzt Freunde!</b><span>${esc(d.name)}</span>`:`<b>Anfrage gesendet</b><span>${esc(d.name)} muss sie noch annehmen.</span>`)});
+  }
+  else if(t.dataset.yes)go('freunde/antwort',{name:t.dataset.yes,ok:true},()=>toast(`<b>Ihr seid jetzt Freunde!</b><span>${esc(t.dataset.yes)}</span>`,'ach'));
+  else if(t.dataset.nein)go('freunde/antwort',{name:t.dataset.nein,ok:false});
+  else if(t.dataset.del){if(confirm(`${t.dataset.del} aus deiner Freundesliste entfernen?`))go('freunde/entfernen',{name:t.dataset.del})}
+  else if(t.dataset.inv){stopSearch();netOpen(newCode(),true);net.inviteTo=t.dataset.inv;show('online');oMsg('Raum wird erstellt …')}
+  else if(t.dataset.join){invSeen.add(t.dataset.n+t.dataset.join);api('freunde/absagen','POST',{name:t.dataset.n}).catch(()=>{});show('online');oMsg('Verbinde …');netOpen(t.dataset.join,false)}
+});
+$('frBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='frName')$('frAdd').click()});
+frStart();
 /* ---------- online ---------- */
 // One room per code on the server. Everybody sends their own mallets (and the bots they run).
 // The puck is run by one device at a time: the first player of the team whose half it is in
@@ -2309,6 +2411,7 @@ function netClose(){
   if(st.mode==='net'&&n.game)st.mode='quick';
 }
 function netGone(){
+  if(net)net.inviteTo='';
   const n=net,inGame=!!(n&&n.game&&phase!=='start'&&phase!=='over');
   if(n&&n.neu&&!n.room&&/vergeben/.test(n.err)&&n.tries<4){netOpen(newCode(),true,n.tries+1);return}
   const err=n&&n.err;netClose();
@@ -2340,6 +2443,7 @@ function netMsg(d){
   if(m.t==='pong'){const r=performance.now()-m.c;if(r>=0&&r<3000)net.lat=net.lat*.7+r/2*.3;return}
   if(m.t==='raum'){
     net.room=m;net.me=m.you;
+    if(net.inviteTo){const n=net.inviteTo;net.inviteTo='';api('freunde/einladen','POST',{name:n,code:m.code}).then(()=>toast(`<b>Einladung gesendet</b><span>${esc(n)} bekommt sie gleich.</span>`)).catch(x=>toast(`<b>Einladung ging nicht</b><span>${esc(x.message)}</span>`))}
     if(m.rang){if(!net.game&&!screens.online.hidden)renderOnline();return}
     if(!screens.raum.hidden)renderRaum();
     else if(!net.game&&!screens.online.hidden)show('raum');
@@ -2459,7 +2563,7 @@ function renderOnline(){
     b.innerHTML=`<div class="srch"><span class="spin" aria-hidden="true"></span><b>Gegner gefunden!</b><span class="vs">${esc(rankOpp.name)}</span><span>${tierTag(rankOpp.pts)} · ${rankOpp.pts} Punkte</span><span class="hint">Gleich geht's los …</span></div><p class="hint" id="oMsg"></p>`;
     return;
   }
-  b.innerHTML=rankTile()+`<button class="tile main green" id="oNew"><span class="ti" aria-hidden="true">${ico('plus')}</span><span><b>Raum erstellen</b><small>Du bekommst einen Code für deine Freunde</small></span><i aria-hidden="true">${ico('weiter')}</i></button>
+  b.innerHTML=rankTile()+`<button class="tile main teal" id="oFr"><span class="ti" aria-hidden="true">${ico('freunde')}</span><span><b>Freunde</b><small id="oFrSub">${frSub()}</small></span>${frIn().length||frNew().length?'<em></em>':''}<i aria-hidden="true">${ico('weiter')}</i></button>`+`<button class="tile main green" id="oNew"><span class="ti" aria-hidden="true">${ico('plus')}</span><span><b>Raum erstellen</b><small>Du bekommst einen Code für deine Freunde</small></span><i aria-hidden="true">${ico('weiter')}</i></button>
     <p class="lbl">Oder mit einem Code beitreten</p>
     <div class="form join"><input id="oCode" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="CODE" aria-label="Raum-Code"><button class="big" id="oJoin">Beitreten</button></div>
     <p class="hint" id="oMsg"></p>
@@ -2756,6 +2860,8 @@ function renderHome(){
   const qd=save.quests.done.filter(Boolean).length,gift=save.daily.day!==today();
   $('aufgSub').textContent=gift?'Belohnung!':`${qd}/3`;$('aufgDot').hidden=!gift;
   advHome();passHome();
+  if(!acc||!acc.token||fr.who!==acc.name){fr={list:[],inv:[],at:0,err:''};frShow()}
+  if(Date.now()-fr.at>15000)frPoll();
   {const L=lvOf(save.xp),t=curTitle();
    $('hLvl').innerHTML=`${ico('stern')}<span>Stufe ${L.lv}</span><span class="t">${esc(t.name)}</span><span class="wb"><i style="width:${L.into/L.need*100}%"></i></span>`;
    $('hLv').innerHTML=`${ico('stern')}<span>Stufe ${L.lv}</span>`}
@@ -3069,7 +3175,7 @@ function paintRang(d,tab){
   h+=`<p class="hint">${{rang:'Punkte aus Ranglisten-Spielen gegen echte Spieler (Online spielen). Bronze, Silber ab 100, Gold ab 250, Platin ab 450, Diamant ab 700, Champion ab 1000.',xp:'Die Stufe aus allen Spielen, Aufgaben und Belohnungen.',wins:'Siege gegen den Computer.',goals:'Tore gegen den Computer.',liga:'Besiegte Liga-Gegner (höchstens 16).',top:'Das härteste Tor gegen den Computer.'}[tab]} Es zählt, was im Account gespeichert ist.</p>`;
   $('rList').innerHTML=h;
 }
-const RENDER={home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,advent:renderAdvent,pass:()=>renderPass(true),profil:renderProfil,rang:renderRang,einst:renderEinst};
+const RENDER={home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,advent:renderAdvent,pass:()=>renderPass(true),profil:renderProfil,freunde:renderFreunde,rang:renderRang,einst:renderEinst};
 function reset(){
   st.score=[0,0];st.deficit=0;scorer=0;flash=[0,0];fx.p=[];fx.e=[];
   // the league has fixed goals to win; online the room decides; otherwise your own setting
@@ -3088,6 +3194,7 @@ function reset(){
 }
 function show(name){
   if(name!=='online')stopSearch();
+  setTimeout(invBar,0);
   setLineup(['touch','touch']);reset();phase='start';setPin(mal[0],'std');mal[0].skin='blau';
   menu.hidden=true;end.hidden=true;pauseBtn.hidden=true;
   for(const k in screens)screens[k].hidden=k!==name;
@@ -3167,6 +3274,7 @@ $('oBody').addEventListener('click',e=>{
   if(t.id==='oLogin'){kMode='login';kAdding=false;show('konto');return}
   if(t.id==='oNew'){oMsg('Verbinde …');netOpen(newCode(),true);return}
   if(t.id==='oRank'){startSearch();return}
+  if(t.id==='oFr'){show('freunde');return}
   if(t.id==='oStop'){stopSearch();renderOnline();return}
   if(t.id==='oJoin'){
     const c=($('oCode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -3311,7 +3419,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='49de2657d948';
+const VERSION='1dcab8ee5846';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
@@ -3324,7 +3432,7 @@ async function checkUpdate(){
 document.addEventListener('visibilitychange',()=>{last=0;
   // online: leaving the app leaves the room (the others get told)
   if(document.hidden&&net){const g=!!(net.game);netClose();if(g||!screens.raum.hidden)show('online');return}
-  if(document.hidden&&(phase==='play'||phase==='goal'||phase==='replay'))openMenu();if(!document.hidden){sync();checkDaily();checkUpdate();syncClock()}});
+  if(document.hidden&&(phase==='play'||phase==='goal'||phase==='replay'))openMenu();if(!document.hidden){sync();checkDaily();checkUpdate();syncClock();frPoll()}});
 
 function start(d){
   let ls=null;
