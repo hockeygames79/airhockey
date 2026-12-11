@@ -385,6 +385,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .prow .st .ico{width:16px;height:16px}
 .prow.got .st{color:#7ee2a8}
 #passGain{background:linear-gradient(180deg,#7b4dff,#4a1fb8);color:#fff}
+/* tidier shop: sections, owned things show a small check instead of text */
+.item{position:relative}
+.item.is-own small{display:none}
+.item .ok{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:#2f9e5b;color:#fff;display:grid;place-items:center}
+.item .ok .ico{width:12px;height:12px;stroke-width:3.2}
+.limh .ico.shp{color:#ffd34d}
 </style>
 </head>
 <body>
@@ -2686,7 +2692,9 @@ function itemLab(kind,it,stt){
   return {on:'Ausgewählt',own:'Gehört dir',ach:ico('medaille')+' Erfolg',adv:ico('kalender')+' Advent',pass:ico('pass')+' Pass'}[stt];
 }
 const itemBtn=(kind,it,sel,lim)=>{const stt=itemState(it,kind),deal=stt==='buy'&&priceOf(kind,it)<it.price;
-  return `<button class="item is-${stt}${deal?' is-deal':''}" data-id="${it.id}"${lim?` data-k="${kind}"`:''} aria-pressed="${sel}">${itemPic(kind,it)}<b>${it.name}</b><small>${itemLab(kind,it,stt)}</small></button>`};
+  return `<button class="item is-${stt}${deal?' is-deal':''}" data-id="${it.id}"${lim?` data-k="${kind}"`:''} aria-pressed="${sel}"${stt==='own'?' aria-label="'+it.name+', gehört dir"':''}>${stt==='own'?`<i class="ok">${ico('haken')}</i>`:''}${itemPic(kind,it)}<b>${it.name}</b><small>${itemLab(kind,it,stt)}</small></button>`};
+// the normal tabs are split into sections, each with how many of it you have
+const SECTS=[['Shop','shop',x=>!x.ach&&!x.adv&&!x.lim&&!x.pass&&x.wk==null],['Erfolge','medaille',x=>!!x.ach],['Adventskalender','kalender',x=>!!x.adv],['Limitiert','stern',x=>!!x.lim],['Saison-Pass','pass',x=>!!x.pass],['Wochen-Skins','shop',x=>x.wk!=null]];
 function itemInfo(kind,it,stt){
   if(stt==='ach')return `Belohnung für den Erfolg „${ACHM[it.ach].name}“: ${ACHM[it.ach].desc}`+(kind==='pin'?pinStats(it):'');
   if(stt==='adv')return `Gibt es nur im Adventskalender ${it.adv}, hinter Türchen ${it.door}.`;
@@ -2717,7 +2725,9 @@ function renderShop(){
   }else{
     const list=shopList(shopTab);
     if(!list.some(x=>x.id===shopSel))shopSel=save[SHOP[shopTab].cur];
-    $('sGrid').innerHTML=list.map(x=>itemBtn(shopTab,x,x.id===shopSel)).join('');
+    const own=save[SHOP[shopTab].own];
+    $('sGrid').innerHTML=SECTS.map(([n,ic,f])=>{const xs=list.filter(f);if(!xs.length)return '';
+      return `<p class="limh">${ico(ic)}<b>${n}</b><span>${xs.filter(x=>own.includes(x.id)).length} von ${xs.length}</span></p>`+xs.map(x=>itemBtn(shopTab,x,x.id===shopSel)).join('')}).join('');
     K=shopTab;it=SHOP[K].map[shopSel];
   }
   $('sGrid').querySelectorAll('canvas[data-skin]').forEach(el=>paintMallet(el,el.dataset.skin,+el.dataset.css));
@@ -3099,7 +3109,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='6ccad707c9dd';
+const VERSION='4ce4629b6f32';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
