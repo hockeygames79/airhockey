@@ -1683,7 +1683,7 @@ const LEAGUES=[
   {name:'Gold-Liga',col:'#ffd34d',cost:150,win:30,goals:5,opp:[['Nebel-Nils',2.8,'tarn',0,'mauer'],['Blitz-Bella',3,'sonne','gewitter','flitzer'],['Doktor Hypno',3.1,'hypno','pixel','magnet'],['Goldene Greta',3.2,'gold','feuerwerk','rakete','feuer']]},
   {name:'Diamant-Liga',col:'#7fdcf5',cost:300,win:50,goals:5,opp:[['Neon-Ned',2.95,'neon','welle','kraft'],['Galaxie-Gabi',2.95,'galaxie','supernova','magnet'],['Regenbogen-Rex',2.9,'regenbogen','regenbogen','rakete'],['Der Eiskönig',2.7,'eis','schnee','titan','glatt']]},
   {name:'Meister-Liga',col:'#b98cff',cost:500,win:70,goals:5,opp:[['Wirbel-Wanda',3.2,'blitz','gewitter','flitzer'],['Lava-Lars',3.0,'lava','vulkan','kraft'],['Professor Puck',3.05,'champ','pixel','magnet'],['Baumeisterin Bea',3.15,'flagge','feuerwerk','mauer','mauer']]},
-  {name:'Legenden-Liga',col:'#ff6fa8',cost:800,win:100,goals:5,opp:[['Diamant-Dana',3.05,'diamant','loch','rakete'],['Galaxo',2.7,'galaxie','supernova','titan'],['Regenbogen-Rita',3.4,'regenbogen','regenbogen','flitzer'],['Die Legende',2.75,'gold','vulkan','titan','chaos']]},
+  {name:'Legenden-Liga',col:'#ff6fa8',cost:800,win:100,goals:5,opp:[['Diamant-Dana',3.3,'diamant','loch','rakete'],['Galaxo',3.35,'galaxie','supernova','titan'],['Regenbogen-Rita',3.8,'regenbogen','regenbogen','flitzer'],['Die Legende',3.4,'gold','vulkan','titan','chaos']]},
 ].map((L,li)=>({...L,opp:L.opp.map(([name,x,skin,anim,pin,rule],oi)=>({id:`l${li}o${oi}`,li,oi,name,x,skin,anim:anim||'std',pin:pin||'std',rule:rule||''}))}));
 // the last opponent of every league plays with a special rule
 const BOSS={
@@ -3725,7 +3725,7 @@ const onlineBack=()=>show(ot&&ot.s?'oturnier':'online');
 /* ---------- news ---------- */
 // what to tell you: someone passed you in a ranking or became your friend (from the server), new things in the shop and in the game
 const NEWS_UPD=[
-  {id:'ligaleichter',day:'2026-12-12',t:'Liga ab Diamant leichter',x:'Die Gegner in Diamant-, Meister- und Legenden-Liga sind jetzt schwächer. Sie werden nur noch langsam stärker als in der Gold-Liga.',go:'liga'},
+  {id:'ligaleichter2',day:'2026-12-12',t:'Neue Stärke in der Liga',x:'Diamant- und Meister-Liga sind jetzt leichter. Die Legenden-Liga ist die schwerste: Alle vier Gegner haben 5 Sterne.',go:'liga'},
   {id:'liganeu',day:'2026-12-12',t:'Die Liga ist aufgeräumt',x:'Oben wählst du die Liga, darunter siehst du ihre vier Gegner als Karten. So passt alles auf einen Bildschirm.',go:'liga'},
   {id:'liga5',day:'2026-12-12',t:'Alle Ligen gehen jetzt bis 5 Tore',x:'Auch Gold, Meister, Legenden und die Liga-Saison. So sind die Spiele kürzer.',go:'liga'},
   {id:'zuschauenbots',day:'2026-12-12',t:'Neu: Zuschauen bei Spielen gegen den Computer',x:'Wer mit Account gegen Bots spielt, steht jetzt auch in der Live-Liste. Wer zuschaut, siehst du am Auge oben. Mit der Einstellung „Zuschauer erlauben“ kannst du es ausschalten.',go:'online'},
@@ -5414,7 +5414,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='a9e6ec644a76';
+const VERSION='1baedf70c0a9';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
