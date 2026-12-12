@@ -1685,7 +1685,7 @@ const LEAGUES=[
   {name:'Silber-Liga',col:'#c9d1dc',cost:60,win:20,goals:5,opp:[['Schlittschuh-Sam',2,'zebra',0,'flitzer'],['Turbo-Tina',2.2,'ozean'],['Puck-Paule',2.4,'melone','konfetti'],['Kapitänin Kira',2.75,'flagge','sterne','kraft','riese']]},
   {name:'Gold-Liga',col:'#ffd34d',cost:150,win:30,goals:5,opp:[['Nebel-Nils',2.8,'tarn',0,'mauer'],['Blitz-Bella',3,'sonne','gewitter','flitzer'],['Doktor Hypno',3.1,'hypno','pixel','magnet'],['Goldene Greta',3.4,'gold','feuerwerk','rakete','feuer']]},
   {name:'Diamant-Liga',col:'#7fdcf5',cost:300,win:50,goals:5,opp:[['Neon-Ned',2.95,'neon','welle','kraft'],['Galaxie-Gabi',2.95,'galaxie','supernova','magnet'],['Regenbogen-Rex',2.9,'regenbogen','regenbogen','rakete'],['Der Eiskönig',3.3,'eis','schnee','titan','glatt']]},
-  {name:'Meister-Liga',col:'#b98cff',cost:500,win:70,goals:5,opp:[['Wirbel-Wanda',3.2,'blitz','gewitter','flitzer'],['Lava-Lars',3.0,'lava','vulkan','kraft'],['Professor Puck',3.05,'champ','pixel','magnet'],['Baumeisterin Bea',3.75,'flagge','feuerwerk','mauer','mauer']]},
+  {name:'Meister-Liga',col:'#b98cff',cost:500,win:70,goals:5,opp:[['Wirbel-Wanda',3.2,'blitz','gewitter','flitzer'],['Lava-Lars',3.0,'lava','vulkan','kraft'],['Professor Puck',3.05,'champ','pixel','magnet'],['Baumeisterin Bea',3.75,'flagge','feuerwerk','flitzer','mauer']]},
   {name:'Legenden-Liga',col:'#ff6fa8',cost:800,win:100,goals:5,opp:[['Diamant-Dana',3.3,'diamant','loch','rakete'],['Galaxo',3.35,'galaxie','supernova','titan'],['Regenbogen-Rita',3.8,'regenbogen','regenbogen','flitzer'],['Die Legende',3.7,'gold','vulkan','titan','chaos',6]]},
 ].map((L,li)=>({...L,opp:L.opp.map(([name,x,skin,anim,pin,rule,st],oi)=>({id:`l${li}o${oi}`,li,oi,name,x,skin,anim:anim||'std',pin:pin||'std',rule:rule||'',st:st||0}))}));
 // the last opponent of every league plays with a special rule
@@ -5421,7 +5421,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='387809ba799e';
+const VERSION='2f0c4920a6d2';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
