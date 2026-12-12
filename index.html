@@ -4605,6 +4605,9 @@ const curKind=()=>shopTab==='lim'?(limSel?limSel.kind:'skin'):shopTab,curId=()=>
 // a normal tab shows limited things only while you can get them, or once they are yours
 // items of a season that has not started yet stay a surprise: nobody sees them, admins included (only the one in use stays)
 const soonIt=it=>{const S=limOf(it);return !!S&&seaState(S)==='soon'};
+// computer opponents only wear things that are already out
+const botOk=it=>!!it&&!soonIt(it)&&it.id!=='phoenix',botPick=it=>!it.hidden&&botOk(it);
+const botLook=(map,id,fb)=>botOk(map[id])?id:fb;
 function shopList(kind){wkEnsure();wkOffer();const T2=SHOP[kind];return T2.list().filter(it=>(!limOf(it)||save[T2.own].includes(it.id)||seaState(limOf(it))==='now')&&(!soonIt(it)||it.id===save[T2.cur]))}
 // the "Limitiert" tab: seasons running now first, then the coming ones, then past ones you have something from
 function limGroups(){
@@ -5059,6 +5062,12 @@ function turValid(T,c){
 function turLoad(){
   let d={};try{d=JSON.parse(localStorage.getItem(turKey())||'{}')||{}}catch(e){d={}}
   turs={};for(const c of [0,1,2])if(turValid(d[c],c))turs[c]=d[c];
+  let ch=false;
+  for(const T of Object.values(turs))for(const e of T.e)if(e&&!e.me){
+    if(!botOk(SK[e.s])){e.s=pick(SKINS.filter(botPick)).id;ch=true}
+    if(e.a!=='std'&&!botOk(AN[e.a])){e.a='std';ch=true}
+    if(e.p!=='std'&&!botOk(PN[e.p])){e.p='std';ch=true}}
+  if(ch)try{localStorage.setItem(turKey(),JSON.stringify(turs))}catch(e){}
   if(tur)tur=turs[tur.c]||null;
 }
 function turSave(){if(tur)turs[tur.c]=tur;try{localStorage.setItem(turKey(),JSON.stringify(turs))}catch(e){}}
@@ -5076,8 +5085,8 @@ function turState(T=tur){
 }
 const turEnded=T=>{const S=turState(T);return !!(S.won||S.out)};
 function turNew(c){
-  const C=CUPS[c],skins=turShuf(SKINS.filter(x=>!x.hidden).map(x=>x.id)),names=turShuf(BOTN.slice()).slice(0,7);
-  const anims=ANIMS.filter(a=>!a.hidden).map(a=>a.id),pins=PINS.map(p=>p.id);
+  const C=CUPS[c],skins=turShuf(SKINS.filter(botPick).map(x=>x.id)),names=turShuf(BOTN.slice()).slice(0,7);
+  const anims=ANIMS.filter(botPick).map(a=>a.id),pins=PINS.filter(botOk).map(p=>p.id);
   const bots=turShuf(names.map((n,i)=>({n,s:skins[i%skins.length],x:+(C.x[0]+(C.x[1]-C.x[0])*i/6).toFixed(2),p:c>0&&Math.random()<.5?pick(pins):'std',a:Math.random()<.4?pick(anims):'std'})));
   const me=Math.floor(Math.random()*8),e=[];
   for(let i=0;i<8;i++)e.push(i===me?{me:1}:bots.pop());
@@ -5177,8 +5186,8 @@ function newGame(mode,a,b){
   const line=mode==='duo'?DUO[a].line:mode==='two'?['touch','touch']:['bot','touch'];
   st.ai=!line.some((c,i)=>i%2===0&&c==='touch'); // nobody plays blue on this device: everything faces you
   if(mode==='quick'||mode==='duo'){const q=QUICK[mode==='duo'?b:a];Object.assign(st,{qi:mode==='duo'?b:a,duo:mode==='duo'?a:0,L:aiAt(q.x),oppSkin:'blau',oppAnim:'std',oppPin:'std',oppName:'Computer: '+q.name})}
-  else if(mode==='league'){const o=LEAGUES[a].opp[b];Object.assign(st,{li:a,oi:b,L:aiAt(o.x),oppSkin:o.skin,oppAnim:o.anim,oppPin:o.pin,oppName:o.name})}
-  else if(mode==='cup'){const o=tur.e[turOpp(a,b)];Object.assign(st,{cup:tur.c,cr:a,cm:b,L:aiAt(o.x),oppSkin:o.s,oppAnim:o.a,oppPin:o.p,oppName:o.n})}
+  else if(mode==='league'){const o=LEAGUES[a].opp[b];Object.assign(st,{li:a,oi:b,L:aiAt(o.x),oppSkin:botLook(SK,o.skin,'blau'),oppAnim:botLook(AN,o.anim,'std'),oppPin:botLook(PN,o.pin,'std'),oppName:o.name})}
+  else if(mode==='cup'){const o=tur.e[turOpp(a,b)];Object.assign(st,{cup:tur.c,cr:a,cm:b,L:aiAt(o.x),oppSkin:botLook(SK,o.s,'blau'),oppAnim:botLook(AN,o.a,'std'),oppPin:botLook(PN,o.p,'std'),oppName:o.n})}
   setLineup(line);reset();phase='ready';
   for(const k in screens)screens[k].hidden=true;
   menu.hidden=true;end.hidden=true;pauseBtn.hidden=false;
@@ -5466,7 +5475,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='c8ede91c8340';
+const VERSION='9c3b9d7bc3d9';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
