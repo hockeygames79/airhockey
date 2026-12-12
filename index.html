@@ -441,6 +441,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (max-width:520px){.tabs.t6{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs.t6 button{height:36px}}
 .limh{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin:8px 2px -1px;font-size:14px;color:var(--soft)}
 .limh:first-child{margin-top:0}
+.limbald{grid-column:1/-1;margin:0 2px 4px}
 .limh .ico{width:18px;height:18px;color:var(--gold);flex:none}
 .limh b{color:var(--ink);font-weight:800}
 .limh span{margin-left:auto;font-size:13px;font-weight:700;white-space:nowrap}
@@ -3753,6 +3754,7 @@ const onlineBack=()=>show(ot&&ot.s?'oturnier':'online');
 /* ---------- news ---------- */
 // what to tell you: someone passed you in a ranking or became your friend (from the server), new things in the shop and in the game
 const NEWS_UPD=[
+  {id:'geheim',day:'2026-12-12',t:'Neue Saisons bleiben geheim',x:'Was in einer neuen Saison oder einem neuen Saison-Pass steckt, siehst du erst, wenn sie startet.',go:'shop:lim'},
   {id:'phoenix',day:'2026-12-12',t:'Neuer Pin: Phönix',x:'Wer die Legende mit 6 Sternen besiegt, bekommt den Phönix: stark, schnell und mit Funkenschweif. Frühere Siege gegen die Legende zählen nicht, sie ist jetzt viel stärker. Saison 2 im Pass startet schon am 1. Februar.',go:'liga'},
   {id:'pass1000',day:'2026-12-12',t:'Saison-Pass ab 25. Dezember',x:'Saison 1 läuft vom 25. Dezember bis 31. Januar. Der Pass kostet 1000 Gems und bringt dir bis zu 1220 Gems zurück, dazu 6 Sachen, die es nur im Pass gibt.',go:'shop'},
   {id:'legende6',day:'2026-12-12',t:'Die Legende hat 6 Sterne',x:'Der letzte Gegner der Legenden-Liga ist jetzt noch stärker und der einzige Gegner mit 6 Sternen.',go:'liga'},
@@ -3769,7 +3771,6 @@ const NEWS_UPD=[
   {id:'ligasaison',day:'2026-12-12',t:'Neu: Liga-Saison',x:'Nach der Diamant-Liga spielst du ganze Saisons mit Tabelle, Aufstieg und Abstieg. Du findest sie oben in der Liga.',go:'liga'},
   {id:'zuschauen',day:'2026-12-11',t:'Neu: Zuschauen',x:'Unter „Online spielen“ siehst du laufende Spiele und kannst live zuschauen.',go:'online'},
   {id:'etappe5',day:'2026-12-11',t:'Neu: Training und Turniere',x:'Übe Ziele, Bandentore und Paraden. Hol dir Pokale gegen Bots oder im Online-Turnier mit Freunden.',go:'train'},
-  {id:'saison2',day:'2026-12-11',t:'Vorschau: Saison 2 · Ozean',x:'Ab 1. Februar 2027 im Saison-Pass: Orca, Leuchtqualle, der Tisch Tiefsee, der Pin Hai und zwei neue Titel.',go:'shop:lim'},
   {id:'freigabe',day:'2026-12-11',t:'Neu: Ranglisten-Spiel ab Stufe 5',x:'Ranglisten-Spiele gibt es jetzt ab Stufe 5. Neue Accounts werden vom Besitzer des Spiels freigegeben.',go:'online'},
   {id:'ligen9',day:'2026-12-11',t:'Neu: Meister- und Legenden-Liga',x:'Zwei neue Ligen nach Diamant. Und jeder Endgegner spielt jetzt mit einer eigenen Regel.',go:'liga'},
   {id:'umbenennen',day:'2026-12-11',t:'Neu: Namen ändern',x:'Im Account-Menü kannst du deinen Benutzernamen einmal im Monat ändern. Freunde und Rangliste bleiben.',go:'konto'},
@@ -4276,7 +4277,7 @@ function checkTitles(){
 const meInfo=()=>({t:'ich',skin:save.skin,pin:save.pin,title:curTitle().id,lv:lvOf(save.xp).lv,zu:save.zusch===false?0:1});
 function renderProfil(){
   syncGems();checkTitles();loadRang();
-  const L=lvOf(save.xp),t=curTitle(),S=save.st,list=TITLES.filter(x=>!x.admin||titleOk(x)),have=list.filter(titleOk).length;
+  const L=lvOf(save.xp),t=curTitle(),S=save.st,list=TITLES.filter(x=>(!x.admin||titleOk(x))&&!(x.pass&&PASS_M[x.pass]&&seaState(PASS_M[x.pass])==='soon'&&save.title!==x.id)),have=list.filter(titleOk).length;
   let h=`<section class="league prof" style="--lc:#ffd34d"><div class="pf"><canvas id="pfSkin" aria-hidden="true"></canvas><div><b class="pfn">${esc(acc&&acc.token?acc.name:'Du')}</b><span class="pft">${esc(t.name)}</span></div></div>`+
     `<div class="lvl"><b>Stufe ${L.lv}</b></div><span class="bar"><i style="width:${L.into/L.need*100}%"></i></span><small class="hint">${L.into} von ${L.need} Erfahrung bis Stufe ${L.lv+1}</small>`+
     (()=>{const [N,r]=lvNext();return `<p class="lvrw">${ico('geschenk')}<span><b>Nächste Belohnung bei Stufe ${N}</b><small>${lvRwTxt(r)}</small></span></p>`})()+
@@ -4602,7 +4603,9 @@ function itemState(it,tab){
 }
 const curKind=()=>shopTab==='lim'?(limSel?limSel.kind:'skin'):shopTab,curId=()=>shopTab==='lim'?(limSel?limSel.id:save.skin):shopSel;
 // a normal tab shows limited things only while you can get them, or once they are yours
-function shopList(kind){wkEnsure();wkOffer();const T2=SHOP[kind];return T2.list().filter(it=>!limOf(it)||save[T2.own].includes(it.id)||seaState(limOf(it))==='now')}
+// items of a season that has not started yet stay a surprise: nobody sees them, admins included (only the one in use stays)
+const soonIt=it=>{const S=limOf(it);return !!S&&seaState(S)==='soon'};
+function shopList(kind){wkEnsure();wkOffer();const T2=SHOP[kind];return T2.list().filter(it=>(!limOf(it)||save[T2.own].includes(it.id)||seaState(limOf(it))==='now')&&(!soonIt(it)||it.id===save[T2.cur]))}
 // the "Limitiert" tab: seasons running now first, then the coming ones, then past ones you have something from
 function limGroups(){
   wkEnsure();
@@ -4611,7 +4614,8 @@ function limGroups(){
   const gs=[ADV_SEA,...SEASONS,...PASS_SEASONS.map(S=>PASS_SEA[S.id])].map(S=>({S,st:seaState(S),items:[]}));
   for(const kind of ['skin','pin','puck','table','anim'])for(const it of SHOP[kind].list()){if(it.wk!=null)continue;const S=limOf(it);if(S)gs.find(g=>g.S===S).items.push([kind,it])}
   for(const g of gs)if(g.st==='past')g.items=g.items.filter(([k,it])=>save[SHOP[k].own].includes(it.id));
-  const old=SKINS.filter(x=>x.wk!=null&&x.wk!==ci&&save.skins.includes(x.id));
+  for(const g of gs)if(g.st==='soon')g.items=[];
+  const old=SKINS.filter(x=>x.wk!=null&&x.wk<ci&&save.skins.includes(x.id));
   if(old.length)gs.push({S:{id:'wkalt',name:'Frühere Wochen-Skins',from:'9999',to:'9999',wk:true},st:'past',items:old.map(x=>['skin',x])});
   const rank={now:0,soon:1,past:2};
   return out.concat(gs.filter(g=>g.items.length).sort((a,b)=>rank[a.st]-rank[b.st]||(a.S.from<b.S.from?-1:a.S.from>b.S.from?1:0)));
@@ -4663,7 +4667,9 @@ function renderShop(){
     const groups=limGroups(),flat=groups.flatMap(g=>g.items);
     if(!limSel||!flat.some(([k,x])=>k===limSel.kind&&x.id===limSel.id)){const f2=flat.find(([k,x])=>!save[SHOP[k].own].includes(x.id))||flat[0];limSel=f2?{kind:f2[0],id:f2[1].id}:null}
     $('sGrid').innerHTML=groups.map(g=>`<p class="limh is-${g.st}">${ico(g.S.adv?'kalender':g.S.pass?'pass':g.S.wk?'shop':'stern')}<b>${g.S.name}</b><span>${g.st==='now'?seaLeft(g.S):g.st==='soon'?'ab '+fmtDay(g.S.from):g.S.id==='wkalt'?'':'vorbei'}</span></p>`+
-      g.items.map(([k,x])=>itemBtn(k,x,!!limSel&&k===limSel.kind&&x.id===limSel.id,true)).join('')).join('');
+      g.items.map(([k,x])=>itemBtn(k,x,!!limSel&&k===limSel.kind&&x.id===limSel.id,true)).join('')).join('')+
+      (()=>{const nx=[ADV_SEA,...SEASONS,...PASS_SEASONS].filter(S=>seaState(S)==='soon').map(S=>S.from).sort()[0];
+        return nx?`<p class="limh is-soon">${ico('kalender')}<b>Bald gibt es Neues</b><span>ab ${fmtDay(nx)}</span></p><p class="hint limbald">Was es gibt, bleibt eine Überraschung bis zum Start.</p>`:''})();
     markLimSeen();
     if(!limSel){shopTab='skin';return renderShop()}
     K=limSel.kind;it=SHOP[K].map[limSel.id];
@@ -5460,7 +5466,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='3dc4e21023ed';
+const VERSION='c8ede91c8340';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
