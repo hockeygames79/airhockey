@@ -555,6 +555,7 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
 .fr .adm{font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:8px;margin-left:6px;background:#a8822a;color:#121519;vertical-align:2px}
 .fr .nm small+small{display:block}
 .fr .adm.bad{background:#e5483b;color:#fff}
+.fr .adm.neu{background:#3ecf6e;color:#121519}
 .fr.ban{opacity:.7}
 .fr.wait{border-color:#a8822a}
 .fr .uact{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -1883,9 +1884,10 @@ async function sync(){
     if(!booted){booted=true;checkDaily()}
   }
 }
-async function doAuth(mode,name,pw,pw2){
-  name=name.trim();
+async function doAuth(mode,name,pw,pw2,email){
+  name=name.trim();email=(email||'').trim();
   if(!NAME_RE.test(name))throw new Error('Der Name braucht 3 bis 16 Zeichen: Buchstaben, Zahlen, _ oder -.');
+  if(mode==='new'&&(email.length>100||!/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(email)))throw new Error('Bitte gib eine gültige E-Mail-Adresse ein, zum Beispiel name@beispiel.de.');
   if(pw.length<6)throw new Error('Das Passwort braucht mindestens 6 Zeichen.');
   if(mode==='new'&&pw!==pw2)throw new Error('Die beiden Passwörter sind nicht gleich.');
   const key=await deriveKey(name,pw);
@@ -1897,7 +1899,7 @@ async function doAuth(mode,name,pw,pw2){
   let r;
   const sent=mine?save:defSave();
   try{
-    r=await api(mode==='new'?'register':'login','POST',mode==='new'?{name,key,save:sent}:{name,key});
+    r=await api(mode==='new'?'register':'login','POST',mode==='new'?{name,key,save:sent,email}:{name,key});
     if(mode==='new'&&r.status===202&&r.pending){
       try{localStorage.setItem(WAIT_KEY,JSON.stringify({name:r.name||name,save:sent,at:Date.now()}))}catch(e){}
       throw Object.assign(new Error('Dein Account ist erstellt und wartet jetzt auf Freigabe. Sobald er freigegeben ist, meldest du dich hier mit Namen und Passwort an. Bis dahin kannst du ganz normal weiterspielen.'),{pending:true});
@@ -3315,7 +3317,7 @@ function renderOnline(){
     b.innerHTML=`<div class="srch"><span class="spin" aria-hidden="true"></span><b>Gegner gefunden!</b><span class="vs">${esc(rankOpp.name)}</span><span>${tierTag(rankOpp.pts)} · ${rankOpp.pts} Punkte</span><span class="hint">Gleich geht's los …</span></div><p class="hint" id="oMsg"></p>`;
     return;
   }
-  b.innerHTML=(acc.owner?`<button class="tile own" id="oOwner"><span class="ti" aria-hidden="true">${ico('krone')}</span><span><b>Übersicht</b><small>${ownWait()?`${ownWait()} ${ownWait()===1?'neuer Account wartet':'neue Accounts warten'} auf Freigabe`:'Alle Spieler und Spiele · nur für dich'}</small></span>${ownWait()?'<em></em>':''}</button>`:'')+rankTile()+`<button class="tile main teal" id="oFr"><span class="ti" aria-hidden="true">${ico('freunde')}</span><span><b>Freunde</b><small id="oFrSub">${frSub()}</small></span>${frIn().length||frNew().length?'<em></em>':''}<i aria-hidden="true">${ico('weiter')}</i></button>`+`<button class="tile main green" id="oNew"><span class="ti" aria-hidden="true">${ico('plus')}</span><span><b>Raum erstellen</b><small>Du bekommst einen Code für deine Freunde</small></span><i aria-hidden="true">${ico('weiter')}</i></button><button class="tile main purple" id="oTur"><span class="ti" aria-hidden="true">${ico('turnier')}</span><span><b>${ot&&ot.s?'Zurück zu deinem Turnier':'Online-Turnier'}</b><small>${ot&&ot.s?'Code '+esc(ot.code)+' · '+(ot.s.phase==='lobby'?'Warteraum':ot.s.phase==='run'?'läuft gerade':'vorbei'):'Mit Freunden, 4 oder 8 Plätze, Bots füllen auf'}</small></span><i aria-hidden="true">${ico('weiter')}</i></button>
+  b.innerHTML=(acc.owner?`<button class="tile own" id="oOwner"><span class="ti" aria-hidden="true">${ico('krone')}</span><span><b>Übersicht</b><small>${ownWait()?`${ownWait()} ${ownWait()===1?'neuer Account wartet':'neue Accounts warten'} auf Freigabe`:ownNew()?`${ownNew()} ${ownNew()===1?'neuer Account':'neue Accounts'} in den letzten 7 Tagen`:'Alle Spieler und Spiele · nur für dich'}</small></span>${ownWait()?'<em></em>':''}</button>`:'')+rankTile()+`<button class="tile main teal" id="oFr"><span class="ti" aria-hidden="true">${ico('freunde')}</span><span><b>Freunde</b><small id="oFrSub">${frSub()}</small></span>${frIn().length||frNew().length?'<em></em>':''}<i aria-hidden="true">${ico('weiter')}</i></button>`+`<button class="tile main green" id="oNew"><span class="ti" aria-hidden="true">${ico('plus')}</span><span><b>Raum erstellen</b><small>Du bekommst einen Code für deine Freunde</small></span><i aria-hidden="true">${ico('weiter')}</i></button><button class="tile main purple" id="oTur"><span class="ti" aria-hidden="true">${ico('turnier')}</span><span><b>${ot&&ot.s?'Zurück zu deinem Turnier':'Online-Turnier'}</b><small>${ot&&ot.s?'Code '+esc(ot.code)+' · '+(ot.s.phase==='lobby'?'Warteraum':ot.s.phase==='run'?'läuft gerade':'vorbei'):'Mit Freunden, 4 oder 8 Plätze, Bots füllen auf'}</small></span><i aria-hidden="true">${ico('weiter')}</i></button>
     <p class="lbl">Oder mit einem Code beitreten</p>
     <div class="form join"><input id="oCode" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="CODE" aria-label="Raum-Code"><button class="big" id="oJoin">Beitreten</button></div>
     <p class="hint" id="oMsg"></p>
@@ -3332,6 +3334,7 @@ function ownLoad(force){
     .finally(()=>{own.busy=false;own.at=Date.now();if(!screens.uebers.hidden)renderUebers()});
 }
 setInterval(()=>{if(!document.hidden&&!screens.uebers.hidden)ownLoad(true)},10000);
+const ownNew=()=>own.d?own.d.players.filter(p=>p.created>Date.now()-7*864e5).length:(nw.who===(acc&&acc.name)?nw.srv.filter(n=>n.kind==='neu'&&n.created>Date.now()-7*864e5).length:0);
 const ownWait=()=>own.d?own.d.players.filter(p=>p.status===0).length:(nw.who===(acc&&acc.name)?nw.srv.filter(n=>n.kind==='warten').length:0);
 const dDate=t=>{const d=new Date(t);return `${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`};
 function renderUebers(){
@@ -3390,7 +3393,7 @@ function ownList(){
   if(!L.length)return '<p class="hint">Niemand gefunden.</p>';
   return L.slice(0,300).map(p=>{
     const ban=p.status===2,on=!ban&&p.seen>now-3*60000,live=!ban&&d.games.some(g=>g.names.includes(p.name)),act=p.admin<2&&p.name!==acc.name;
-    return `<div class="fr${ban?' ban':''}"><span class="od${live?' live':on?' on':''}"></span><span class="nm"><b>${esc(p.name)}${p.admin>=2?'<em class="adm">Besitzer</em>':p.admin?'<em class="adm">Admin</em>':''}${ban?'<em class="adm bad">Gesperrt</em>':''}</b>`+
+    return `<div class="fr${ban?' ban':''}"><span class="od${live?' live':on?' on':''}"></span><span class="nm"><b>${esc(p.name)}${p.admin>=2?'<em class="adm">Besitzer</em>':p.admin?'<em class="adm">Admin</em>':''}${ban?'<em class="adm bad">Gesperrt</em>':''}${p.created>now-7*864e5?'<em class="adm neu">Neu</em>':''}</b>`+
       `<small>Stufe ${p.lv} · ${p.gems} ${GEM} · ${p.wins} Siege · ${p.games} Spiele${p.rang!=null?` · ${p.rang} Ranglisten-Punkte`:''}</small>`+
       `<small>dabei seit ${dDate(p.created)} · ${live?'spielt gerade':on?'online':p.seen?agoTxt(p.seen).replace(' online',' aktiv'):'noch nie aktiv'}</small>`+
       (act?`<span class="uact">${ban?`<button class="go" data-own="entsperren" data-n="${esc(p.name)}">Entsperren</button>`:ownBtn('sperren',p.name,'Sperren','Wirklich sperren?')}${p.rang>0?`<button class="go" data-own="punkte" data-n="${esc(p.name)}">Punkte abziehen</button>`:''}</span>`:'')+`</span></div>`;
@@ -3473,6 +3476,7 @@ function newsItems(){
   const now=nowDate().getTime(),out=[];
   if(acc&&nw.who===acc.name)for(const n of nw.srv){
     if(n.kind==='ueberholt'&&RLN[n.list])out.push({at:n.created,ic:'rang',col:'#ffd34d',t:`${n.about} hat dich überholt`,x:`In der Rangliste „${RLN[n.list]}“ ist ${n.about} jetzt vor dir. Hol dir den Platz zurück!`,go:'rang:'+n.list});
+    else if(n.kind==='neu'&&acc.owner)out.push({at:n.created,ic:'konto',col:'#7ee2a8',t:`Neuer Account: ${n.about}`,x:'Hat sich gerade angemeldet. Tippe hier, dann siehst du alle Spieler.',go:'uebers'});
     else if(n.kind==='warten'&&acc.owner)out.push({at:n.created,ic:'konto',col:'#ffd34d',t:`${n.about} möchte mitspielen`,x:'Ein neuer Account wartet auf deine Freigabe. Tippe hier, um ihn freizugeben oder abzulehnen.',go:'uebers'});
     else if(n.kind==='freund')out.push({at:n.created,ic:'freunde',col:'#3ddc84',t:`${n.about} ist jetzt dein Freund`,x:'Ihr könnt euch jetzt gegenseitig zum Spielen einladen.',go:'freunde'});
   }
@@ -4396,7 +4400,7 @@ function renderKonto(){
   syncGems();
   const b=$('kBody');
   // saving in the background draws this screen again: open sections and typed words stay
-  const keep={open:[...b.querySelectorAll('details')].map(d=>d.open),v:['kRenName','kRenPw','kDelPw'].map(id=>$(id)?$(id).value:'')};
+  const keep={open:[...b.querySelectorAll('details')].map(d=>d.open),v:['kRenName','kRenPw','kDelPw'].map(id=>$(id)?$(id).value:''),f:['kName','kMail','kPw','kPw2'].map(id=>$(id)?$(id).value:'')};
   if(acc&&acc.token&&!kAdding){
     b.innerHTML=`<div class="who"><canvas id="kSkin" aria-hidden="true"></canvas><div><b id="kWho"></b>${acc.admin?'<span class="badge">Admin</span>':''}<small id="kSync"></small></div></div>`+
       `<p class="hint">Dein Spielstand wird automatisch gespeichert. Melde dich auf einem anderen Gerät mit demselben Namen und Passwort an, dann hast du dort alles auch.</p>`+
@@ -4423,14 +4427,16 @@ function renderKonto(){
       `<div class="seg two" id="kTabs"><button data-m="login" aria-pressed="${!nw}">Anmelden</button><button data-m="new" aria-pressed="${nw}">Neuer Account</button></div>`+
       `<form id="kForm" class="form" novalidate>`+
       `<label>Benutzername<input id="kName" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16"></label>`+
+      (nw?`<label>E-Mail<input id="kMail" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="100"></label>`:'')+
       `<label>Passwort<input id="kPw" type="password" autocomplete="${nw?'new-password':'current-password'}" maxlength="64"></label>`+
       (nw?`<label>Passwort nochmal<input id="kPw2" type="password" autocomplete="new-password" maxlength="64"></label>`:'')+
       `<p class="err" id="kErr" role="alert"></p><button class="big" type="submit" id="kGo">${nw?'Account erstellen':'Anmelden'}</button></form>`+
-      (nw?`<p class="hint">Name: 3 bis 16 Zeichen (Buchstaben, Zahlen, _ oder -), am besten nicht dein echter Name. Passwort: mindestens 6 Zeichen. Nimm keins, das du schon woanders benutzt, und merk es dir gut: Es kann nicht zurückgesetzt werden. Dein bisheriger Spielstand kommt mit in den Account.</p>`
+      (nw?`<p class="hint">E-Mail: Mit jeder E-Mail-Adresse gibt es nur einen Account. Gespeichert wird nur ein unlesbarer Fingerabdruck davon, niemand kann die Adresse lesen, und du bekommst keine Mails.</p><p class="hint">Name: 3 bis 16 Zeichen (Buchstaben, Zahlen, _ oder -), am besten nicht dein echter Name. Passwort: mindestens 6 Zeichen. Nimm keins, das du schon woanders benutzt, und merk es dir gut: Es kann nicht zurückgesetzt werden. Dein bisheriger Spielstand kommt mit in den Account.</p>`
         :`<p class="hint">Nach dem Anmelden hast du deinen Spielstand auf allen Geräten. Was du auf diesem Gerät schon gespielt hast, kommt dazu.</p>`)+
       (kAdding?`<button class="chip" id="kCancel">Abbrechen</button>`:
         (acc?`<button class="chip" id="kForget">Anderen Account benutzen</button><p class="hint">${esc(acc.name)} bleibt dann in der Liste auf diesem Gerät.</p>`:'')+savedHTML());
     if(acc){$('kOld').textContent=acc.name;if(!kAdding)$('kName').value=acc.name}
+    ['kName','kMail','kPw','kPw2'].forEach((id,i)=>{if($(id)&&keep.f[i])$(id).value=keep.f[i]});
     const w=!nw&&waitPeek();
     if(w){$('kName').value=w;const e=$('kErr');e.textContent=`Dein Account „${w}“ wartet auf Freigabe. Sobald er freigegeben ist, meldest du dich hier mit Namen und Passwort an. Bis dahin kannst du ganz normal weiterspielen.`;e.classList.add('ok')}
   }
@@ -4998,7 +5004,7 @@ $('kBody').addEventListener('submit',async e=>{
   btn.disabled=true;btn.textContent='Einen Moment …';
   try{
     if(f.id==='kForm'){
-      await doAuth(kMode,$('kName').value,$('kPw').value,kMode==='new'?$('kPw2').value:'');kAdding=false;
+      await doAuth(kMode,$('kName').value,$('kPw').value,kMode==='new'?$('kPw2').value:'',kMode==='new'?$('kMail').value:'');kAdding=false;
       toast(`<b>${kMode==='new'?'Account erstellt':'Angemeldet'}</b><span>Hallo ${acc.name}! Dein Spielstand ist jetzt auf allen Geräten.</span>`,'buy');
       checkAch();show('home');
     }else if(f.id==='kRen'){
@@ -5082,7 +5088,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='d8f0a0378adf';
+const VERSION='1b4f4c883cc7';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
