@@ -47,6 +47,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .big:active{transform:translateY(1px)}
 .alt{background:#2c333d;color:var(--ink)}
 .lbl{font-size:14px;color:var(--soft);margin:4px 0 -4px}
+.lbl.wql{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:10px}
+.lbl.wql span{font-size:12.5px}
+.ach.wqb{border-style:dashed}
+.ach.wqb.got{border-style:solid}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .seg button{height:44px;border-radius:12px;border:1px solid var(--line);background:#252b33;font-weight:700}
 .seg button[aria-pressed=true]{background:var(--ink);color:#121519;border-color:var(--ink)}
@@ -665,7 +669,7 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
       <button class="tile main" id="goAdv" hidden><span class="ti" aria-hidden="true" data-ic="kalender"></span><span><b>Adventskalender</b><small id="advSub"></small></span><em id="advDot" hidden></em><i aria-hidden="true" data-ic="weiter"></i></button>
       <nav class="dock" aria-label="Mehr">
         <button id="goShop"><span aria-hidden="true" data-ic="shop"></span>Shop<small id="shopSub"></small><em id="shopDot" hidden></em></button>
-        <button id="goAufg"><span aria-hidden="true" data-ic="geschenk"></span>Täglich<small id="aufgSub"></small><em id="aufgDot" hidden></em></button>
+        <button id="goAufg"><span aria-hidden="true" data-ic="geschenk"></span>Aufgaben<small id="aufgSub"></small><em id="aufgDot" hidden></em></button>
         <button id="goErf"><span aria-hidden="true" data-ic="medaille"></span>Erfolge<small id="erfSub"></small></button>
         <button id="goRang"><span aria-hidden="true" data-ic="rang"></span>Rangliste<small></small></button>
         <button id="goAdv2" hidden><span aria-hidden="true" data-ic="kalender"></span>Advent<small id="advSub2"></small><em id="advDot2" hidden></em></button>
@@ -802,7 +806,7 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
 </div>
 <div class="screen" id="aufg" hidden>
   <div class="panel" role="dialog" aria-labelledby="aht">
-    <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="aht">Täglich</h2><span class="gems" data-gems></span></header>
+    <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="aht">Aufgaben</h2><span class="gems" data-gems></span></header>
     <div class="scroll" id="aufgList"></div>
   </div>
 </div>
@@ -1716,6 +1720,27 @@ const QUESTS=[
   {id:'spiele3',ev:'games',goal:3,gems:10,text:'Spiel 3 Spiele zu Ende'},
 ];
 const QM=Object.fromEntries(QUESTS.map(q=>[q.id,q]));
+// weekly quests: three per week, new every Monday, the same on every device (picked from the week's number)
+const WQUESTS=[
+  {id:'wtore',ev:'goal',goal:40,gems:40,text:'Schieß 40 Tore gegen den Computer'},
+  {id:'wsieg',ev:'win',goal:12,gems:50,text:'Gewinn 12 Spiele gegen den Computer'},
+  {id:'wliga',ev:'league',goal:5,gems:50,text:'Gewinn 5 Liga-Spiele'},
+  {id:'wnull',ev:'shut',goal:3,gems:60,text:'Gewinn 3 Spiele zu null'},
+  {id:'wbande',ev:'bank',goal:10,gems:50,text:'Triff 10-mal über die Bande ins Tor'},
+  {id:'wpower',ev:'power',goal:25,gems:40,text:'Sammle 25 Power-ups im Party-Modus'},
+  {id:'wschwer',ev:'hard',goal:3,gems:60,text:'Gewinn 3-mal auf „Schwer“ oder ab der Gold-Liga'},
+  {id:'wspiele',ev:'games',goal:15,gems:40,text:'Spiel 15 Spiele zu Ende'},
+  {id:'wturnier',ev:'cup',goal:2,gems:50,text:'Spiel 2 Turniere gegen Bots bis zum Ende'},
+  {id:'wtrain',ev:'train',goal:5,gems:40,text:'Spiel 5 Übungen im Training'},
+  {id:'wschuss',ev:'fast',goal:5,gems:50,text:'Schieß 5 Tore mit mindestens 55 km/h'},
+  {id:'wzeit',ev:'timed',goal:4,gems:40,text:'Spiel 4 Spiele auf Zeit zu Ende'},
+];
+const WQM=Object.fromEntries(WQUESTS.map(q=>[q.id,q])),WQ_BONUS=50;
+function pickWeek(w){
+  const R=srand((mix32(w+4711)>>>0)%2147483646+1),pool=WQUESTS.map(q=>[R(),q]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),out=[],evs=new Set();
+  for(const q of pool)if(out.length<3&&!evs.has(q.ev)){out.push(q.id);evs.add(q.ev)}
+  return out;
+}
 const DAILY=[5,10,15,20,25,30,50],dailyGems=n=>DAILY[Math.min(Math.max(n,1),7)-1];
 const DAY_RE=/^\d{4}-\d\d-\d\d$/;
 const dayStr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -1732,7 +1757,7 @@ const rewardHTML=a=>[a.gems&&`+${a.gems} ${GEM}`,a.skin&&`Skin „${SK[a.skin].n
 function defSave(){return{v:1,gems:0,skins:['rot'],skin:'rot',anims:['std'],anim:'std',pins:['std'],pin:'std',pucks:['std'],puck:'std',tables:['std'],table:'std',
   open:LEAGUES.map((_,i)=>i===0),beat:{},ach:{},
   st:{goals:0,wins:0,games:0,two:0,shut:0,comeback:0,schwer:0,buys:0,top:0,golden:0,bank:0,power:0,quests:0,days:0,train:0,tur:0,cup0:0,cup1:0,cup2:0,otur:0,saiWin:0,saiUp:0},
-  daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[]},sai:{n:0,d:1,r:[],seed:0,hist:[],top:1},xp:0,titles:[],title:'neuling',
+  daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},wq:{w:-99,ids:[],p:[0,0,0],done:[false,false,false],bonus:false},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[]},sai:{n:0,d:1,r:[],seed:0,hist:[],top:1},xp:0,titles:[],title:'neuling',
   target:7,time:0,opp:1,n:1,duo:0,dlv:1,party:false,sound:true,replay:true,speed:true,rank:true,zusch:true,trb:{ziel:0,bande:0,torwart:0},nws:0}}
 const SHOP_KEYS=['skin','pin','puck','table','anim'];
 function fix(d){
@@ -1783,6 +1808,11 @@ function fix(d){
   if(q&&typeof q==='object'&&DAY_RE.test(q.day)&&Array.isArray(q.ids)&&q.ids.length===3&&q.ids.every(id=>QM[id])){
     const p=Array.isArray(q.p)?q.p:[],dn=Array.isArray(q.done)?q.done:[];
     s2.quests={day:q.day,ids:q.ids.slice(),p:q.ids.map((id,i)=>clamp(Math.floor(+p[i]||0),0,QM[id].goal)),done:q.ids.map((_,i)=>dn[i]===true)};
+  }
+  const wq=d.wq;
+  if(wq&&typeof wq==='object'&&Number.isInteger(wq.w)&&Array.isArray(wq.ids)&&wq.ids.length===3&&wq.ids.every(id=>WQM[id])){
+    const p=Array.isArray(wq.p)?wq.p:[],dn=Array.isArray(wq.done)?wq.done:[];
+    s2.wq={w:wq.w,ids:wq.ids.slice(),p:wq.ids.map((id,i)=>clamp(Math.floor(+p[i]||0),0,WQM[id].goal)),done:wq.ids.map((_,i)=>dn[i]===true),bonus:wq.bonus===true};
   }
   return s2;
 }
@@ -1868,6 +1898,10 @@ function merge(srv,loc,bas){
   const sq=srv.quests,lq=loc.quests;
   if(lq.day&&lq.day===sq.day&&lq.ids.join()===sq.ids.join())m.quests={...sq,p:sq.p.map((v,i)=>Math.max(v,lq.p[i])),done:sq.done.map((v,i)=>v||lq.done[i])};
   else if(lq.day>sq.day)m.quests=lq;
+  // weekly quests: the newer week wins; in the same week both devices' progress counts
+  const sw=m.wq,lw=loc.wq||sw;
+  if(lw.w===sw.w&&lw.ids.join()===sw.ids.join())m.wq={...sw,p:sw.p.map((v,i)=>Math.max(v,lw.p[i])),done:sw.done.map((v,i)=>v||lw.done[i]),bonus:sw.bonus||lw.bonus};
+  else if(lw.w>sw.w)m.wq=lw;
   // advent calendar: doors opened on either device stay open
   const sa=srv.adv,la=loc.adv;m.adv=la.y>sa.y?la:sa.y>la.y?sa:{y:sa.y,d:[...sa.d,...la.d]};
   // weekly offer: the newer week wins
@@ -3506,6 +3540,7 @@ const onlineBack=()=>show(ot&&ot.s?'oturnier':'online');
 /* ---------- news ---------- */
 // what to tell you: someone passed you in a ranking or became your friend (from the server), new things in the shop and in the game
 const NEWS_UPD=[
+  {id:'wochenaufgaben',day:'2026-12-12',t:'Neu: Wochenaufgaben',x:'Jede Woche gibt es drei größere Aufgaben mit mehr Gems. Schaffst du alle drei, gibt es noch einen Bonus. Du findest sie unter „Aufgaben“.',go:'aufg'},
   {id:'ligapokal',day:'2026-12-12',t:'Neu: Liga-Belohnungen',x:'Für jede geschaffte Liga gibt es jetzt einen eigenen Arena-Tisch und einen Champion-Titel. Schau in die Liga.',go:'liga'},
   {id:'ligasaison',day:'2026-12-12',t:'Neu: Liga-Saison',x:'Nach der Diamant-Liga spielst du ganze Saisons mit Tabelle, Aufstieg und Abstieg. Du findest sie oben in der Liga.',go:'liga'},
   {id:'zuschauen',day:'2026-12-11',t:'Neu: Zuschauen',x:'Unter „Online spielen“ siehst du laufende Spiele und kannst live zuschauen.',go:'online'},
@@ -3844,7 +3879,15 @@ function quest(ev,n=1){
     q.p[i]=Math.min(Q.goal,q.p[i]+n);
     if(q.p[i]>=Q.goal){q.done[i]=true;save.gems+=Q.gems;save.st.quests++;toast(`<b>Aufgabe geschafft!</b><span>${Q.text} · +${Q.gems} ${GEM}</span>`,'ach');gain(30)}
   });
+  ensureWeek();const w=save.wq;
+  w.ids.forEach((id,i)=>{
+    const Q=WQM[id];if(Q.ev!==ev||w.done[i])return;
+    w.p[i]=Math.min(Q.goal,w.p[i]+n);
+    if(w.p[i]>=Q.goal){w.done[i]=true;save.gems+=Q.gems;toast(`<b>Wochenaufgabe geschafft!</b><span>${Q.text} · +${Q.gems} ${GEM}</span>`,'ach');gain(80)}
+  });
+  if(!w.bonus&&w.done.every(Boolean)){w.bonus=true;save.gems+=WQ_BONUS;toast(`<b>Alle Wochenaufgaben geschafft!</b><span>Bonus: +${WQ_BONUS} ${GEM}</span>`,'ach');gain(50)}
 }
+function ensureWeek(){const w=wkCur();if(save.wq.w!==w)save.wq={w,ids:pickWeek(w),p:[0,0,0],done:[false,false,false],bonus:false}}
 const dailyNext=()=>save.daily.day===yesterday()?save.daily.n+1:1;
 function daysHTML(cur,claimed){
   const pos=(cur-1)%7,first=cur-pos;let h='';
@@ -4078,7 +4121,8 @@ function renderHome(){
   $('playSub').textContent=[save.n===2?'2 gegen 2: '+DUO[save.duo].short:QOPP[save.opp].name,endName(),save.party?'Party':''].filter(Boolean).join(' · ');
   ensureQuests();
   const qd=save.quests.done.filter(Boolean).length,gift=save.daily.day!==today();
-  $('aufgSub').textContent=gift?'Belohnung!':`${qd}/3`;$('aufgDot').hidden=!gift;
+  ensureWeek();const wd=save.wq.done.filter(Boolean).length;
+  $('aufgSub').textContent=gift?'Belohnung!':qd<3?`Heute ${qd}/3`:`Woche ${wd}/3`;$('aufgDot').hidden=!gift;
   advHome();passHome();
   if(!acc||!acc.token||fr.who!==acc.name){fr={list:[],inv:[],at:0,err:''};frShow()}
   if(Date.now()-fr.at>15000)frPoll();
@@ -4509,12 +4553,18 @@ function renderAufg(){
   let h=`<section class="league" style="--lc:#ffd34d"><div class="lh"><b>Tägliche Belohnung</b><span>${claimed?ico('haken')+' heute abgeholt':`Tag ${n}`}</span></div>`+
     `<div class="days">${daysHTML(n,claimed)}</div>`+
     (claimed?'<p class="hint">Komm morgen wieder, dann gibt es noch mehr.</p>':`<button class="buyL" id="dClaim">Abholen: +${dailyGems(n)} ${GEM}</button>`)+'</section>';
-  h+='<p class="lbl">Heutige Aufgaben:</p>';
-  h+=q.ids.map((id,i)=>{const Q=QM[id],got=q.done[i];
-    return `<div class="ach${got?' got':''}"><span class="ic" aria-hidden="true">${ico(got?'haken':'stern')}</span><span class="tx"><b>${Q.text}</b>`+
+  const row=(Q,pv,got,ic)=>`<div class="ach${got?' got':''}"><span class="ic" aria-hidden="true">${ico(got?'haken':ic)}</span><span class="tx"><b>${Q.text}</b>`+
       `<span class="rw">${got?'Geschafft':'Belohnung'}: +${Q.gems} ${GEM}</span>`+
-      (!got&&Q.goal>1?`<span class="bar"><i style="width:${q.p[i]/Q.goal*100}%"></i></span><small>${q.p[i]} von ${Q.goal}</small>`:'')+'</span></div>'}).join('');
+      (!got&&Q.goal>1?`<span class="bar"><i style="width:${pv/Q.goal*100}%"></i></span><small>${pv} von ${Q.goal}</small>`:'')+'</span></div>';
+  h+='<p class="lbl">Heutige Aufgaben:</p>';
+  h+=q.ids.map((id,i)=>row(QM[id],q.p[i],q.done[i],'stern')).join('');
   h+='<p class="hint">Jeden Tag um Mitternacht gibt es drei neue Aufgaben.</p>';
+  ensureWeek();const w=save.wq,wd=w.done.filter(Boolean).length,rem=(weekMon(w.w+1)-nowDate())/864e5;
+  h+=`<p class="lbl wql">Wochenaufgaben<span>${rem<=1?'enden heute um Mitternacht':`noch ${Math.ceil(rem)} Tage`}</span></p>`;
+  h+=w.ids.map((id,i)=>row(WQM[id],w.p[i],w.done[i],'kalender')).join('');
+  h+=`<div class="ach wqb${w.bonus?' got':''}"><span class="ic" aria-hidden="true">${ico(w.bonus?'haken':'geschenk')}</span><span class="tx"><b>Alle drei Wochenaufgaben schaffen</b>`+
+    `<span class="rw">${w.bonus?'Bekommen':'Bonus'}: +${WQ_BONUS} ${GEM}</span>${w.bonus?'':`<span class="bar"><i style="width:${wd/3*100}%"></i></span><small>${wd} von 3</small>`}</span></div>`;
+  h+='<p class="hint">Jeden Montag gibt es drei neue Wochenaufgaben.</p>';
   $('aufgList').innerHTML=h;
 }
 const OPTS=[['sound','Ton','Geräusche bei Treffern und Toren'],['replay','Zeitlupe nach Toren','Zeigt jedes Tor noch einmal langsam. Tippen überspringt sie.'],
@@ -4691,7 +4741,7 @@ function trainOver(){
   phase='over';for(const p of pucks){p.on=false;p.vx=p.vy=0}
   const id=tr.id,best=save.trb[id]||0,rec=tr.pts>best;
   if(rec)save.trb[id]=tr.pts;
-  save.st.train++;
+  save.st.train++;quest('train');
   const gx=gain(10+Math.min(20,tr.pts));
   store();checkAch();
   $('reward').innerHTML=`${tr.pts} ${TRM[id].unit}`+(rec?' · Neuer Rekord!':` · Rekord: ${best}`);$('reward').hidden=false;
@@ -4800,9 +4850,9 @@ function turDone(k,html){
   const r=st.cr,m=st.cm,meA=turSide(r,m,0)===tur.me,won=k===1,C=CUPS[tur.c];
   tur.res[r][m]={w:won===meA?0:1,s:meA?[st.score[1],st.score[0]]:[st.score[0],st.score[1]]};
   turSim(won&&r<2?r:2);
-  if(won&&r===2){save.gems+=C.prize;save.st['cup'+tur.c]++;save.st.tur++;html+=` · Pokal gewonnen! +${C.prize} ${GEM}`;snd('ach')}
+  if(won&&r===2){save.gems+=C.prize;save.st['cup'+tur.c]++;save.st.tur++;quest('cup');html+=` · Pokal gewonnen! +${C.prize} ${GEM}`;snd('ach')}
   else if(!won){
-    save.st.tur++;
+    save.st.tur++;quest('cup');
     if(r===2){const g=Math.round(C.prize/3);save.gems+=g;html=`Finale verloren · Zweiter Platz: +${g} ${GEM}`}
     else html=`Ausgeschieden im ${ROUNDS[r]}`;
   }else html+=` · Weiter ins ${ROUNDS[r+1]}`;
@@ -5150,7 +5200,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='70510f4bb94a';
+const VERSION='5b2692f13e6d';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
