@@ -1226,7 +1226,7 @@ const PINS=[
   {id:'rakete',name:'Rakete',price:250,r:31,pow:1.35,spd:1.2,g:2,k:5,t:4,desc:'Harte Schüsse mit Feuerschweif.'},
   {id:'magnet',name:'Magnet',price:300,r:34,pow:1.05,spd:1,mag:1,g:3,k:3,t:3,desc:'Zieht langsame Pucks in deiner Hälfte an.'},
   {id:'titan',name:'Titan',ach:'gold',r:40,pow:1.3,spd:1.1,g:4,k:5,t:4,desc:'Groß, stark und schnell.'},
-  {id:'phoenix',name:'Phönix',ach:'legendenliga',r:35,pow:1.35,spd:1.25,glut:1,g:4,k:5,t:5,desc:'Nur für alle, die die Legende besiegt haben: stark, schnell und mit einem Funkenschweif aus Gold und Pink.'},
+  {id:'phoenix',name:'Phönix',ach:'legende6',r:35,pow:1.35,spd:1.25,glut:1,g:4,k:5,t:5,desc:'Nur für alle, die die Legende besiegt haben: stark, schnell und mit einem Funkenschweif aus Gold und Pink.'},
   {id:'hai',name:'Hai',pass:'s2',lvl:20,r:30,pow:1.25,spd:1.3,wet:1,g:2,k:4,t:5,desc:'Klein und sehr schnell, schießt hart und zieht einen Wasserschweif.'},
 ];
 const PN=Object.fromEntries(PINS.map(x=>[x.id,x]));
@@ -1729,7 +1729,8 @@ const ACH=[
   {id:'gold',name:'Gold-Meister',desc:'Besieg alle Gegner der Gold-Liga.',goal:4,val:()=>beaten(2),anim:'supernova',pin:'titan',table:'arena2'},
   {id:'diamant',name:'Diamant-Meister',desc:'Besieg alle Gegner der Diamant-Liga.',goal:4,val:()=>beaten(3),skin:'diamant',anim:'loch',table:'arena3'},
   {id:'meisterliga',name:'Meister-Bezwinger',desc:'Besieg alle Gegner der Meister-Liga.',goal:4,val:()=>beaten(4),gems:150,skin:'meisterstern',table:'arena4'},
-  {id:'legendenliga',name:'Legenden-Bezwinger',desc:'Besieg alle Gegner der Legenden-Liga.',goal:4,val:()=>beaten(5),gems:250,skin:'lgd',table:'arena5',pin:'phoenix'},
+  {id:'legendenliga',name:'Legenden-Bezwinger',desc:'Besieg alle Gegner der Legenden-Liga.',goal:4,val:()=>beaten(5),gems:250,skin:'lgd',table:'arena5'},
+  {id:'legende6',name:'Legendär',desc:'Besieg die Legende mit 6 Sternen.',goal:1,val:()=>save.leg6?1:0,pin:'phoenix'},
   {id:'golden',name:'Golden Goal',desc:'Gewinn ein Spiel auf Zeit mit einem Golden Goal.',goal:1,val:()=>save.st.golden,table:'gold'},
   {id:'kanone',name:'Kanone',desc:'Schieß ein Tor mit mindestens 80 km/h.',goal:80,val:()=>save.st.top,puck:'kristall'},
   {id:'bande',name:'Bandenkünstler',desc:'Triff 10-mal über die Bande ins Tor.',goal:10,val:()=>save.st.bank,gems:40},
@@ -1844,7 +1845,7 @@ const rewardHTML=a=>[a.gems&&`+${a.gems} ${GEM}`,a.skin&&`Skin „${SK[a.skin].n
 function defSave(){return{v:1,gems:0,skins:['rot'],skin:'rot',anims:['std'],anim:'std',pins:['std'],pin:'std',pucks:['std'],puck:'std',tables:['std'],table:'std',
   open:LEAGUES.map((_,i)=>i===0),beat:{},ach:{},
   st:{goals:0,wins:0,games:0,two:0,shut:0,comeback:0,schwer:0,buys:0,top:0,golden:0,bank:0,power:0,quests:0,days:0,train:0,tur:0,cup0:0,cup1:0,cup2:0,otur:0,saiWin:0,saiUp:0},
-  daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},wq:{w:-99,ids:[],p:[0,0,0],done:[false,false,false],bonus:false},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[],b:0},sai:{n:0,d:1,r:[],seed:0,hist:[],top:1},xp:0,lvr:0,titles:[],title:'neuling',
+  daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},wq:{w:-99,ids:[],p:[0,0,0],done:[false,false,false],bonus:false},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[],b:0},leg6:0,sai:{n:0,d:1,r:[],seed:0,hist:[],top:1},xp:0,lvr:0,titles:[],title:'neuling',
   target:7,time:0,opp:1,n:1,duo:0,dlv:1,party:false,rparty:false,sound:true,replay:true,speed:true,rank:true,zusch:true,trb:{ziel:0,bande:0,torwart:0},nws:0}}
 const SHOP_KEYS=['skin','pin','puck','table','anim'];
 function fix(d){
@@ -1855,6 +1856,8 @@ function fix(d){
   if(Array.isArray(d.anims))s2.anims=[...new Set(['std',...d.anims.filter(id=>AN[id])])];
   if(s2.anims.includes(d.anim))s2.anim=d.anim;
   if(Array.isArray(d.pins))s2.pins=[...new Set(['std',...d.pins.filter(id=>PN[id])])];
+  // the Phönix only with a win against the 6-star Legende
+  s2.leg6=d.leg6?1:0;if(!s2.leg6)s2.pins=s2.pins.filter(id=>id!=='phoenix');
   if(s2.pins.includes(d.pin))s2.pin=d.pin;
   if(Array.isArray(d.pucks))s2.pucks=[...new Set(['std',...d.pucks.filter(id=>PK[id])])];
   if(s2.pucks.includes(d.puck))s2.puck=d.puck;
@@ -1975,6 +1978,7 @@ function merge(srv,loc,bas){
   m.gems=add(srv.gems,loc.gems,bas.gems);
   for(const k in m.st)m.st[k]=k==='top'?Math.max(srv.st.top,loc.st.top):add(srv.st[k],loc.st[k],bas.st[k]);
   for(const k of ['skins','anims','pins','pucks','tables','titles'])m[k]=[...new Set([...srv[k],...loc[k]])];
+  m.leg6=srv.leg6||loc.leg6?1:0;if(m.leg6&&(srv.pins.includes('phoenix')||loc.pins.includes('phoenix'))&&!m.pins.includes('phoenix'))m.pins.push('phoenix');
   m.xp=add(srv.xp,loc.xp,bas.xp);m.lvr=Math.max(+srv.lvr||0,+loc.lvr||0);
   // level rewards both devices handed out on their own count only once
   {let g=0;for(let L=(Math.floor((+bas.lvr||0)/5)+1)*5;L<=Math.min(+srv.lvr||0,+loc.lvr||0);L+=5)g+=lvRw(L).gems;m.gems=Math.max(0,m.gems-g)}
@@ -2017,6 +2021,7 @@ function adminFix(){
   let ch=false;
   for(const [list,key] of [[SKINS,'skins'],[ANIMS,'anims'],[PINS,'pins'],[PUCKS,'pucks'],[TABLES,'tables']])for(const it of list)if(!it.hidden&&!save[key].includes(it.id)){save[key].push(it.id);ch=true}
   if(save.open.some(v=>!v)){save.open=save.open.map(()=>true);ch=true}
+  if(!save.leg6){save.leg6=1;if(!save.pins.includes('phoenix'))save.pins.push('phoenix');ch=true}
   for(const t of TITLES)if(t.pass&&!save.titles.includes(t.id)){save.titles.push(t.id);ch=true}
   return ch;
 }
@@ -3748,7 +3753,7 @@ const onlineBack=()=>show(ot&&ot.s?'oturnier':'online');
 /* ---------- news ---------- */
 // what to tell you: someone passed you in a ranking or became your friend (from the server), new things in the shop and in the game
 const NEWS_UPD=[
-  {id:'phoenix',day:'2026-12-12',t:'Neuer Pin: Phönix',x:'Wer die Legende mit 6 Sternen besiegt, bekommt den Phönix: stark, schnell und mit Funkenschweif. Saison 2 im Pass startet schon am 1. Februar.',go:'liga'},
+  {id:'phoenix',day:'2026-12-12',t:'Neuer Pin: Phönix',x:'Wer die Legende mit 6 Sternen besiegt, bekommt den Phönix: stark, schnell und mit Funkenschweif. Frühere Siege gegen die Legende zählen nicht, sie ist jetzt viel stärker. Saison 2 im Pass startet schon am 1. Februar.',go:'liga'},
   {id:'pass1000',day:'2026-12-12',t:'Saison-Pass ab 25. Dezember',x:'Saison 1 läuft vom 25. Dezember bis 31. Januar. Der Pass kostet 1000 Gems und bringt dir bis zu 1220 Gems zurück, dazu 6 Sachen, die es nur im Pass gibt.',go:'shop'},
   {id:'legende6',day:'2026-12-12',t:'Die Legende hat 6 Sterne',x:'Der letzte Gegner der Legenden-Liga ist jetzt noch stärker und der einzige Gegner mit 6 Sternen.',go:'liga'},
   {id:'ligaleichter3',day:'2026-12-12',t:'Neue Stärke in der Liga',x:'Diamant- und Meister-Liga sind jetzt leichter, die Endgegner jeder Liga dafür etwas stärker. Die Legenden-Liga ist die schwerste: Alle vier Gegner haben 5 Sterne.',go:'liga'},
@@ -4423,7 +4428,7 @@ function renderLiga(){
   });
   h+='</div>';
   const ra=ACHM[LIGA_ACH[li]],got=!!save.ach[ra.id];
-  h+=`<div class="lrw${got?' got':''}"><canvas data-table="arena${li}"></canvas><span><b>${ico('medaille')}Liga-Belohnung</b><small>${rewardHTML(ra)} + Titel „${TM[LIGA_TTL[li]].name}“</small></span><em>${got?ico('haken')+'Geholt':open?`${n} von 4`:ico('schloss')}</em></div>`;
+  h+=`<div class="lrw${got?' got':''}"><canvas data-table="arena${li}"></canvas><span><b>${ico('medaille')}Liga-Belohnung</b><small>${rewardHTML(ra)} + Titel „${TM[LIGA_TTL[li]].name}“${li===5?` · Sieg gegen die Legende: Pin „${PN.phoenix.name}“${save.leg6?' '+ico('haken'):''}`:''}</small></span><em>${got?ico('haken')+'Geholt':open?`${n} von 4`:ico('schloss')}</em></div>`;
   h+='</section>';
   $('ligaList').innerHTML=h;
   $('ligaList').querySelectorAll('canvas[data-skin]').forEach(el=>paintMallet(el,el.dataset.skin,56));
@@ -5194,6 +5199,7 @@ function finish(k){
       else if(st.mode!=='league'){g=QUICK[st.qi].gems;if(st.qi===2)save.st.schwer++}
       else if(st.sai)g=LEAGUES[st.li].win;
       else{const o=LEAGUES[st.li].opp[st.oi];g=LEAGUES[st.li].win;if(!save.beat[o.id]){first=true;g*=2;save.beat[o.id]=true}}
+      if(st.mode==='league'&&LEAGUES[st.li].opp[st.oi].st===6)save.leg6=1; // beat the Legende: the Phönix pin
       save.gems+=g;html=`+${g} ${GEM}${first?' · Erster Sieg: doppelt!':''}`;
     }else html='Diesmal keine Gems – versuch es nochmal!';
   }
@@ -5454,7 +5460,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='20b827dd8303';
+const VERSION='3dc4e21023ed';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
