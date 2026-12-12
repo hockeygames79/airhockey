@@ -492,6 +492,7 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
 .srch b{font-size:20px}
 .srch .vs{font-size:22px;font-weight:800}
 #rangGain{background:linear-gradient(180deg,#3a2f63,#241c45);color:#fff}
+#rangGain.note{max-width:min(300px,84vw);border-radius:16px;font-size:13px;font-weight:700;text-align:center;justify-content:center;line-height:1.3}
 @media (prefers-reduced-motion:reduce){.srch .spin{animation:none}}
 /* friends */
 .tile.main.teal{background:linear-gradient(180deg,#2bb3a3,#17877b);color:#fff}
@@ -2273,6 +2274,7 @@ function physics(h){
         const out=puck.vx*nx+puck.vy*ny;if(out<350){puck.vx+=(350-out)*nx;puck.vy+=(350-out)*ny}
         puck.last=m.k;puck.lm=m.i;puck.bank=false;usePw('schild','m'+m.i);shieldBreak(m);snd('block',600);
         if(st.mode==='net'&&net&&net.game&&net.game.auth&&!net.game.watch)netEvent({pwUse:netI(m.i)});
+        else if(st.mode!=='net')soloEv({pwUse:m.i});
       }
     }
   }
@@ -2339,6 +2341,7 @@ function goal(k,n){
   st.score[k]+=n;st.shown=st.score[0]+st.score[1];scorer=k;flash[1-k]=1;
   if(n>1){st.pmsg={text:'Doppel-Tor! +2',k:-1,t:2.2,col:PW.x2.col};burst(fx,W/2,k===1?40:H-40,1,40,{cols:['#ffd34d','#ffffff','#e0a414'],shape:'star',v:[200,600],s:[4,8],l:[.6,1.1],spread:Math.PI})}
   const kmh=Math.round(puck.topV*KMH),bank=puck.bank&&puck.last===k;st.kmh=kmh;
+  if(st.mode!=='net')soloEv({goal:k,kmh,sc:[...st.score],x2:n>1?1:0});
   for(const p of pucks){p.on=false;p.vx=p.vy=0}
   pucks.length=1;puck=pucks[0];
   snd('goal');
@@ -2366,6 +2369,7 @@ function clockStep(dt){
   if(st.clock>0)return;
   st.clock=0;
   if(st.mode==='net'){if(!netHost())return;if(st.score[0]===st.score[1])netEvent({golden:1});else netEvent({over:[st.score[netK(0)],st.score[netK(1)]]})}
+  if(st.mode!=='net')soloEv(st.score[0]===st.score[1]?{golden:1}:{over:[...st.score]});
   if(st.score[0]===st.score[1]){st.golden=true;st.pmsg={text:'Golden Goal: Das nächste Tor gewinnt!',k:-1,t:2.4,col:'#b8860b'};snd('ach');return}
   const k=st.score[1]>st.score[0]?1:0;
   scorer=k;for(const p of pucks)p.on=false;pucks.length=1;puck=pucks[0];
@@ -2403,7 +2407,7 @@ function powerStep(dt){
     if((it.t-=dt)<=0)st.item=null;
     else if(!on||(net.game.auth&&!net.game.watch))for(const p of pucks)if(p.on&&Math.hypot(p.x-it.x,p.y-it.y)<RP+22){st.item=null;collect(it,p);break}
   }else if((st.itemT-=dt)<=0){
-    if(!on){spawnItem();st.itemT=rnd(5,8)}
+    if(!on){spawnItem();st.itemT=rnd(5,8);if(st.item)soloEv({it:[st.item.type,Math.round(st.item.x),Math.round(st.item.y)]})}
     else if(netHost()&&!net.game.watch){spawnItem();st.itemT=rnd(5,8);if(st.item)netEvent({it:[st.item.type,Math.round(cvX(st.item.x)),Math.round(cvY(st.item.y))]})}
     else st.itemT=1e9;
   }
@@ -2423,6 +2427,7 @@ function collect(it,p){
   givePw(it,k,mi,p);
   // online: the others get the same power-up
   if(st.mode==='net'&&net&&net.game&&!net.game.watch)netEvent({pw:[it.type,netK(k),mi<0?-1:netI(mi),Math.round(cvX(it.x)),Math.round(cvY(it.y))]});
+  else if(st.mode!=='net')soloEv({pw:[it.type,k,mi,Math.round(it.x),Math.round(it.y)]});
 }
 function givePw(it,k,mi,p){
   const o=1-k,P2=PW[it.type];
@@ -2646,6 +2651,7 @@ function step(dt){
   if(st.mode==='train')trainStep(dt);
   if(phase==='play')recFrame();
   if(st.mode==='net')netTick(dt);
+  else if(solo)soloTick(dt);
   if(phase==='count'&&(st.cd-=dt)<=0)serve();
   if(phase==='goal'&&(msgT-=dt)<=0){if(st.rep)phase='replay';else serve()}
   else if(phase==='replay'&&(st.rep.t+=dt*REPSPEED*60)>=st.rep.f.length+14)serve();
@@ -3247,9 +3253,9 @@ const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>CODE_ABC[b%CODE_ABC.length]).join('');
 function netSend(o){if(net&&net.ws.readyState===1)try{net.ws.send(typeof o==='string'?o:JSON.stringify(o))}catch(e){}}
 function netOpen(code,neu,tries,watch){
-  netClose();
+  netClose();soloStop();
   let ws;
-  try{ws=new WebSocket(API.replace(/^http/,'ws')+'raum/'+code+(neu?'?neu=1':watch?'?zuschauen=1':''),['airhockey',acc.token])}catch(e){oMsg('Keine Verbindung zum Server.');return}
+  try{ws=new WebSocket(API.replace(/^http/,'ws')+(/^S[A-Z2-9]{5}$/.test(code)?'solo/':'raum/')+code+(neu?'?neu=1':watch?'?zuschauen=1':''),['airhockey',acc.token])}catch(e){oMsg('Keine Verbindung zum Server.');return}
   net={ws,code,room:null,me:0,lat:40,game:null,err:'',neu,tries:tries||0,pingT:0,watch:!!watch,focus:watch&&watch.focus||''};
   const me=net;
   ws.onopen=()=>{if(!me.watch)netSend(meInfo());me.pingT=setInterval(()=>netSend({t:'ping',c:performance.now()}),2000);netSend({t:'ping',c:performance.now()})};
@@ -3272,7 +3278,7 @@ function netGone(){
   const n=net,inGame=!!(n&&n.game&&phase!=='start'&&phase!=='over');
   if(n&&n.neu&&!n.room&&/vergeben/.test(n.err)&&n.tries<4){netOpen(newCode(),true,n.tries+1);return}
   const err=n&&n.err,wasWatch=!!(n&&n.watch);netClose();
-  if(wasWatch){live.at=Math.min(live.at,1);if(inGame||!screens.raum.hidden)onlineBack();toast(`<b>Zuschauen beendet</b><span>${esc(err||'Die Verbindung zum Spiel ist weg.')}</span>`);return}
+  if(wasWatch){live.at=Math.min(live.at,1);if(inGame||!screens.raum.hidden||!end.hidden){end.hidden=true;onlineBack()}toast(`<b>Zuschauen beendet</b><span>${esc(err||'Die Verbindung zum Spiel ist weg.')}</span>`);return}
   if(inGame){toast('<b>Verbindung getrennt</b><span>Das Online-Spiel ist vorbei.</span>');onlineBack()}
   else if(!screens.oturnier.hidden){if(err)toast(`<b>Turnier-Spiel</b><span>${esc(err)}</span>`);renderOT()}
   else if(rankOpp){rankOpp=null;show('online');oMsg(err||'Der Gegner ist nicht gekommen. Such einfach nochmal.')}
@@ -3290,7 +3296,7 @@ function rangResult(m){
   else if(m.why==='weg'&&d>0)toast(`<b>+${d} Ranglisten-Punkte</b><span>${b2.n} · ${rk.pts} Punkte</span>`);
   if(!screens.online.hidden)renderOnline();
 }
-function setRangGain(t){const e=$('rangGain');e.textContent=t;e.hidden=!t}
+function setRangGain(t){const e=$('rangGain');e.textContent=t;e.hidden=!t;if(!t)e.classList.remove('note')}
 function oMsg(t){const e=$('oMsg');if(e)e.textContent=t||''}
 const netHost=()=>!!(net&&net.room&&net.room.host===net.me);
 // local team k <-> team in the room (blue players see everything turned round)
@@ -3355,7 +3361,7 @@ function netStart(m,mid){
     const x=info[mm.i];mm.nm=x.bot?x.name||'Bot':x.id===net.me?'':x.name;mm.pid=x.bot?0:x.id;mm.say='';
     // the plain red skin on the other team is shown blue, so the teams look different
     if(!x.bot){setPin(mm,PN[x.pin]?x.pin:'std');mm.skin=x.id===net.me?save.skin:(SK[x.skin]||wkGet(x.skin))&&!(x.skin==='rot'&&!mm.k)?x.skin:mm.k?'rot':'blau'}
-    else{setPin(mm,'std');mm.skin=mm.k?'orange':'hellblau'}
+    else{setPin(mm,PN[x.pin]?x.pin:'std');mm.skin=x.skin&&(SK[x.skin]||wkGet(x.skin))?x.skin:mm.k?'orange':'hellblau'}
     mm.nvx=mm.nvy=0;
   }
   // who serves first is the same on every device
@@ -3372,9 +3378,9 @@ function watchUI(){
   const bar=$('watchBar'),bd=$('watchBadge'),g=net&&net.game,R=net&&net.room,inGame=!!(g&&st.mode==='net'&&phase!=='start');
   bar.hidden=!(inGame&&net.watch);
   if(!bar.hidden)bar.innerHTML=`${ico('auge')}<span><b>Du schaust zu:</b> ${esc(st.teams[1]||'')} gegen ${esc(st.teams[0]||'')}</span><button id="wLeave">Verlassen</button>`;
-  const z=R&&R.zus?R.zus.length:0;
-  bd.hidden=!(inGame&&!net.watch&&z>0);
-  if(!bd.hidden){bd.innerHTML=`${ico('auge')}<b>${z}</b>`;bd.setAttribute('aria-label',`${z} ${z===1?'Zuschauer':'Zuschauer'}: ${R.zus.join(', ')}`)}
+  const sz=!net&&soloLive()&&phase!=='start'?solo.zus:[],z=R&&R.zus&&inGame&&!net.watch?R.zus.length:sz.length,zn=sz.length?sz:R&&R.zus||[];
+  bd.hidden=!(z>0);
+  if(!bd.hidden){bd.innerHTML=`${ico('auge')}<b>${z}</b>`;bd.setAttribute('aria-label',`${z} ${z===1?'Zuschauer':'Zuschauer'}: ${zn.join(', ')}`)}
 }
 const netLeadOf=k=>net.game.lead[netK(k)]===net.me;
 function netServe(){if(net&&net.game)net.game.auth=netLeadOf(puck.y>HALF?1:0)}
@@ -3436,6 +3442,61 @@ function netGame(m){
   }
 }
 function netEvent(o){netSend(JSON.stringify({t:'g',...o}))}
+/* ---------- watching games on one device (against bots) ----------
+   With an account, every game here is put into the live list. The connection to the server stays quiet
+   and only sends the game while somebody watches (the server sleeps in between, so it costs almost nothing). */
+let solo=null;
+const soloOk=()=>!!(API&&acc&&acc.token&&st.mode!=='net'&&st.mode!=='train'&&!(net&&net.game));
+const soloLive=()=>!!(solo&&solo.on&&solo.ws.readyState===1);
+const soloWatched=()=>soloLive()&&solo.zus.length>0;
+function soloEv(o){if(soloWatched())try{solo.ws.send(JSON.stringify({t:'g',...o}))}catch(e){}}
+function soloInfo(){
+  // you are the person at the bottom; a second person on this device is your "Mitspieler"
+  const meI=(mal.find(m=>m.ctl==='touch'&&m.k===1)||mal.find(m=>m.ctl==='touch')||{}).i;
+  const slots=mal.map(m=>({bot:m.ctl==='bot'?1:0,name:m.ctl==='bot'?(mal.length===2?String(st.oppName||'Computer').replace(/^Computer: .*/,'Computer'):'Bot'):m.i===meI?acc.name:'Mitspieler',skin:m.skin||'',pin:m.pin||''}));
+  const txt=st.sai?'Liga-Saison':st.mode==='league'?LEAGUES[st.li].name:st.mode==='cup'?'Turnier gegen Bots':st.mode==='duo'?'2 gegen 2 mit Bots':st.mode==='two'?'Zu zweit an einem Gerät':'Gegen den Computer · '+QUICK[st.qi].name;
+  return {t:'solo',mode:mal.length>2?2:1,slots,txt,target:st.target,time:st.clock!=null?Math.round(st.clock/60):0,party:st.party?1:0,zu:save.zusch===false?0:1};
+}
+function soloStart(){
+  if(!soloOk()){soloStop();return}
+  if(solo){clearTimeout(solo.endT);solo.endT=0}
+  if(solo&&solo.ws.readyState<=1){solo.on=true;solo.zus=[];if(solo.ws.readyState===1)solo.ws.send(JSON.stringify(soloInfo()));return}
+  soloOpen(0);
+}
+function soloOpen(tries){
+  const code='S'+newCode().slice(0,4)+newCode()[0];
+  let ws;try{ws=new WebSocket(API.replace(/^http/,'ws')+'solo/'+code,['airhockey',acc.token])}catch(e){return}
+  const me={ws,code,on:true,zus:[],sendT:0,scT:0,endT:0,pingT:0,tries};solo=me;
+  ws.onopen=()=>{if(solo!==me)return;if(me.on&&soloOk())ws.send(JSON.stringify(soloInfo()));me.pingT=setInterval(()=>{try{ws.send('ping')}catch(e){}},30000)};
+  ws.onmessage=e=>{
+    if(solo!==me)return;let m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(m.t==='zus'&&Array.isArray(m.zus)){
+      const before=me.zus;me.zus=m.zus.map(String);
+      if(me.on&&phase!=='start')for(const n of me.zus)if(!before.includes(n))toast(`<b>${esc(n)} schaut zu</b><span>Zuschauer sehen dein Spiel live.</span>`);
+      watchUI();
+    }
+    if(m.t==='fehler'&&/vergeben/.test(m.text||'')&&me.tries<3){soloClose(me);soloOpen(me.tries+1)}
+  };
+  ws.onclose=()=>{if(solo===me){clearInterval(me.pingT);solo=null;watchUI()}};
+}
+function soloClose(me){clearInterval(me.pingT);clearTimeout(me.endT);me.ws.onclose=null;try{me.ws.close()}catch(e){}if(solo===me)solo=null}
+// the game is over (or left): the live list forgets it; if no new game comes within a minute, the connection closes
+function soloEnd(){
+  if(!solo)return;
+  if(solo.on){solo.on=false;try{if(solo.ws.readyState===1)solo.ws.send(JSON.stringify({t:'ende'}))}catch(e){}}
+  watchUI();
+  if(!solo.endT){const me=solo;me.endT=setTimeout(()=>soloClose(me),60000)}
+}
+function soloStop(){if(solo)soloClose(solo);watchUI()}
+// 20 times a second, only while somebody watches: all mallets, the puck, now and then the score and the clock
+function soloTick(dt){
+  if(!soloWatched())return;
+  solo.sendT-=dt;solo.scT-=dt;if(solo.sendT>0)return;solo.sendT=.05;
+  const r=v=>Math.round(v),o={t:'g',m:mal.map(m=>[m.i,r(m.x),r(m.y),r(m.svx||0),r(m.svy||0)]),l:0};
+  if(phase==='play'&&puck.on)o.p=[r(puck.x),r(puck.y),r(puck.vx),r(puck.vy)];
+  if(solo.scT<=0){solo.scT=1;o.sc=[...st.score];if(st.clock!=null)o.ck=Math.round(st.clock*10)/10;if(st.golden)o.gd=1}
+  try{solo.ws.send(JSON.stringify(o))}catch(e){}
+}
 // every frame before the physics: remote mallets keep moving the way they went; who runs the puck
 function netStep(dt){
   const g=net&&net.game;if(!g)return;
@@ -3550,7 +3611,7 @@ function ownList(){
     if(!d.games.length)return '<p class="hint">Gerade läuft kein Online-Spiel.</p>';
     return d.games.map(g=>{
       const min=Math.max(1,Math.round((now-g.since)/60000)),me=g.names.includes(acc.name);
-      return `<div class="fr"><span class="od live"></span><span class="nm"><b>${liveNames(g)}</b><small>${g.rang===2?'Turnier-Spiel':g.rang?'Ranglisten-Spiel':g.mode===2?'2 gegen 2':'1 gegen 1'} · seit ${min} Min.${g.zus?` · ${g.zus} ${g.zus===1?'Zuschauer':'Zuschauer'}`:''}${g.pub?'':' · Zuschauen ausgeschaltet'}</small></span>${g.pub&&!me?`<button class="go" data-watch="${esc(g.code)}">Zuschauen</button>`:''}</div>`;
+      return `<div class="fr"><span class="od live"></span><span class="nm"><b>${liveNames(g)}</b><small>${liveKind(g)} · seit ${min} Min.${g.zus?` · ${g.zus} ${g.zus===1?'Zuschauer':'Zuschauer'}`:''}${g.pub?'':' · Zuschauen ausgeschaltet'}</small></span>${g.pub&&!me?`<button class="go" data-watch="${esc(g.code)}">Zuschauen</button>`:''}</div>`;
     }).join('');
   }
   const qq=own.q.trim().toLowerCase();
@@ -3595,14 +3656,15 @@ $('uBody').addEventListener('click',e=>{
 $('uBody').addEventListener('input',e=>{if(e.target.id==='uQ'){own.q=e.target.value;$('uList').innerHTML=ownList()}});
 // running online games others may watch (the server keeps the list)
 const live={list:[],at:0,err:false,busy:false};
-const liveNames=g=>[0,1].map(k=>g.names.filter((n,i)=>i%2===k).map(esc).join(' + ')).join(' gegen ');
+const liveNames=g=>(g.rang===3?[1,0]:[0,1]).map(k=>g.names.filter((n,i)=>i%2===k).map(esc).join(' + ')).join(' gegen ');
+const liveKind=g=>g.rang===3?esc(g.txt||'Gegen den Computer'):g.rang===2?'Turnier-Spiel':g.rang?'Ranglisten-Spiel':g.mode===2?'2 gegen 2':'1 gegen 1';
 function liveHTML(){
   const L=live.list.filter(g=>!g.ich);
   if(!live.at)return '<p class="hint">Lädt …</p>';
   if(!L.length)return `<p class="hint">${live.err?'Die Live-Liste ist gerade nicht erreichbar.':'Gerade läuft kein Online-Spiel. Schau später nochmal vorbei.'}</p>`;
   return L.map(g=>{
     const min=Math.max(1,Math.round((Date.now()-g.since)/60000)),focus=g.names.find(n=>fr.list.some(f=>f.ok&&f.name===n))||'';
-    return `<div class="fr"><span class="od live"></span><span class="nm"><b>${liveNames(g)}</b><small>${g.rang===2?'Turnier-Spiel':g.rang?'Ranglisten-Spiel':g.mode===2?'2 gegen 2':'1 gegen 1'} · seit ${min} Min.${g.zus?` · ${g.zus} ${g.zus===1?'Zuschauer':'Zuschauer'}`:''}${g.freund?' · Freund':''}</small></span><button class="go" data-watch="${esc(g.code)}" data-focus="${esc(focus)}">Zuschauen</button></div>`;
+    return `<div class="fr"><span class="od live"></span><span class="nm"><b>${liveNames(g)}</b><small>${liveKind(g)} · seit ${min} Min.${g.zus?` · ${g.zus} ${g.zus===1?'Zuschauer':'Zuschauer'}`:''}${g.freund?' · Freund':''}</small></span><button class="go" data-watch="${esc(g.code)}" data-focus="${esc(focus)}">Zuschauen</button></div>`;
   }).join('');
 }
 function liveLoad(force){
@@ -3620,6 +3682,7 @@ const onlineBack=()=>show(ot&&ot.s?'oturnier':'online');
 /* ---------- news ---------- */
 // what to tell you: someone passed you in a ranking or became your friend (from the server), new things in the shop and in the game
 const NEWS_UPD=[
+  {id:'zuschauenbots',day:'2026-12-12',t:'Neu: Zuschauen bei Spielen gegen den Computer',x:'Wer mit Account gegen Bots spielt, steht jetzt auch in der Live-Liste. Wer zuschaut, siehst du am Auge oben. Mit der Einstellung „Zuschauer erlauben“ kannst du es ausschalten.',go:'online'},
   {id:'partyx2',day:'2026-12-12',t:'Neu im Party-Modus: Tor zählt doppelt',x:'Wer dieses Power-up einsammelt, bekommt für das nächste Tor zwei Punkte. Es hält 10 Sekunden, das Tor, auf das du schießt, leuchtet dann gold.',go:'home'},
   {id:'partyonline',day:'2026-12-12',t:'Neu: Party-Modus online',x:'Im Online-Raum kann der Gastgeber den Party-Modus einschalten. Beim Ranglisten-Spiel gibt es einen eigenen Schalter: Party gibt es dort nur, wenn beide ihn an haben.',go:'online'},
   {id:'partyneu2',day:'2026-12-12',t:'Neu im Party-Modus: Geister-Puck und Rückenwind',x:'Beim Geister-Puck ist der Puck fast unsichtbar und blitzt nur kurz auf. Rückenwind bläst den Puck 6 Sekunden lang zum gegnerischen Tor.',go:'home'},
@@ -4994,6 +5057,7 @@ function renderTur(){
 
 function show(name){
   if(name!=='online')stopSearch();
+  if(solo&&solo.on)soloEnd();
   $('chatBtn').hidden=true;chatOpen(false);$('watchBar').hidden=$('watchBadge').hidden=true;
   if(net&&net.watch&&name!=='raum'&&name!=='online')netClose();
   setTimeout(invBar,0);
@@ -5015,10 +5079,12 @@ function newGame(mode,a,b){
   setLineup(line);reset();phase='ready';
   for(const k in screens)screens[k].hidden=true;
   menu.hidden=true;end.hidden=true;pauseBtn.hidden=false;
+  setTimeout(soloStart,0); // after the caller set the rest (e.g. the Saison)
 }
 const backTo=()=>{setRangGain('');if(st.sai){saiQuit();show('saison');return}if(st.mode==='net'||(net&&net.watch)){netClose();onlineBack()}else{if(st.mode==='cup')tuView='bracket';show(st.mode==='league'?'liga':st.mode==='train'?'train':st.mode==='cup'?'turnier':'spiel')}};
 function finish(k){
   if(st.watch){watchOver(k);return}
+  if(solo&&solo.on){soloEv({over:[...st.score]});soloEnd()}
   let html='';
   quest('games');if(st.clock!=null)quest('timed');
   if(!st.ai){save.st.two++;quest('two')}
@@ -5062,7 +5128,9 @@ function watchOver(k){
   const w=st.teams[k]||'';
   $('reward').innerHTML=`${esc(w)} ${w.includes(' + ')?'gewinnen':'gewinnt'} ${st.score[k]} : ${st.score[1-k]}`;$('reward').hidden=false;
   $('passGain').hidden=true;setRangGain('');
-  $('again').textContent=net&&net.room&&net.room.tur&&ot&&ot.s?'Zum Spielplan':net&&net.room&&(net.room.rang||net.room.tur)?'Zur Live-Liste':'Weiter zuschauen';$('again').dataset.next='';$('toMenu').textContent='Verlassen';
+  $('again').textContent=net&&net.room&&net.room.tur&&ot&&ot.s?'Zum Spielplan':net&&net.room&&(net.room.rang||net.room.tur||net.room.solo)?'Zur Live-Liste':'Weiter zuschauen';$('again').dataset.next='';$('toMenu').textContent='Verlassen';
+  const rg=$('rangGain');rg.classList.toggle('note',!!(net&&net.room&&net.room.solo));
+  if(net&&net.room&&net.room.solo)setRangGain(`Spielt ${(net.room.slots.find(x=>x&&!x.bot)||{}).name||'er'} gleich nochmal, schaust du automatisch weiter zu.`);
   end.hidden=false;watchUI();
 }
 function syncMenu(){
@@ -5268,7 +5336,7 @@ $('again').addEventListener('click',()=>{
   if(st.sai){show('saison');return}
   if(st.mode==='train'){newTrain(tr.id);return}
   if(st.mode==='cup'){tuView='bracket';show('turnier');return}
-  if(net&&net.watch){if(net.room&&(net.room.rang||net.room.tur)){netClose();onlineBack()}else{net.game=null;show('raum')}return}
+  if(net&&net.watch){if(net.room&&(net.room.rang||net.room.tur||net.room.solo)){netClose();onlineBack()}else{net.game=null;show('raum')}return}
   if(st.mode==='net'&&net&&net.room&&net.room.tur){netClose();show('oturnier');return}
   if(st.mode==='net'&&net&&net.room&&net.room.rang){netClose();show('online');startSearch();return}
   if(st.mode==='net'){if(net)net.game=null;show('raum');return}
@@ -5278,7 +5346,7 @@ $('again').addEventListener('click',()=>{
 });
 $('toMenu').addEventListener('click',()=>{if(st.sai&&phase==='over'){show('home');return}if(st.mode==='cup'&&phase==='over')show('home');else if(st.mode==='net'&&net&&!net.watch&&net.room&&net.room.tur&&phase==='over'){netClose();show('home')}else backTo()});
 $('watchBar').addEventListener('click',e=>{if(e.target.closest('#wLeave')){netClose();show('online')}});
-$('watchBadge').addEventListener('click',()=>{const R=net&&net.room;if(R&&R.zus&&R.zus.length)toast(`<b>Es schauen zu:</b><span>${R.zus.map(esc).join(', ')}</span>`)});
+$('watchBadge').addEventListener('click',()=>{const R=net&&net.room,z=R&&R.zus&&R.zus.length?R.zus:soloLive()?solo.zus:[];if(z.length)toast(`<b>Es schauen zu:</b><span>${z.map(esc).join(', ')}</span>`)});
 $('sound').addEventListener('click',()=>{save.sound=!save.sound;store();syncMenu()});
 $('seg').addEventListener('click',e=>{if(pickEnd(e))syncMenu()});
 menu.addEventListener('pointerdown',e=>{if(e.target===menu)closeMenu()});
@@ -5290,7 +5358,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='21a4c677b434';
+const VERSION='beedc92fb014';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
@@ -5300,6 +5368,10 @@ async function checkUpdate(){
     location.replace(location.pathname+'?v='+m[1]);
   }catch(e){}
 }
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)soloStop();
+  else if(!solo&&phase!=='start'&&phase!=='over'&&st.mode!=='net'&&st.mode!=='train')setTimeout(soloStart,500);
+});
 document.addEventListener('visibilitychange',()=>{last=0;
   // online: leaving the app leaves the room (the others get told)
   if(document.hidden&&net){const g=!!(net.game);netClose();if(g||!screens.raum.hidden)onlineBack();return}
