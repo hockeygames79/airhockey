@@ -50,6 +50,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .lvrw{display:flex;align-items:center;gap:10px;margin:6px 0 0;padding:8px 10px;border-radius:12px;border:1px dashed rgba(255,215,77,.4);background:rgba(255,211,77,.06)}
 .lvrw>.ico{width:22px;height:22px;color:var(--gold);flex:none}
 .lvrw span{display:grid;gap:1px}.lvrw b{font-size:14px}.lvrw small{font-size:13px;color:var(--soft)}
+#oBody .tog.rparty{margin:-2px 0 10px}
 .lbl.wql{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:10px}
 .lbl.wql span{font-size:12.5px}
 .ach.wqb{border-style:dashed}
@@ -869,7 +870,8 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
 // own icons (24 x 24 line drawings): the same paths go into the menus (SVG) and onto the table (canvas)
 const ICP={glocke:'M6 17v-6a6 6 0 0 1 12 0v6 M4 17h16 M10.2 20.2a2 2 0 0 0 3.6 0 M12 3v2',ziel:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z M12 12h.01',turnier:'M3 5h6v14H3 M9 12h5 M14 8h7v8h-7z',auge:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',chat:'M4 5h16v11H10l-5 4v-4H4z M8 10.5h.01M12 10.5h.01M16 10.5h.01',freunde:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.6 3.2-6 6.5-6s5.9 2.4 6.5 6M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.2c2 .8 3.2 2.9 3.5 5.8',brief:'M3.5 6.5h17v11h-17zM3.5 7l8.5 6.5L20.5 7',schloss:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',pass:'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM16 6v2.5M16 11v2M16 15.5V18M9 9l1.1 2.2 2.4.35-1.75 1.7.42 2.4L9 14.5l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z',kalender:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2.5M13.5 14H16M8 17h2.5',liga:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8 21h8M9.5 17h5l.5 4h-6z',schnell:'M13.5 2.5 5 13.5h6.2L10 21.5l9-11.2h-6.4z',online:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.6 5.6-3.6 9s1 6.4 3.6 9M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9',shop:'M5 8h14l-1.2 12.5H6.2zM9 10V7a3 3 0 0 1 6 0v3',geschenk:'M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21M12 8.5C10 4 6 4.5 6.5 7c.3 1.3 2.7 1.5 5.5 1.5zM12 8.5c2-4.5 6-4 5.5-1.5-.3 1.3-2.7 1.5-5.5 1.5z',medaille:'M7.5 2.5 10 9M16.5 2.5 14 9M12 21.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',rang:'M3 20.5h18M4.5 20.5v-6h5v6M9.5 20.5V9.5h5v11M14.5 20.5v-8h5v8M12 3.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z',konto:'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2',einst:'M18.93 9.39L21.80 10.01L21.80 13.99L18.93 14.61L18.74 15.05L20.33 17.53L17.53 20.33L15.05 18.74L14.61 18.93L13.99 21.80L10.01 21.80L9.39 18.93L8.95 18.74L6.47 20.33L3.67 17.53L5.26 15.05L5.07 14.61L2.20 13.99L2.20 10.01L5.07 9.39L5.26 8.95L3.67 6.47L6.47 3.67L8.95 5.26L9.39 5.07L10.01 2.20L13.99 2.20L14.61 5.07L15.05 5.26L17.53 3.67L20.33 6.47L18.74 8.95zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8z',bot:'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9zM12 9V5.5M12 4.2v.1M9 14v1M15 14v1M1.5 13.5v2.5M22.5 13.5v2.5',plus:'M12 5v14M5 12h14',krone:'M4 19h16M4.5 16 3 7.5l5 3.5 4-6 4 6 5-3.5-1.5 8.5z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',zurueck:'M14.5 5.5 8 12l6.5 6.5',weiter:'M9.5 5.5 16 12l-6.5 6.5',haken:'M5 12.5l4.5 4.5L19 7.5',stern:'M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.8z',gross:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3.5 3.5l4 4M3.5 3.5h4M3.5 3.5v4M20.5 3.5l-4 4M20.5 3.5h-4M20.5 3.5v4M3.5 20.5l4-4M3.5 20.5h4M3.5 20.5v-4M20.5 20.5l-4-4M20.5 20.5h-4M20.5 20.5v-4',mini:'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 3l5 5M8 4v4H4M21 3l-5 5M16 4v4h4M3 21l5-5M8 20v-4H4M21 21l-5-5M16 20v-4h4',schild:'M12 2.8l7.5 3v5.4c0 5-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.2-7.5-10.2V5.8z',feuer:'M12 2.5c1.2 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.5-4.4 2.7-5.5.2 2 1.1 3.3 2.6 3.8-.6-3-1-6 .2-9.3z',eis:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3M4.6 10.5l3.1-.9-.8-3.2M19.4 13.5l-3.1.9.8 3.2M4.6 13.5l3.1.9-.8 3.2M19.4 10.5l-3.1-.9.8-3.2',doppel:'M8.5 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM15.5 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',mauer:'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19',flummi:'M2.5 19.5h4l2.5-15 3 15 3-15 2.5 15h4',
   geist:'M5 20.5V10a7 7 0 0 1 14 0v10.5l-2.4-1.8-2.3 1.8-2.3-1.8-2.3 1.8-2.3-1.8z M9.5 10.5h.01 M14.5 10.5h.01',
-  wind:'M3 8.5h10.5a2.8 2.8 0 1 0-2.8-2.8 M3 12.5h15a3 3 0 1 1-3 3 M3 16.5h7'};
+  wind:'M3 8.5h10.5a2.8 2.8 0 1 0-2.8-2.8 M3 12.5h15a3 3 0 1 1-3 3 M3 16.5h7',
+  x2:'M3 8.5l6 7.5M9 8.5l-6 7.5M13.2 10a3 3 0 0 1 5.8 1c0 2.2-5.8 3.4-5.8 6h6'};
 Object.assign(ICP,{mikro:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z M19 11a7 7 0 0 1-14 0 M12 18v3 M8.5 21h7',
   mikroAus:'M9 9v3a3 3 0 0 0 5.1 2.1 M15 9.4V6a3 3 0 0 0-5.7-1.3 M16.9 16.9A7 7 0 0 1 5 11 M19 11a7 7 0 0 1-.4 2.3 M12 18v3 M8.5 21h7 M3 3l18 18',
   laut:'M11 5L6 9H3v6h3l5 4V5z M15.5 8.5a5 5 0 0 1 0 7 M18.5 5.5a9 9 0 0 1 0 13',stumm:'M11 5L6 9H3v6h3l5 4V5z M22 9l-6 6 M16 9l6 6',
@@ -1344,7 +1346,7 @@ const TBM=Object.fromEntries(TABLES.map(x=>[x.id,x]));
 // power-ups in the party mode
 const PW={gross:{name:'Riesen-Schläger',col:'#13a89e'},mini:{name:'Gegner schrumpft',col:'#7b2ff7'},schild:{name:'Schutzschild',col:'#3a86ff'},mauer:{name:'Tor zugemauert',col:'#b4532a'},flummi:{name:'Flummi-Bande',col:'#ff2d95'},
   feuer:{name:'Feuerschuss',col:'#ff5a00'},eis:{name:'Gegner eingefroren',col:'#1e9fd6'},doppel:{name:'Doppel-Puck',col:'#d99a00'},
-  geist:{name:'Geister-Puck',col:'#8a7fc9'},wind:{name:'Rückenwind',col:'#2bb3a3'}};
+  geist:{name:'Geister-Puck',col:'#8a7fc9'},wind:{name:'Rückenwind',col:'#2bb3a3'},x2:{name:'Tor zählt doppelt',col:'#e0a414'}};
 const ICPATH={};const icPath=n=>ICPATH[n]||(ICPATH[n]=new Path2D(ICP[n]));
 // ways a game can end: first to n goals, or after m minutes
 const ENDS=[['t',5,'5 Tore'],['t',7,'7 Tore'],['t',10,'10 Tore'],['m',2,'2 Min.'],['m',3,'3 Min.'],['m',5,'5 Min.']];
@@ -1785,7 +1787,7 @@ function defSave(){return{v:1,gems:0,skins:['rot'],skin:'rot',anims:['std'],anim
   open:LEAGUES.map((_,i)=>i===0),beat:{},ach:{},
   st:{goals:0,wins:0,games:0,two:0,shut:0,comeback:0,schwer:0,buys:0,top:0,golden:0,bank:0,power:0,quests:0,days:0,train:0,tur:0,cup0:0,cup1:0,cup2:0,otur:0,saiWin:0,saiUp:0},
   daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},wq:{w:-99,ids:[],p:[0,0,0],done:[false,false,false],bonus:false},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[]},sai:{n:0,d:1,r:[],seed:0,hist:[],top:1},xp:0,lvr:0,titles:[],title:'neuling',
-  target:7,time:0,opp:1,n:1,duo:0,dlv:1,party:false,sound:true,replay:true,speed:true,rank:true,zusch:true,trb:{ziel:0,bande:0,torwart:0},nws:0}}
+  target:7,time:0,opp:1,n:1,duo:0,dlv:1,party:false,rparty:false,sound:true,replay:true,speed:true,rank:true,zusch:true,trb:{ziel:0,bande:0,torwart:0},nws:0}}
 const SHOP_KEYS=['skin','pin','puck','table','anim'];
 function fix(d){
   const s2=defSave();if(!d||typeof d!=='object')return s2;
@@ -1813,7 +1815,7 @@ function fix(d){
   if([1,2].includes(d.n))s2.n=d.n;
   if([0,1,2].includes(d.duo))s2.duo=d.duo;
   if([0,1,2].includes(d.dlv))s2.dlv=d.dlv;
-  for(const k of ['sound','party','replay','speed','rank','zusch'])if(typeof d[k]==='boolean')s2[k]=d[k];
+  for(const k of ['sound','party','rparty','replay','speed','rank','zusch'])if(typeof d[k]==='boolean')s2[k]=d[k];
   if(d.trb&&typeof d.trb==='object')for(const k in s2.trb)if(Number.isFinite(d.trb[k]))s2.trb[k]=clamp(Math.floor(d.trb[k]),0,9999);
   if(Number.isFinite(d.nws))s2.nws=clamp(Math.floor(d.nws),0,9e15);
   const dl=d.daily;
@@ -1922,7 +1924,7 @@ function merge(srv,loc,bas){
   m.nws=Math.max(+srv.nws||0,+loc.nws||0);
   m.open=m.open.map((v,i)=>v||loc.open[i]);
   Object.assign(m.beat,loc.beat);Object.assign(m.ach,loc.ach);
-  for(const k of ['skin','anim','pin','puck','table','title','target','time','opp','n','duo','dlv','sound','party','replay','speed','rank','zusch'])m[k]=loc[k]!==bas[k]?loc[k]:srv[k];
+  for(const k of ['skin','anim','pin','puck','table','title','target','time','opp','n','duo','dlv','sound','party','rparty','replay','speed','rank','zusch'])m[k]=loc[k]!==bas[k]?loc[k]:srv[k];
   // the newer daily reward and quests win; on the same day both devices' progress counts
   const sd=srv.daily,ld=loc.daily;m.daily=ld.day>sd.day?ld:sd.day>ld.day?sd:{day:sd.day,n:Math.max(sd.n,ld.n)};
   const sq=srv.quests,lq=loc.quests;
@@ -2270,6 +2272,7 @@ function physics(h){
         puck.x=m.x+nx*R;puck.y=m.y+ny*R;puck.vx-=1.85*rv*nx;puck.vy-=1.85*rv*ny;
         const out=puck.vx*nx+puck.vy*ny;if(out<350){puck.vx+=(350-out)*nx;puck.vy+=(350-out)*ny}
         puck.last=m.k;puck.lm=m.i;puck.bank=false;usePw('schild','m'+m.i);shieldBreak(m);snd('block',600);
+        if(st.mode==='net'&&net&&net.game&&net.game.auth&&!net.game.watch)netEvent({pwUse:netI(m.i)});
       }
     }
   }
@@ -2323,13 +2326,18 @@ function scoreAt(k){
       if(!g.req){g.req=.001;g.reqM={goal:netK(k),kmh,req:1,n:st.score[0]+st.score[1]};netEvent(g.reqM)}
       puck.vx=puck.vy=0;puck.y=clamp(puck.y,-RP,H+RP);return;
     }
-    const s2=[...st.score];s2[k]++;
-    netEvent({goal:netK(k),kmh,sc:[s2[netK(0)],s2[netK(1)]]});
+    const n=x2n(k),s2=[...st.score];s2[k]+=n;
+    netEvent({goal:netK(k),kmh,sc:[s2[netK(0)],s2[netK(1)]],x2:n>1?1:0});
+    goal(k,n);return;
   }
   goal(k);
 }
-function goal(k){
-  st.score[k]++;st.shown=st.score[0]+st.score[1];scorer=k;flash[1-k]=1;
+// power-up "Tor zählt doppelt": the next goal counts two
+const x2n=k=>st.party&&hasPw('x2',k)?2:1;
+function goal(k,n){
+  n=n||x2n(k);if(hasPw('x2',k))usePw('x2',k);
+  st.score[k]+=n;st.shown=st.score[0]+st.score[1];scorer=k;flash[1-k]=1;
+  if(n>1){st.pmsg={text:'Doppel-Tor! +2',k:-1,t:2.2,col:PW.x2.col};burst(fx,W/2,k===1?40:H-40,1,40,{cols:['#ffd34d','#ffffff','#e0a414'],shape:'star',v:[200,600],s:[4,8],l:[.6,1.1],spread:Math.PI})}
   const kmh=Math.round(puck.topV*KMH),bank=puck.bank&&puck.last===k;st.kmh=kmh;
   for(const p of pucks){p.on=false;p.vx=p.vy=0}
   pucks.length=1;puck=pucks[0];
@@ -2390,32 +2398,45 @@ function powerStep(dt){
   for(const e of st.pw)e.t-=dt;
   st.pw=st.pw.filter(e=>e.t>0);
   if(pucks.length>1&&!hasPw('doppel',-1)){pucks.length=1;puck=pucks[0]}
-  const it=st.item;
+  const it=st.item,on=st.mode==='net'&&net&&net.game;
   if(it){
     if((it.t-=dt)<=0)st.item=null;
-    else for(const p of pucks)if(p.on&&Math.hypot(p.x-it.x,p.y-it.y)<RP+22){st.item=null;collect(it,p);break}
-  }else if((st.itemT-=dt)<=0){spawnItem();st.itemT=rnd(5,8)}
+    else if(!on||(net.game.auth&&!net.game.watch))for(const p of pucks)if(p.on&&Math.hypot(p.x-it.x,p.y-it.y)<RP+22){st.item=null;collect(it,p);break}
+  }else if((st.itemT-=dt)<=0){
+    if(!on){spawnItem();st.itemT=rnd(5,8)}
+    else if(netHost()&&!net.game.watch){spawnItem();st.itemT=rnd(5,8);if(st.item)netEvent({it:[st.item.type,Math.round(cvX(st.item.x)),Math.round(cvY(st.item.y))]})}
+    else st.itemT=1e9;
+  }
 }
 function spawnItem(){
   for(let i=0;i<12;i++){
     const x=rnd(70,W-70),y=Math.random()<.5?rnd(110,HALF-50):rnd(HALF+50,H-110);
     if(mal.some(m=>Math.hypot(m.x-x,m.y-y)<90)||pucks.some(p=>Math.hypot(p.x-x,p.y-y)<70))continue;
-    st.item={type:pick(Object.keys(PW)),x,y,t:7};return;
+    st.item={type:pick(Object.keys(PW).filter(t=>st.mode!=='net'||t!=='doppel')),x,y,t:7};return; // online only one puck
   }
 }
 // whoever touched the puck last gets the power-up
 function collect(it,p){
-  const k=p.last??(p.y>HALF?1:0),o=1-k,P2=PW[it.type];
+  const k=p.last??(p.y>HALF?1:0);
+  let mi=-1;
+  if(it.type==='schild'){const m=mal[p.lm]&&mal[p.lm].k===k?mal[p.lm]:mal.find(x=>x.k===k&&x.ctl==='touch')||mal.find(x=>x.k===k);mi=m.i}
+  givePw(it,k,mi,p);
+  // online: the others get the same power-up
+  if(st.mode==='net'&&net&&net.game&&!net.game.watch)netEvent({pw:[it.type,netK(k),mi<0?-1:netI(mi),Math.round(cvX(it.x)),Math.round(cvY(it.y))]});
+}
+function givePw(it,k,mi,p){
+  const o=1-k,P2=PW[it.type];
   if(it.type==='gross')addPw('gross',k,8);
   else if(it.type==='mini')addPw('mini',o,8);
-  else if(it.type==='schild'){const m=mal[p.lm]&&mal[p.lm].k===k?mal[p.lm]:mal.find(x=>x.k===k&&x.ctl==='touch')||mal.find(x=>x.k===k);addPw('schild','m'+m.i,12)}
+  else if(it.type==='schild'){if(mal[mi])addPw('schild','m'+mi,12)}
   else if(it.type==='mauer')addPw('mauer',k,8);
   else if(it.type==='flummi')addPw('flummi',-1,8);
   else if(it.type==='feuer')addPw('feuer',k,10);
   else if(it.type==='eis')addPw('eis',o,4);
   else if(it.type==='geist')addPw('geist',-1,6);
   else if(it.type==='wind')addPw('wind',k,6);
-  else{
+  else if(it.type==='x2')addPw('x2',k,10);
+  else if(p){
     addPw('doppel',-1,10);
     if(pucks.length<2){const a=Math.atan2(p.vy,p.vx)+(Math.random()<.5?.8:-.8),v=Math.max(500,Math.hypot(p.vx,p.vy)*.8);
       pucks.push(newPuck({x:it.x,y:it.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,last:k}))}
@@ -2666,6 +2687,13 @@ function drawPowers(gt){
       ctx.globalAlpha=.22+.12*((i%3)/2);ctx.lineWidth=2+(i%3);ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x,yy+dir*len);ctx.stroke()}
     ctx.restore();
   }
+  // double goal: the goal you shoot at glows gold
+  for(const k of [0,1])if(hasPw('x2',k)){
+    const y=k?0:H,dir=k?1:-1;ctx.save();ctx.globalAlpha=.5+.3*Math.sin(gt*8);
+    const g2=ctx.createLinearGradient(0,y,0,y+dir*70);g2.addColorStop(0,'rgba(255,211,77,.85)');g2.addColorStop(1,'rgba(255,211,77,0)');
+    ctx.fillStyle=g2;ctx.fillRect(W/2-GW/2,Math.min(y,y+dir*70),GW,70);
+    ctx.globalAlpha=1;ctx.strokeStyle='#ffd34d';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(W/2-GW/2,y);ctx.lineTo(W/2+GW/2,y);ctx.stroke();ctx.restore();
+  }
   // ghost puck: the table gets a little foggy
   if(hasPw('geist',-1)){ctx.save();rr(ctx,0,0,W,H,RC);ctx.clip();ctx.globalAlpha=.14+.04*Math.sin(gt*3);ctx.fillStyle='#d9d4ff';ctx.fillRect(0,0,W,H);ctx.restore()}
   // a brick wall fills the goal
@@ -2761,7 +2789,7 @@ function draw(gt){
       }
     }else if(st.clock!=null)for(const k of readers)
       say(st.golden?'Golden Goal!':clockText(st.clock),k,-118,st.golden?26:30,800,st.golden?'#b8860b':st.clock<=10?'#e5483b':INK,.85);
-    if(st.pmsg){const {text,k,col}=st.pmsg;for(const r of (k<0?readers:st.ai?[1]:[k]))say(st.ai&&k===0?'Computer: '+text:text,r,72,22,800,col,.95)}
+    if(st.pmsg){const {text,k,col}=st.pmsg;for(const r of (k<0?readers:st.ai?[1]:[k]))say(st.ai&&k===0?(st.mode==='net'?(st.teams?st.teams[0]:'Gegner'):'Computer')+': '+text:text,r,72,22,800,col,.95)}
   }
   if(st.ai&&phase!=='start'&&st.mode!=='net')say(st.oppName,0,110,18,700,COL[0],.6);
   if(phase!=='start')for(const m of mal)if(m.mag){
@@ -2893,7 +2921,7 @@ function rankTile(){
 function startSearch(){
   stopSearch();netClose();
   let ws;
-  try{ws=new WebSocket(API.replace(/^http/,'ws')+'suche',['airhockey',acc.token])}catch(e){oMsg('Keine Verbindung zum Server.');return}
+  try{ws=new WebSocket(API.replace(/^http/,'ws')+'suche'+(save.rparty?'?party=1':''),['airhockey',acc.token])}catch(e){oMsg('Keine Verbindung zum Server.');return}
   srch={ws,t0:Date.now(),n:1,found:null,err:'',tick:0};
   const me=srch;
   me.tick=setInterval(()=>{if(srch===me){netPing(me);paintSearch()}},1000);
@@ -2919,7 +2947,7 @@ function paintSearch(){
 }
 let rankOpp=null;
 function rankJoin(m){
-  rankOpp={name:m.gegner,pts:+m.pts||0};
+  rankOpp={name:m.gegner,pts:+m.pts||0,party:!!m.party};
   renderOnline();
   netOpen(m.code,false);
 }
@@ -3321,6 +3349,7 @@ function netStart(m,mid){
   const q=QUICK[R.lv]||QUICK[1],other=info.filter((x,j)=>j%2===0).map(x=>x.bot?x.name||'Bot':x.name);
   Object.assign(st,{qi:R.lv,L:aiAt(q.x),oppSkin:'blau',oppAnim:'std',oppPin:'std',oppName:other.join(' + ')});
   setLineup(line);reset();
+  Object.assign(st,{party:!!R.party,pw:[],item:null,itemT:3,pmsg:null});
   st.watch=watch;st.teams=[0,1].map(k=>info.filter((x,j)=>j%2===k).map(x=>x.bot?x.name||'Bot':x.name).join(' + '));
   for(const mm of mal){
     const x=info[mm.i];mm.nm=x.bot?x.name||'Bot':x.id===net.me?'':x.name;mm.pid=x.bot?0:x.id;mm.say='';
@@ -3384,14 +3413,21 @@ function netGame(m){
     const k=netK(m.goal);
     if(m.req){
       // a goal seen on another device: the referee counts it (once, and only while the game runs) and tells everybody
-      if(netHost()&&!g.watch&&phase==='play'&&(m.n==null||m.n===st.score[0]+st.score[1])){puck.topV=(m.kmh||0)/KMH;const s2=[...st.score];s2[k]++;netEvent({goal:m.goal,kmh:m.kmh,sc:[s2[netK(0)],s2[netK(1)]]});goal(k)}
+      if(netHost()&&!g.watch&&phase==='play'&&(m.n==null||m.n===st.score[0]+st.score[1])){puck.topV=(m.kmh||0)/KMH;const n=x2n(k),s2=[...st.score];s2[k]+=n;netEvent({goal:m.goal,kmh:m.kmh,sc:[s2[netK(0)],s2[netK(1)]],x2:n>1?1:0});goal(k,n)}
     }else if(phase!=='over'&&phase!=='start'){
       // the referee's goal: take its score as it is, so no device can be off by a goal
       g.req=0;
       const sc=m.sc?[m.sc[netK(0)],m.sc[netK(1)]]:null;
-      if(!sc||sc[0]+sc[1]>(st.shown||0)){if(sc){sc[k]=Math.max(0,sc[k]-1);st.score=sc}goal(k);st.kmh=m.kmh||st.kmh}
+      const n=m.x2?2:1;
+      if(!sc||sc[0]+sc[1]>(st.shown||0)){if(sc){sc[k]=Math.max(0,sc[k]-n);st.score=sc}goal(k,n);st.kmh=m.kmh||st.kmh}
       else st.score=sc; // this goal was shown already: only the numbers are put right
     }
+  }
+  // party online: a power-up appears, somebody got one, a shield broke
+  if(st.party&&phase!=='over'&&phase!=='start'){
+    if(Array.isArray(m.it)&&PW[m.it[0]])st.item={type:m.it[0],x:cvX(+m.it[1]||0),y:cvY(+m.it[2]||0),t:7};
+    if(Array.isArray(m.pw)&&PW[m.pw[0]]){const [type,gk,gm,x,y]=m.pw;st.item=null;givePw({type,x:cvX(+x||0),y:cvY(+y||0)},netK(gk?1:0),gm>=0?netI(gm):-1,null)}
+    if(m.pwUse!=null){const mm=mal[netI(m.pwUse)];if(mm&&usePw('schild','m'+mm.i))shieldBreak(mm)}
   }
   if(m.golden&&!st.golden&&phase==='play'){st.golden=true;st.clock=0;st.pmsg={text:'Golden Goal: Das nächste Tor gewinnt!',k:-1,t:2.4,col:'#b8860b'};snd('ach')}
   if(m.over&&phase!=='over'&&phase!=='start'){
@@ -3440,15 +3476,15 @@ function renderOnline(){
   loadRang();
   if(srch){
     b.innerHTML=`<div class="srch"><span class="spin" aria-hidden="true"></span><b>Suche einen Gegner …</b><span class="hint" id="srchInfo" role="status"></span>
-      <p class="hint">Bis ${RANK_GOALS} Tore, 1 gegen 1. Ein Sieg bringt Ranglisten-Punkte, eine Niederlage kostet ein paar. Wer mitten im Spiel geht, verliert.</p>
+      <p class="hint">Bis ${RANK_GOALS} Tore, 1 gegen 1${save.rparty?', mit Party-Modus, wenn dein Gegner ihn auch an hat':''}. Ein Sieg bringt Ranglisten-Punkte, eine Niederlage kostet ein paar. Wer mitten im Spiel geht, verliert.</p>
       <button class="big" id="oStop">Suche abbrechen</button></div><p class="hint" id="oMsg"></p>`;
     paintSearch();return;
   }
   if(rankOpp&&net&&!net.game){
-    b.innerHTML=`<div class="srch"><span class="spin" aria-hidden="true"></span><b>Gegner gefunden!</b><span class="vs">${esc(rankOpp.name)}</span><span>${tierTag(rankOpp.pts)} · ${rankOpp.pts} Punkte</span><span class="hint">Gleich geht's los …</span></div><p class="hint" id="oMsg"></p>`;
+    b.innerHTML=`<div class="srch"><span class="spin" aria-hidden="true"></span><b>Gegner gefunden!</b><span class="vs">${esc(rankOpp.name)}</span><span>${tierTag(rankOpp.pts)} · ${rankOpp.pts} Punkte</span><span class="hint">${rankOpp.party?'Mit Party-Modus · ':save.rparty?'Ohne Party-Modus, dein Gegner will keinen · ':''}Gleich geht's los …</span></div><p class="hint" id="oMsg"></p>`;
     return;
   }
-  b.innerHTML=(acc.owner?`<button class="tile own" id="oOwner"><span class="ti" aria-hidden="true">${ico('krone')}</span><span><b>Übersicht</b><small>${ownWait()?`${ownWait()} ${ownWait()===1?'neuer Account wartet':'neue Accounts warten'} auf Freigabe`:ownNew()?`${ownNew()} ${ownNew()===1?'neuer Account':'neue Accounts'} in den letzten 7 Tagen`:'Alle Spieler und Spiele · nur für dich'}</small></span>${ownWait()?'<em></em>':''}</button>`:'')+rankTile()+`<button class="tile main teal" id="oFr"><span class="ti" aria-hidden="true">${ico('freunde')}</span><span><b>Freunde</b><small id="oFrSub">${frSub()}</small></span>${frIn().length||frNew().length?'<em></em>':''}<i aria-hidden="true">${ico('weiter')}</i></button>`+`<button class="tile main green" id="oNew"><span class="ti" aria-hidden="true">${ico('plus')}</span><span><b>Raum erstellen</b><small>Du bekommst einen Code für deine Freunde</small></span><i aria-hidden="true">${ico('weiter')}</i></button><button class="tile main purple" id="oTur"><span class="ti" aria-hidden="true">${ico('turnier')}</span><span><b>${ot&&ot.s?'Zurück zu deinem Turnier':'Online-Turnier'}</b><small>${ot&&ot.s?'Code '+esc(ot.code)+' · '+(ot.s.phase==='lobby'?'Warteraum':ot.s.phase==='run'?'läuft gerade':'vorbei'):'Mit Freunden, 4 oder 8 Plätze, Bots füllen auf'}</small></span><i aria-hidden="true">${ico('weiter')}</i></button>
+  b.innerHTML=(acc.owner?`<button class="tile own" id="oOwner"><span class="ti" aria-hidden="true">${ico('krone')}</span><span><b>Übersicht</b><small>${ownWait()?`${ownWait()} ${ownWait()===1?'neuer Account wartet':'neue Accounts warten'} auf Freigabe`:ownNew()?`${ownNew()} ${ownNew()===1?'neuer Account':'neue Accounts'} in den letzten 7 Tagen`:'Alle Spieler und Spiele · nur für dich'}</small></span>${ownWait()?'<em></em>':''}</button>`:'')+rankTile()+(lvOf(save.xp).lv>=RANK_LV?`<button class="tog rparty" id="oRParty" aria-pressed="${!!save.rparty}"><span><b>Party-Modus im Ranglisten-Spiel</b><small>Nur wenn dein Gegner ihn auch an hat</small></span><i aria-hidden="true"></i></button>`:'')+`<button class="tile main teal" id="oFr"><span class="ti" aria-hidden="true">${ico('freunde')}</span><span><b>Freunde</b><small id="oFrSub">${frSub()}</small></span>${frIn().length||frNew().length?'<em></em>':''}<i aria-hidden="true">${ico('weiter')}</i></button>`+`<button class="tile main green" id="oNew"><span class="ti" aria-hidden="true">${ico('plus')}</span><span><b>Raum erstellen</b><small>Du bekommst einen Code für deine Freunde</small></span><i aria-hidden="true">${ico('weiter')}</i></button><button class="tile main purple" id="oTur"><span class="ti" aria-hidden="true">${ico('turnier')}</span><span><b>${ot&&ot.s?'Zurück zu deinem Turnier':'Online-Turnier'}</b><small>${ot&&ot.s?'Code '+esc(ot.code)+' · '+(ot.s.phase==='lobby'?'Warteraum':ot.s.phase==='run'?'läuft gerade':'vorbei'):'Mit Freunden, 4 oder 8 Plätze, Bots füllen auf'}</small></span><i aria-hidden="true">${ico('weiter')}</i></button>
     <p class="lbl">Oder mit einem Code beitreten</p>
     <div class="form join"><input id="oCode" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="CODE" aria-label="Raum-Code"><button class="big" id="oJoin">Beitreten</button></div>
     <p class="hint" id="oMsg"></p>
@@ -3495,7 +3531,7 @@ function ownRecent(){
   const today=new Date().toDateString(),hm=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
   return R.map(g=>{
     const when=(new Date(g.ended).toDateString()===today?'heute ':dDate(g.ended)+', ')+hm(g.ended)+' Uhr';
-    const art=g.art===1?'Rangliste':g.art===2?'Turnier':g.mode===2?'2 gegen 2':'1 gegen 1';
+    const art=(g.art===1?'Rangliste':g.art===2?'Turnier':g.mode%10===2?'2 gegen 2':'1 gegen 1')+(g.mode>10?' · Party':'');
     const side=k=>g.teams[k].map(x=>{
       const p=g.pts&&g.pts[x.n];
       return `<span class="${g.sieger===k?'win':''}">${esc(x.n)}${x.b?' <small>(Bot)</small>':''}${p!=null?` <em class="${p>=0?'plus':'minus'}">${p>=0?'+':'−'}${Math.abs(p)}</em>`:''}</span>`;
@@ -3584,6 +3620,8 @@ const onlineBack=()=>show(ot&&ot.s?'oturnier':'online');
 /* ---------- news ---------- */
 // what to tell you: someone passed you in a ranking or became your friend (from the server), new things in the shop and in the game
 const NEWS_UPD=[
+  {id:'partyx2',day:'2026-12-12',t:'Neu im Party-Modus: Tor zählt doppelt',x:'Wer dieses Power-up einsammelt, bekommt für das nächste Tor zwei Punkte. Es hält 10 Sekunden, das Tor, auf das du schießt, leuchtet dann gold.',go:'home'},
+  {id:'partyonline',day:'2026-12-12',t:'Neu: Party-Modus online',x:'Im Online-Raum kann der Gastgeber den Party-Modus einschalten. Beim Ranglisten-Spiel gibt es einen eigenen Schalter: Party gibt es dort nur, wenn beide ihn an haben.',go:'online'},
   {id:'partyneu2',day:'2026-12-12',t:'Neu im Party-Modus: Geister-Puck und Rückenwind',x:'Beim Geister-Puck ist der Puck fast unsichtbar und blitzt nur kurz auf. Rückenwind bläst den Puck 6 Sekunden lang zum gegnerischen Tor.',go:'home'},
   {id:'stufenbelohnung',day:'2026-12-12',t:'Neu: Belohnungen für Stufen',x:'Jede 5. Stufe bringt jetzt Gems, jede 10. dazu einen Abzeichen-Skin. Wer schon weiter ist, bekommt sie nachgeliefert.',go:'profil'},
   {id:'wochenaufgaben',day:'2026-12-12',t:'Neu: Wochenaufgaben',x:'Jede Woche gibt es drei größere Aufgaben mit mehr Gems. Schaffst du alle drei, gibt es noch einen Bonus. Du findest sie unter „Aufgaben“.',go:'aufg'},
@@ -3865,7 +3903,8 @@ function renderRaum(){
   if(host){
     if(bots)h+=`<p class="lbl">Stärke der Bots</p><div class="seg" id="rLv">${QUICK.map((q,i)=>`<button data-l="${i}" aria-pressed="${R.lv===i}">${q.name}</button>`).join('')}</div>`;
     h+=`<p class="lbl">Spiel-Ende</p><div class="seg ends" id="rEnd"></div>`;
-  }else h+=`<p class="hint">Spiel-Ende: ${R.time?R.time+' Minuten':R.target+' Tore'}${bots?' · Bots: '+QUICK[R.lv].name:''}</p>`;
+    h+=`<button class="tog" id="rParty" aria-pressed="${!!R.party}"><span><b>Party-Modus</b><small>Power-ups auf dem Tisch</small></span><i aria-hidden="true"></i></button>`;
+  }else h+=`<p class="hint">Spiel-Ende: ${R.time?R.time+' Minuten':R.target+' Tore'}${bots?' · Bots: '+QUICK[R.lv].name:''}${R.party?' · Party-Modus an':''}</p>`;
   h+=zl;
   h+=`<p class="lbl">Schnell-Chat</p><div class="chatrow">${CHAT.map((c,i)=>`<button data-chat="${i}">${c}</button>`).join('')}</div>`;
   if(net.chat&&net.chat.length)h+=`<div class="chatlog" aria-live="polite">${net.chat.map(x=>`<p><b>${esc(x.name)}:</b> ${esc(x.txt)}</p>`).join('')}</div>`;
@@ -5060,6 +5099,7 @@ $('oBody').addEventListener('click',e=>{
     if(lvOf(save.xp).lv<RANK_LV){oMsg(`Ranglisten-Spiele gibt es ab Stufe ${RANK_LV}. Spiel gegen den Computer oder mit Freunden, dann steigst du auf.`);return}
     t.disabled=true;settle().catch(()=>{}).then(()=>{t.disabled=false;startSearch()});return;
   }
+  if(t.id==='oRParty'){save.rparty=!save.rparty;store();t.setAttribute('aria-pressed',String(save.rparty));return}
   if(t.id==='oOwner'){show('uebers');return}
   if(t.id==='oFr'){show('freunde');return}
   if(t.dataset.watch){watchStart(t.dataset.watch,t.dataset.focus);return}
@@ -5083,6 +5123,7 @@ $('rBody').addEventListener('click',e=>{
   if(t.dataset.sit)netSend({t:'platz',s:+t.dataset.sit});
   else if(t.dataset.bot)netSend({t:'bot',s:+t.dataset.bot});
   else if(t.dataset.n)netSend({t:'modus',mode:+t.dataset.n});
+  else if(t.id==='rParty')netSend({t:'regeln',party:!(net.room&&net.room.party)});
   else if(t.dataset.l)netSend({t:'regeln',lv:+t.dataset.l});
   else if(t.dataset.m)netSend({t:'regeln',time:+t.dataset.m});
   else if(t.dataset.t)netSend({t:'regeln',time:0,target:+t.dataset.t});
@@ -5249,7 +5290,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='17942c313952';
+const VERSION='21a4c677b434';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
