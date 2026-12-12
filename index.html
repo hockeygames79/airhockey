@@ -1681,9 +1681,9 @@ const LEAGUES=[
   {name:'Bronze-Liga',col:'#e0965a',cost:0,win:10,goals:5,opp:[['Flocke',.5,'blau'],['Kufen-Kalle',.9,'zucker'],['Bande-Berta',1.3,'punkte',0,'mauer'],['Eis-Erik',1.7,'ziel','welle',0,'flummi']]},
   {name:'Silber-Liga',col:'#c9d1dc',cost:60,win:20,goals:5,opp:[['Schlittschuh-Sam',2,'zebra',0,'flitzer'],['Turbo-Tina',2.2,'ozean'],['Puck-Paule',2.4,'melone','konfetti'],['Kapitänin Kira',2.5,'flagge','sterne','kraft','riese']]},
   {name:'Gold-Liga',col:'#ffd34d',cost:150,win:30,goals:5,opp:[['Nebel-Nils',2.8,'tarn',0,'mauer'],['Blitz-Bella',3,'sonne','gewitter','flitzer'],['Doktor Hypno',3.1,'hypno','pixel','magnet'],['Goldene Greta',3.2,'gold','feuerwerk','rakete','feuer']]},
-  {name:'Diamant-Liga',col:'#7fdcf5',cost:300,win:50,goals:5,opp:[['Neon-Ned',3.3,'neon','welle','kraft'],['Galaxie-Gabi',3.45,'galaxie','supernova','magnet'],['Regenbogen-Rex',3.6,'regenbogen','regenbogen','rakete'],['Der Eiskönig',3.75,'eis','schnee','titan','glatt']]},
-  {name:'Meister-Liga',col:'#b98cff',cost:500,win:70,goals:5,opp:[['Wirbel-Wanda',3.8,'blitz','gewitter','flitzer'],['Lava-Lars',3.9,'lava','vulkan','kraft'],['Professor Puck',4,'champ','pixel','magnet'],['Baumeisterin Bea',4.1,'flagge','feuerwerk','mauer','mauer']]},
-  {name:'Legenden-Liga',col:'#ff6fa8',cost:800,win:100,goals:5,opp:[['Diamant-Dana',4.15,'diamant','loch','rakete'],['Galaxo',4.25,'galaxie','supernova','titan'],['Regenbogen-Rita',4.35,'regenbogen','regenbogen','flitzer'],['Die Legende',4.45,'gold','vulkan','titan','chaos']]},
+  {name:'Diamant-Liga',col:'#7fdcf5',cost:300,win:50,goals:5,opp:[['Neon-Ned',2.95,'neon','welle','kraft'],['Galaxie-Gabi',2.95,'galaxie','supernova','magnet'],['Regenbogen-Rex',2.9,'regenbogen','regenbogen','rakete'],['Der Eiskönig',2.7,'eis','schnee','titan','glatt']]},
+  {name:'Meister-Liga',col:'#b98cff',cost:500,win:70,goals:5,opp:[['Wirbel-Wanda',3.2,'blitz','gewitter','flitzer'],['Lava-Lars',3.0,'lava','vulkan','kraft'],['Professor Puck',3.05,'champ','pixel','magnet'],['Baumeisterin Bea',3.15,'flagge','feuerwerk','mauer','mauer']]},
+  {name:'Legenden-Liga',col:'#ff6fa8',cost:800,win:100,goals:5,opp:[['Diamant-Dana',3.05,'diamant','loch','rakete'],['Galaxo',2.7,'galaxie','supernova','titan'],['Regenbogen-Rita',3.4,'regenbogen','regenbogen','flitzer'],['Die Legende',2.75,'gold','vulkan','titan','chaos']]},
 ].map((L,li)=>({...L,opp:L.opp.map(([name,x,skin,anim,pin,rule],oi)=>({id:`l${li}o${oi}`,li,oi,name,x,skin,anim:anim||'std',pin:pin||'std',rule:rule||''}))}));
 // the last opponent of every league plays with a special rule
 const BOSS={
@@ -1696,7 +1696,8 @@ const BOSS={
 const CHAOS=[['flummi',-1,7,'Flummi-Bande'],['gross',0,7,'Riesen-Schläger'],['mini',1,7,'Du schrumpfst'],['glatt',-1,7,'Glatteis'],['mauer',0,4,'Tor zugemauert'],['feuer',0,7,'Feuerschuss']];
 const OPPS=LEAGUES.flatMap(L=>L.opp);
 const beaten=li=>LEAGUES[li].opp.filter(o=>save.beat[o.id]).length;
-const stars=x=>{const n=clamp(Math.round(x*1.25),1,5);return `<span class="stars" aria-label="Stärke ${n} von 5">${ico('stern','on').repeat(n)+ico('stern').repeat(5-n)}</span>`};
+// strength stars: the bot's skill plus how hard its pin shoots
+const stars=(x,p)=>{const n=clamp(Math.round((x+(PN[p]?PN[p].pow-1:0))*1.25),1,5);return `<span class="stars" aria-label="Stärke ${n} von 5">${ico('stern','on').repeat(n)+ico('stern').repeat(5-n)}</span>`};
 const ACH=[
   {id:'tor1',name:'Erstes Tor',desc:'Schieß ein Tor gegen den Computer.',goal:1,val:()=>save.st.goals,gems:10},
   {id:'sieg1',name:'Erster Sieg',desc:'Gewinn ein Spiel gegen den Computer.',goal:1,val:()=>save.st.wins,skin:'eis'},
@@ -3724,6 +3725,7 @@ const onlineBack=()=>show(ot&&ot.s?'oturnier':'online');
 /* ---------- news ---------- */
 // what to tell you: someone passed you in a ranking or became your friend (from the server), new things in the shop and in the game
 const NEWS_UPD=[
+  {id:'ligaleichter',day:'2026-12-12',t:'Liga ab Diamant leichter',x:'Die Gegner in Diamant-, Meister- und Legenden-Liga sind jetzt schwächer. Sie werden nur noch langsam stärker als in der Gold-Liga.',go:'liga'},
   {id:'liganeu',day:'2026-12-12',t:'Die Liga ist aufgeräumt',x:'Oben wählst du die Liga, darunter siehst du ihre vier Gegner als Karten. So passt alles auf einen Bildschirm.',go:'liga'},
   {id:'liga5',day:'2026-12-12',t:'Alle Ligen gehen jetzt bis 5 Tore',x:'Auch Gold, Meister, Legenden und die Liga-Saison. So sind die Spiele kürzer.',go:'liga'},
   {id:'zuschauenbots',day:'2026-12-12',t:'Neu: Zuschauen bei Spielen gegen den Computer',x:'Wer mit Account gegen Bots spielt, steht jetzt auch in der Live-Liste. Wer zuschaut, siehst du am Auge oben. Mit der Einstellung „Zuschauer erlauben“ kannst du es ausschalten.',go:'online'},
@@ -4378,7 +4380,7 @@ function renderLiga(){
     const done=!!save.beat[o.id],can=open&&(oi===0||done||!!save.beat[L.opp[oi-1].id]),next=can&&!done&&!nextSet,B=o.rule&&BOSS[o.rule];
     if(next)nextSet=true;
     h+=`<button class="ocard${done?' done':''}${next?' next':''}${B?' boss':''}" data-l="${li}" data-o="${oi}"${can?'':' disabled'}${B?` style="--bc:${B.col}"`:''}>`+
-      `${B?`<em class="btag">${ico(B.ic)}Endgegner</em>`:''}<canvas data-skin="${o.skin}"></canvas><b>${o.name}</b>${stars(o.x)}`+
+      `${B?`<em class="btag">${ico(B.ic)}Endgegner</em>`:''}<canvas data-skin="${o.skin}"></canvas><b>${o.name}</b>${stars(o.x,o.pin)}`+
       `${B?`<small class="brule">${B.name}<i>${B.desc}</i></small>`:o.pin!=='std'?`<small>Pin: ${PN[o.pin].name}</small>`:''}`+
       `<span class="ost">${done?ico('haken')+'Besiegt':can?'Spielen':ico('schloss')+'gesperrt'}</span></button>`;
   });
@@ -4402,9 +4404,9 @@ const saiMove=(s,p)=>p<=2&&s.d<3?1:p===5&&s.d>0?-1:0;
 const saiBonus=(s,p)=>[3,2,1,0,0][p-1]*saiL(s).win;
 function mix32(x){x=Math.imul(x^x>>>16,0x7feb352d);x=Math.imul(x^x>>>15,0x846ca68b);return x^x>>>16}
 function mul32(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-// a game between two bots: the stronger one wins more often; the season's seed fixes the result on every device
+// a game between two bots: the stronger one (later in the league) wins more often; the season's seed fixes the result on every device
 function saiBot(s,r,i,a,b){
-  const L=saiL(s),g=L.goals,R=mul32(mix32(s.seed^mix32(r*16+i+1))),lo=Math.floor(R()*g),pa=1/(1+Math.exp(-3*(L.opp[a].x-L.opp[b].x)));
+  const L=saiL(s),g=L.goals,R=mul32(mix32(s.seed^mix32(r*16+i+1))),lo=Math.floor(R()*g),pa=1/(1+Math.exp(-.45*(a-b))); // the later the opponent in its league, the stronger (the boss is strongest)
   return R()<pa?[g,lo]:[lo,g];
 }
 function saiTable(s){
@@ -4487,7 +4489,7 @@ function renderSaison(){
   let h=`<div class="saiHead" style="--lc:${L.col}"><b>Saison ${s.n} · ${L.name}</b><small>${t.over?'Alle Spiele gespielt':`Spieltag ${n+1} von 5`} · bis ${L.goals} Tore · Sieg +${L.win} ${GEM}</small></div>`;
   if(!t.over){
     const o=L.opp[n],B=o.rule&&BOSS[o.rule];
-    h+=`<button class="opp next" id="saiNext"><canvas data-skin="${o.skin}"></canvas><span class="on"><b>Spieltag ${n+1}: ${o.name}</b><small>${stars(o.x)}${o.pin!=='std'?` · Pin: ${PN[o.pin].name}`:''}</small>${B?`<em class="boss" style="--bc:${B.col}">${ico(B.ic)}Endgegner: ${B.name}<i>${B.desc}</i></em>`:''}</span><span class="os">Spielen ›</span></button>`;
+    h+=`<button class="opp next" id="saiNext"><canvas data-skin="${o.skin}"></canvas><span class="on"><b>Spieltag ${n+1}: ${o.name}</b><small>${stars(o.x,o.pin)}${o.pin!=='std'?` · Pin: ${PN[o.pin].name}`:''}</small>${B?`<em class="boss" style="--bc:${B.col}">${ico(B.ic)}Endgegner: ${B.name}<i>${B.desc}</i></em>`:''}</span><span class="os">Spielen ›</span></button>`;
   }else{
     const p=t.me.pl,mv=saiMove(s,p),nx=LEAGUES[SAI_DIV[clamp(s.d+mv,0,3)]],bonus=saiBonus(s,p);
     const msg=p===1&&s.d===3?'Saison-Meister der Legenden-Liga!':mv>0?`Aufstieg in die ${nx.name}!`:mv<0?`Abstieg in die ${nx.name}.`:`Du bleibst in der ${L.name}.`;
@@ -5076,7 +5078,7 @@ function renderTur(){
     let h=`<div class="turhead" style="--lc:${C.col}"><span class="cupi">${ico('liga')}</span><div><b>${C.name}</b><small>Spiele bis 3 Tore, das Finale bis 5 · Sieg +${C.prize} ${GEM}</small></div></div>`;
     if(S.next){
       const o=tur.e[turOpp(S.r,S.m)];
-      h+=`<div class="turnext" style="--lc:${C.col}"><small>${ROUNDS[S.r]} · bis ${rGoals(S.r)} Tore</small><b>Du gegen ${esc(o.n)}</b><span>${stars(o.x)}${o.p!=='std'?` · Pin: ${PN[o.p].name}`:''}</span></div>`;
+      h+=`<div class="turnext" style="--lc:${C.col}"><small>${ROUNDS[S.r]} · bis ${rGoals(S.r)} Tore</small><b>Du gegen ${esc(o.n)}</b><span>${stars(o.x,o.p)}${o.p!=='std'?` · Pin: ${PN[o.p].name}`:''}</span></div>`;
       $('tuGo').textContent=ROUNDS[S.r]+' starten';
     }else if(S.won){
       h+=`<div class="turnext won" style="--lc:${C.col}"><b>Du hast den ${C.name} gewonnen!</b><span>${save.st['cup'+tur.c]}× gewonnen</span></div>`;
@@ -5412,7 +5414,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='8aac3b45b23e';
+const VERSION='a9e6ec644a76';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
