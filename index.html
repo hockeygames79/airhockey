@@ -154,6 +154,48 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .saiCard span{flex:1;display:grid;gap:2px}
 .saiCard b{font-size:18px;font-weight:800;color:var(--gold)}
 .saiCard small{font-size:13px;color:var(--soft)}
+/* tidier league: a row of leagues, one panel with the opponents as cards */
+.saiCard.off{border:1px dashed rgba(255,255,255,.18);background:#1d2229}
+.saiCard.off b{color:var(--soft)}
+.saiCard.off>.ico{color:var(--soft);width:24px;height:24px}
+.ltabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.ltabs button{display:grid;justify-items:center;gap:3px;padding:9px 2px 8px;border-radius:12px;border:1px solid var(--line);border-bottom:3px solid color-mix(in srgb,var(--lc) 50%,transparent);background:#1d2229;color:var(--soft);min-width:0}
+.ltabs button b{font-size:13.5px;font-weight:800;color:var(--lc);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ltabs button small{font-size:12px;font-weight:700;display:flex;align-items:center;gap:3px}
+.ltabs button .ico{width:13px;height:13px}
+.ltabs button[aria-selected=true]{background:color-mix(in srgb,var(--lc) 20%,#1d2229);border-color:var(--lc);color:var(--ink)}
+@media (max-width:520px){.ltabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.lpan{border:1px solid var(--line);border-top:4px solid var(--lc);border-radius:16px;padding:12px;display:grid;gap:12px;background:linear-gradient(180deg,#1f252e,#191e25)}
+.lhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}
+.lhead>b{font-size:22px;font-weight:800;color:var(--lc)}
+.lchips{display:flex;gap:6px;flex-wrap:wrap}
+.lchips span{font-size:12.5px;font-weight:700;color:var(--soft);background:rgba(255,255,255,.06);border-radius:999px;padding:4px 10px;display:flex;align-items:center;gap:4px}
+.lprog{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--soft)}
+.lprog i{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;display:block}
+.lprog u{display:block;height:100%;border-radius:99px;background:var(--lc);transition:width .4s}
+.hint.lock{display:flex;align-items:center;gap:8px;margin:0}
+.hint.lock .ico{flex:none;width:18px;height:18px}
+.ogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:700px){.ogrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-height:500px) and (min-width:600px){.ogrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ocard{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:24px 8px 10px;border-radius:14px;border:1px solid var(--line);background:#262d36;text-align:center;min-width:0;color:var(--ink)}
+.ocard canvas{width:56px;height:56px;margin-bottom:2px}
+.ocard b{font-size:15px;font-weight:800;line-height:1.15}
+.ocard small{font-size:12px;color:var(--soft);line-height:1.3}
+.ocard .brule{color:var(--bc);font-weight:800;display:grid;gap:1px}
+.ocard .brule i{font-style:normal;font-weight:500;color:var(--soft)}
+.ocard .btag{position:absolute;top:6px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:3px;font-style:normal;font-size:11px;font-weight:800;color:var(--bc);text-transform:uppercase;letter-spacing:.5px}
+.ocard .btag .ico{width:13px;height:13px}
+.ocard.boss{border-color:color-mix(in srgb,var(--bc) 60%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--bc) 12%,#262d36),#262d36 60%)}
+.ocard .ost{margin-top:auto;padding-top:6px;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:800;color:var(--soft)}
+.ocard .ost .ico{width:15px;height:15px}
+.ocard.next{border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(255,211,77,.14)}
+.ocard.next .ost{background:var(--gold);color:#121519;border-radius:999px;padding:6px 16px;margin-top:auto}
+.ocard.done .ost{color:#7ee2a8}
+.ocard:not(.next):not(:disabled) .ost{border:1px solid var(--line);border-radius:999px;padding:5px 14px}
+.ocard.done .ost{border-color:rgba(126,226,168,.4)!important}
+.ocard:disabled{opacity:.45}
+.ocard:disabled .ost{border:0;padding:0}
 .saiHead{border-top:4px solid var(--lc);border-radius:14px;padding:10px 12px;background:#20262e;display:grid;gap:2px}
 .saiHead b{font-size:18px;font-weight:800;color:var(--lc)}
 .saiHead small{font-size:13px;color:var(--soft)}
@@ -3682,6 +3724,7 @@ const onlineBack=()=>show(ot&&ot.s?'oturnier':'online');
 /* ---------- news ---------- */
 // what to tell you: someone passed you in a ranking or became your friend (from the server), new things in the shop and in the game
 const NEWS_UPD=[
+  {id:'liganeu',day:'2026-12-12',t:'Die Liga ist aufgeräumt',x:'Oben wählst du die Liga, darunter siehst du ihre vier Gegner als Karten. So passt alles auf einen Bildschirm.',go:'liga'},
   {id:'liga5',day:'2026-12-12',t:'Alle Ligen gehen jetzt bis 5 Tore',x:'Auch Gold, Meister, Legenden und die Liga-Saison. So sind die Spiele kürzer.',go:'liga'},
   {id:'zuschauenbots',day:'2026-12-12',t:'Neu: Zuschauen bei Spielen gegen den Computer',x:'Wer mit Account gegen Bots spielt, steht jetzt auch in der Live-Liste. Wer zuschaut, siehst du am Auge oben. Mit der Einstellung „Zuschauer erlauben“ kannst du es ausschalten.',go:'online'},
   {id:'partyx2',day:'2026-12-12',t:'Neu im Party-Modus: Tor zählt doppelt',x:'Wer dieses Power-up einsammelt, bekommt für das nächste Tor zwei Punkte. Es hält 10 Sekunden, das Tor, auf das du schießt, leuchtet dann gold.',go:'home'},
@@ -4304,38 +4347,47 @@ function renderSpiel(){
   markEnd($('hTarget'));
   $('hParty').setAttribute('aria-pressed',String(save.party));
 }
+// the league screen: one row of leagues to pick from, below it only the picked league with its 4 opponents as cards
+let ligaSel=null; // the league picked at the top (null: the one you are playing now)
+function ligaCur(){
+  const i=LEAGUES.findIndex((L,li)=>save.open[li]&&beaten(li)<4);if(i>=0)return i;
+  let j=0;LEAGUES.forEach((L,li)=>{if(save.open[li])j=li});
+  return Math.min(LEAGUES.length-1,j+(beaten(j)===4?1:0)); // all done: show the next one to unlock
+}
 function renderLiga(){
   syncGems();
+  const li=ligaSel??ligaCur(),L=LEAGUES[li],open=!!save.open[li],n=beaten(li);
   let h='';
   if(saiOn()){
     saiCheck();
     const s=save.sai,t=s.n?saiTable(s):null;
-    const sub=!s.n?'Neu: ganze Saisons mit Tabelle, Aufstieg und Abstieg':`Saison ${s.n} · ${t.L.name}${s.r.length?` · Platz ${t.me.pl}`:''} · ${t.over?'Saison vorbei':`Spieltag ${s.r.length+1} von 5`}`;
+    const sub=!s.n?'Ganze Saisons mit Tabelle, Aufstieg und Abstieg':`Saison ${s.n} · ${t.L.name}${s.r.length?` · Platz ${t.me.pl}`:''} · ${t.over?'Saison vorbei':`Spieltag ${s.r.length+1} von 5`}`;
     h+=`<button class="saiCard" id="saiGo">${ico('liga')}<span><b>Liga-Saison</b><small>${sub}</small></span>${ico('weiter')}</button>`;
-  }
-  LEAGUES.forEach((L,li)=>{
-    const open=save.open[li],n=beaten(li);
-    h+=`<section class="league" style="--lc:${L.col}"><div class="lh"><b>${L.name}<small>bis ${L.goals} Tore</small></b><span>${open?`${n} von 4 besiegt · Sieg +${L.win} ${GEM}`:'gesperrt'}</span></div>`;
-    if(open){
-      let nextSet=false;
-      L.opp.forEach((o,oi)=>{
-        const done=!!save.beat[o.id],can=oi===0||!!save.beat[L.opp[oi-1].id],next=can&&!done&&!nextSet;
-        if(next)nextSet=true;
-        h+=`<button class="opp${done?' done':''}${next?' next':''}" data-l="${li}" data-o="${oi}"${can?'':' disabled'}><canvas data-skin="${o.skin}"></canvas>`+
-          `<span class="on"><b>${o.name}</b><small><span aria-label="Stärke">${stars(o.x)}</span>${o.pin!=='std'?` · Pin: ${PN[o.pin].name}`:''}</small>${o.rule?`<em class="boss" style="--bc:${BOSS[o.rule].col}">${ico(BOSS[o.rule].ic)}Endgegner: ${BOSS[o.rule].name}<i>${BOSS[o.rule].desc}</i></em>`:''}</span><span class="os">${done?ico('haken')+' Besiegt':can?'Spielen ›':'gesperrt'}</span></button>`;
-      });
-      if(!nextSet&&n===4)h+=`<p class="hint">Alle besiegt! Du kannst jeden Gegner nochmal fordern.</p>`;
-    }else if(li===0||beaten(li-1)===4){
-      const miss=L.cost-save.gems;
-      h+=`<button class="buyL" data-buy="${li}"${miss>0?' disabled':''}>${miss>0?`Freischalten: ${L.cost} ${GEM} (dir fehlen ${miss})`:`Freischalten für ${L.cost} ${GEM}`}</button>`;
-    }else h+=`<p class="hint">Besieg zuerst alle Gegner der ${LEAGUES[li-1].name}. Danach kannst du sie für ${L.cost} ${GEM} freischalten.</p>`;
-    const ra=ACHM[LIGA_ACH[li]],got=!!save.ach[ra.id];
-    h+=`<div class="lrw${got?' got':''}"><canvas data-table="arena${li}"></canvas><span><b>${ico('medaille')}Liga-Belohnung</b><small>${rewardHTML(ra)} + Titel „${TM[LIGA_TTL[li]].name}“</small></span><em>${got?ico('haken')+'Geholt':open?`${n} von 4`:ico('schloss')}</em></div>`;
-    h+='</section>';
+  }else h+=`<div class="saiCard off">${ico('schloss')}<span><b>Liga-Saison</b><small>Schließ die Diamant-Liga ab, dann spielst du ganze Saisons mit Tabelle.</small></span></div>`;
+  h+=`<div class="ltabs" role="tablist" aria-label="Ligen">${LEAGUES.map((X,i)=>{const o=!!save.open[i],b=beaten(i);
+    return `<button role="tab" aria-selected="${i===li}" data-ls="${i}" style="--lc:${X.col}"><b>${X.name.replace('-Liga','')}</b><small>${!o?ico('schloss'):b===4?ico('haken')+'4/4':b+'/4'}</small></button>`}).join('')}</div>`;
+  h+=`<section class="lpan" style="--lc:${L.col}"><div class="lhead"><b>${L.name}</b><div class="lchips"><span>bis ${L.goals} Tore</span><span>Sieg +${L.win} ${GEM}</span></div></div>`;
+  if(open)h+=`<div class="lprog"><i><u style="width:${n*25}%"></u></i><span>${n===4?'Alle besiegt!':`${n} von 4 besiegt`}</span></div>`;
+  else if(li===0||beaten(li-1)===4){
+    const miss=L.cost-save.gems;
+    h+=`<button class="buyL" data-buy="${li}"${miss>0?' disabled':''}>${miss>0?`Freischalten: ${L.cost} ${GEM} (dir fehlen ${miss})`:`Freischalten für ${L.cost} ${GEM}`}</button>`;
+  }else h+=`<p class="hint lock">${ico('schloss')}<span>Besieg zuerst alle Gegner der ${LEAGUES[li-1].name}. Dann kannst du sie für ${L.cost} ${GEM} freischalten.</span></p>`;
+  h+='<div class="ogrid">';
+  let nextSet=false;
+  L.opp.forEach((o,oi)=>{
+    const done=!!save.beat[o.id],can=open&&(oi===0||done||!!save.beat[L.opp[oi-1].id]),next=can&&!done&&!nextSet,B=o.rule&&BOSS[o.rule];
+    if(next)nextSet=true;
+    h+=`<button class="ocard${done?' done':''}${next?' next':''}${B?' boss':''}" data-l="${li}" data-o="${oi}"${can?'':' disabled'}${B?` style="--bc:${B.col}"`:''}>`+
+      `${B?`<em class="btag">${ico(B.ic)}Endgegner</em>`:''}<canvas data-skin="${o.skin}"></canvas><b>${o.name}</b>${stars(o.x)}`+
+      `${B?`<small class="brule">${B.name}<i>${B.desc}</i></small>`:o.pin!=='std'?`<small>Pin: ${PN[o.pin].name}</small>`:''}`+
+      `<span class="ost">${done?ico('haken')+'Besiegt':can?'Spielen':ico('schloss')+'gesperrt'}</span></button>`;
   });
-  if(!saiOn())h+=`<section class="league" style="--lc:#7fdcf5"><div class="lh"><b>Liga-Saison</b><span>${ico('schloss')}gesperrt</span></div><p class="hint">Schließ die Diamant-Liga ab. Dann spielst du ganze Saisons mit Tabelle, Aufstieg und Abstieg.</p></section>`;
+  h+='</div>';
+  const ra=ACHM[LIGA_ACH[li]],got=!!save.ach[ra.id];
+  h+=`<div class="lrw${got?' got':''}"><canvas data-table="arena${li}"></canvas><span><b>${ico('medaille')}Liga-Belohnung</b><small>${rewardHTML(ra)} + Titel „${TM[LIGA_TTL[li]].name}“</small></span><em>${got?ico('haken')+'Geholt':open?`${n} von 4`:ico('schloss')}</em></div>`;
+  h+='</section>';
   $('ligaList').innerHTML=h;
-  $('ligaList').querySelectorAll('canvas[data-skin]').forEach(el=>paintMallet(el,el.dataset.skin,44));
+  $('ligaList').querySelectorAll('canvas[data-skin]').forEach(el=>paintMallet(el,el.dataset.skin,56));
   $('ligaList').querySelectorAll('canvas[data-table]').forEach(el=>paintThumb(el,el.dataset.table,30,46));
 }
 const LIGA_ACH=['bronze','silber','gold','diamant','meisterliga','legendenliga'],LIGA_TTL=['bronzesieger','silbersieger','goldsieger','diamantchamp','meisterchamp','legendenchamp'];
@@ -5198,7 +5250,7 @@ $('rBody').addEventListener('click',e=>{
   else if(t.dataset.t)netSend({t:'regeln',time:0,target:+t.dataset.t});
 });
 $('rGo').addEventListener('click',()=>netSend({t:'start'}));
-$('goLiga').addEventListener('click',()=>show('liga'));
+$('goLiga').addEventListener('click',()=>{ligaSel=null;show('liga')});
 $('goShop').addEventListener('click',()=>{shopSel=null;limSel=null;pLast='';if(limNew())shopTab='lim';show('shop')});
 $('goPass').addEventListener('click',()=>show('pass'));
 $('goTrain').addEventListener('click',()=>show('train'));
@@ -5304,7 +5356,8 @@ $('saiBody').addEventListener('click',e=>{
 });
 $('ligaList').addEventListener('click',e=>{
   if(e.target.closest('#saiGo')){show('saison');return}
-  const o=e.target.closest('.opp');
+  const t=e.target.closest('[data-ls]');if(t){ligaSel=+t.dataset.ls;renderLiga();return}
+  const o=e.target.closest('.opp,.ocard');
   if(o&&!o.disabled){newGame('league',+o.dataset.l,+o.dataset.o);return}
   const b=e.target.closest('.buyL');
   if(b&&!b.disabled){
@@ -5359,7 +5412,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='445f5facbfba';
+const VERSION='8aac3b45b23e';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
