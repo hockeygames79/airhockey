@@ -47,6 +47,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .big:active{transform:translateY(1px)}
 .alt{background:#2c333d;color:var(--ink)}
 .lbl{font-size:14px;color:var(--soft);margin:4px 0 -4px}
+.lvrw{display:flex;align-items:center;gap:10px;margin:6px 0 0;padding:8px 10px;border-radius:12px;border:1px dashed rgba(255,215,77,.4);background:rgba(255,211,77,.06)}
+.lvrw>.ico{width:22px;height:22px;color:var(--gold);flex:none}
+.lvrw span{display:grid;gap:1px}.lvrw b{font-size:14px}.lvrw small{font-size:13px;color:var(--soft)}
 .lbl.wql{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:10px}
 .lbl.wql span{font-size:12.5px}
 .ach.wqb{border-style:dashed}
@@ -370,8 +373,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .door.c0{--dc:linear-gradient(160deg,#d8383f,#97161f)}
 .door.c1{--dc:linear-gradient(160deg,#25935a,#11592f)}
 .door.c2{--dc:linear-gradient(160deg,#2f62c9,#173a85)}
-.door.big{--dc:linear-gradient(160deg,#ffe27e,#e0a414)}
-.door.big .lid b{color:#7a1a12;text-shadow:none}
+.door.d24{--dc:linear-gradient(160deg,#ffe27e,#e0a414)}
+.door.d24 .lid b{color:#7a1a12;text-shadow:none}
 .door.shut .lid{filter:saturate(.55) brightness(.62)}
 .door.shut .lid b{color:#e8d9a8}
 .door.ready .lid{animation:advGlow 1.6s ease-in-out infinite}
@@ -1074,6 +1077,13 @@ const P={
       c.fillStyle='#7fdcf5';dot(c,0,r*.255,r*.045);
       c.fillStyle='rgba(255,255,255,.85)';for(const [x,y,z] of [[-.56,-.52,.04],[.58,-.48,.035],[.02,.58,.03]]){starPath(c,x*r,y*r,z*r*2.2,4,.3);c.fill()}}
     else{c.fillStyle=gd;starPath(c,0,-r*.02,r*.44);c.fill();c.fillStyle='rgba(255,255,255,.6)';starPath(c,-r*.1,-r*.14,r*.11,4,.3);c.fill()}},
+  badge:(b0,b1,m,num)=>(c,r)=>{const g=c.createRadialGradient(0,-r*.2,0,0,0,r);g.addColorStop(0,b0);g.addColorStop(1,b1);disc(c,r,g);
+    const gd=c.createLinearGradient(-r,-r,r,r);m.forEach((v,i)=>gd.addColorStop(i/(m.length-1),v));
+    c.strokeStyle=gd;c.lineWidth=r*.09;c.beginPath();c.arc(0,0,r*.9,0,TAU);c.stroke();
+    c.fillStyle=gd;for(const sg of [-1,1])for(let i=0;i<6;i++){const a=Math.PI/2+sg*(.55+i*.3),x=Math.cos(a)*r*.68,y=Math.sin(a)*r*.68;
+      c.save();c.translate(x,y);c.rotate(a+sg*Math.PI/2+sg*.5);c.beginPath();c.ellipse(0,0,r*.055,r*.14,0,0,TAU);c.fill();c.restore()}
+    starPath(c,0,-r*.64,r*.12,5,.45);c.fill();
+    c.font=`800 ${r*.6}px Rubik, sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(String(num),0,r*.1)},
 };
 const SKINS=[
   {id:'rot',name:'Klassik Rot',price:0,p:P.plain('#e5483b','#a8291f')},
@@ -1096,6 +1106,11 @@ const SKINS=[
   {id:'lava',name:'Lava',ach:'profi',p:P.lava()},
   {id:'champ',name:'Champion',ach:'silber',p:P.champ()},
   {id:'diamant',name:'Diamant',ach:'diamant',p:P.diamond(),spin:.3},
+  {id:'abz10',name:'Abzeichen 10',lv:10,p:P.badge('#6a4226','#24150b',['#7a4a22','#f3b985','#9a5c2c'],10)},
+  {id:'abz20',name:'Abzeichen 20',lv:20,p:P.badge('#4f5a68','#1b2129',['#7d8996','#f7fafc','#9aa6b3'],20)},
+  {id:'abz30',name:'Abzeichen 30',lv:30,p:P.badge('#28337a','#0e1232',['#8a6510','#ffe9a0','#c99a2e'],30)},
+  {id:'abz40',name:'Abzeichen 40',lv:40,p:P.badge('#11607a','#052129',['#3fb4dc','#effdff','#7fdcf5'],40)},
+  {id:'abz50',name:'Abzeichen 50',lv:50,p:P.badge('#3a1450','#0b0414',['#ff6fa8','#ffe9a0','#7fdcf5','#b98cff'],50)},
   {id:'meisterstern',name:'Meisterstern',ach:'meisterliga',p:P.laurel('#8a4fe8','#2a0f5c','star')},
   {id:'lgd',name:'Legende',ach:'legendenliga',p:P.laurel('#4a3414','#0b0805','crown')},
   {id:'muetze',name:'Nikolausmütze',adv:2026,door:4,p:P.santa()},
@@ -1671,6 +1686,15 @@ const lvNeed=L=>100+25*(L-1);
 function lvOf(xp){let L=1,x=Math.max(0,Math.floor(xp)||0);while(x>=lvNeed(L)&&L<999){x-=lvNeed(L);L++}return {lv:L,into:x,need:lvNeed(L)}}
 // players from before levels existed start with experience for what they already played
 const xpFromSt=t=>t.wins*50+Math.max(0,t.games-t.wins)*20+t.goals*3+t.two*15+t.quests*30+t.days*20;
+const LV_SKIN={10:'abz10',20:'abz20',30:'abz30',40:'abz40',50:'abz50'};
+const lvRw=L=>L%5?null:{gems:Math.min(300,25+5*L),skin:LV_SKIN[L]};
+const lvRwTxt=r=>[`+${r.gems} ${GEM}`,r.skin&&`Skin „${SK[r.skin].name}“`].filter(Boolean).join(' + ');
+function lvRewards(){
+  const lv=lvOf(save.xp).lv,out=[];
+  for(let L=(Math.floor(save.lvr/5)+1)*5;L<=lv;L+=5){const r=lvRw(L);save.gems+=r.gems;if(r.skin&&!save.skins.includes(r.skin))save.skins.push(r.skin);out.push([L,r]);save.lvr=L}
+  return out;
+}
+const lvNext=()=>{const lv=lvOf(save.xp).lv,L=(Math.floor(lv/5)+1)*5;return [L,lvRw(L)]};
 const lvTitle=(id,name,L)=>({id,name,how:`Erreiche Stufe ${L}.`,ok:()=>lvOf(save.xp).lv>=L});
 const TITLES=[
   {id:'neuling',name:'Neuling',how:'Hast du von Anfang an.',ok:()=>true},
@@ -1757,7 +1781,7 @@ const rewardHTML=a=>[a.gems&&`+${a.gems} ${GEM}`,a.skin&&`Skin „${SK[a.skin].n
 function defSave(){return{v:1,gems:0,skins:['rot'],skin:'rot',anims:['std'],anim:'std',pins:['std'],pin:'std',pucks:['std'],puck:'std',tables:['std'],table:'std',
   open:LEAGUES.map((_,i)=>i===0),beat:{},ach:{},
   st:{goals:0,wins:0,games:0,two:0,shut:0,comeback:0,schwer:0,buys:0,top:0,golden:0,bank:0,power:0,quests:0,days:0,train:0,tur:0,cup0:0,cup1:0,cup2:0,otur:0,saiWin:0,saiUp:0},
-  daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},wq:{w:-99,ids:[],p:[0,0,0],done:[false,false,false],bonus:false},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[]},sai:{n:0,d:1,r:[],seed:0,hist:[],top:1},xp:0,titles:[],title:'neuling',
+  daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},wq:{w:-99,ids:[],p:[0,0,0],done:[false,false,false],bonus:false},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[]},sai:{n:0,d:1,r:[],seed:0,hist:[],top:1},xp:0,lvr:0,titles:[],title:'neuling',
   target:7,time:0,opp:1,n:1,duo:0,dlv:1,party:false,sound:true,replay:true,speed:true,rank:true,zusch:true,trb:{ziel:0,bande:0,torwart:0},nws:0}}
 const SHOP_KEYS=['skin','pin','puck','table','anim'];
 function fix(d){
@@ -1809,6 +1833,7 @@ function fix(d){
     const p=Array.isArray(q.p)?q.p:[],dn=Array.isArray(q.done)?q.done:[];
     s2.quests={day:q.day,ids:q.ids.slice(),p:q.ids.map((id,i)=>clamp(Math.floor(+p[i]||0),0,QM[id].goal)),done:q.ids.map((_,i)=>dn[i]===true)};
   }
+  if(Number.isInteger(d.lvr)&&d.lvr>0)s2.lvr=Math.min(5000,d.lvr-d.lvr%5);
   const wq=d.wq;
   if(wq&&typeof wq==='object'&&Number.isInteger(wq.w)&&Array.isArray(wq.ids)&&wq.ids.length===3&&wq.ids.every(id=>WQM[id])){
     const p=Array.isArray(wq.p)?wq.p:[],dn=Array.isArray(wq.done)?wq.done:[];
@@ -1887,7 +1912,9 @@ function merge(srv,loc,bas){
   m.gems=add(srv.gems,loc.gems,bas.gems);
   for(const k in m.st)m.st[k]=k==='top'?Math.max(srv.st.top,loc.st.top):add(srv.st[k],loc.st[k],bas.st[k]);
   for(const k of ['skins','anims','pins','pucks','tables','titles'])m[k]=[...new Set([...srv[k],...loc[k]])];
-  m.xp=add(srv.xp,loc.xp,bas.xp);
+  m.xp=add(srv.xp,loc.xp,bas.xp);m.lvr=Math.max(+srv.lvr||0,+loc.lvr||0);
+  // level rewards both devices handed out on their own count only once
+  {let g=0;for(let L=(Math.floor((+bas.lvr||0)/5)+1)*5;L<=Math.min(+srv.lvr||0,+loc.lvr||0);L+=5)g+=lvRw(L).gems;m.gems=Math.max(0,m.gems-g)}
   for(const k in m.trb)m.trb[k]=Math.max(+(srv.trb&&srv.trb[k])||0,+(loc.trb&&loc.trb[k])||0);
   m.nws=Math.max(+srv.nws||0,+loc.nws||0);
   m.open=m.open.map((v,i)=>v||loc.open[i]);
@@ -3540,6 +3567,7 @@ const onlineBack=()=>show(ot&&ot.s?'oturnier':'online');
 /* ---------- news ---------- */
 // what to tell you: someone passed you in a ranking or became your friend (from the server), new things in the shop and in the game
 const NEWS_UPD=[
+  {id:'stufenbelohnung',day:'2026-12-12',t:'Neu: Belohnungen für Stufen',x:'Jede 5. Stufe bringt jetzt Gems, jede 10. dazu einen Abzeichen-Skin. Wer schon weiter ist, bekommt sie nachgeliefert.',go:'profil'},
   {id:'wochenaufgaben',day:'2026-12-12',t:'Neu: Wochenaufgaben',x:'Jede Woche gibt es drei größere Aufgaben mit mehr Gems. Schaffst du alle drei, gibt es noch einen Bonus. Du findest sie unter „Aufgaben“.',go:'aufg'},
   {id:'ligapokal',day:'2026-12-12',t:'Neu: Liga-Belohnungen',x:'Für jede geschaffte Liga gibt es jetzt einen eigenen Arena-Tisch und einen Champion-Titel. Schau in die Liga.',go:'liga'},
   {id:'ligasaison',day:'2026-12-12',t:'Neu: Liga-Saison',x:'Nach der Diamant-Liga spielst du ganze Saisons mit Tabelle, Aufstieg und Abstieg. Du findest sie oben in der Liga.',go:'liga'},
@@ -3840,6 +3868,7 @@ function toast(html,kind){
 function checkAch(){
   checkTitles();
   let any=false;
+  {const got=lvRewards();if(got.length){store();toast(`<b>Stufen-Belohnung${got.length>1?'en':''}</b><span>${got.map(([L,r])=>`Stufe ${L}: ${lvRwTxt(r)}`).join(' · ')}</span>`,'ach')}}
   const late=[];
   for(const a of ACH)if(save.ach[a.id])for(const [k,key,map,w] of [['skin','skins',SK,'Skin'],['anim','anims',AN,'Tor-Animation'],['pin','pins',PN,'Pin'],['puck','pucks',PK,'Puck'],['table','tables',TBM,'Tisch']])
     if(a[k]&&!save[key].includes(a[k])){save[key].push(a[k]);late.push(`${w} „${map[a[k]].name}“`)}
@@ -3985,7 +4014,7 @@ function renderAdvent(){
     (wait>1?`${wait} Türchen warten auf dich.`:wait===1?'Ein Türchen wartet auf dich.':day<24?'Morgen geht es weiter.':'Alle Türchen sind offen.')+'</p>';
   h+='<div class="doors">'+ADV_ORDER.map((n,i)=>{
     const open=a.d.includes(n),ready=!open&&n<=day;
-    return `<button class="door c${i%3}${open?' open':ready?' ready':' shut'}${n===24?' big':''}" data-n="${n}"${ready?'':' aria-disabled="true"'} aria-label="Türchen ${n}${open?', offen':ready?', öffnen':', noch zu'}">`+
+    return `<button class="door c${i%3}${open?' open':ready?' ready':' shut'}${n===24?' d24':''}" data-n="${n}"${ready?'':' aria-disabled="true"'} aria-label="Türchen ${n}${open?', offen':ready?', öffnen':', noch zu'}">`+
       `<span class="in">${open?`<small>${n}</small>`+prizePic(advPrize(n,a.y)):''}</span>${open?'':`<span class="lid"><b>${n}</b></span>`}</button>`;
   }).join('')+'</div>';
   h+=`<p class="hint">${a.d.length} von 24 Türchen offen. Verpasste Türchen kannst du bis zum ${ADV_LAST}. Dezember nachholen.`+
@@ -4030,7 +4059,7 @@ function passReady(){const S=passCur();if(!S)return [];const p=passState(),lv=pa
 function gain(n){
   if(!n)return {xp:0,pass:0};
   const l0=lvOf(save.xp).lv;save.xp+=n;const l1=lvOf(save.xp).lv;
-  if(l1>l0)toast(`<b>Stufe ${l1}!</b><span>Du bist eine Stufe aufgestiegen.</span>`,'ach');
+  if(l1>l0){const got=lvRewards();toast(`<b>Stufe ${l1}!</b><span>${got.length?'Belohnung: '+got.map(([,r])=>lvRwTxt(r)).join(' + '):'Du bist eine Stufe aufgestiegen.'}</span>`,'ach')}
   return {xp:n,pass:passAdd(n)};
 }
 function checkTitles(){
@@ -4045,7 +4074,8 @@ function renderProfil(){
   const L=lvOf(save.xp),t=curTitle(),S=save.st,list=TITLES.filter(x=>!x.admin||titleOk(x)),have=list.filter(titleOk).length;
   let h=`<section class="league prof" style="--lc:#ffd34d"><div class="pf"><canvas id="pfSkin" aria-hidden="true"></canvas><div><b class="pfn">${esc(acc&&acc.token?acc.name:'Du')}</b><span class="pft">${esc(t.name)}</span></div></div>`+
     `<div class="lvl"><b>Stufe ${L.lv}</b></div><span class="bar"><i style="width:${L.into/L.need*100}%"></i></span><small class="hint">${L.into} von ${L.need} Erfahrung bis Stufe ${L.lv+1}</small>`+
-    `<p class="hint">Erfahrung bekommst du für jedes Spiel, jede Tagesaufgabe und die tägliche Belohnung.</p>`+
+    (()=>{const [N,r]=lvNext();return `<p class="lvrw">${ico('geschenk')}<span><b>Nächste Belohnung bei Stufe ${N}</b><small>${lvRwTxt(r)}</small></span></p>`})()+
+    `<p class="hint">Erfahrung bekommst du für jedes Spiel, jede Aufgabe und die tägliche Belohnung. Jede 5. Stufe bringt Gems, jede 10. dazu einen Abzeichen-Skin.</p>`+
     (rk?`<p class="hint">Rangliste: ${tierTag(rk.pts)} · ${rk.pts} Punkte · ${rk.wins} von ${rk.games} Spielen gewonnen</p>`:'')+`</section>`;
   h+=`<div class="pstats">${[['Spiele',S.games+S.two],['Siege',S.wins],['Tore',S.goals],['Zu null',S.shut],['Härtester Schuss',S.top+' km/h'],['Liga-Gegner',Object.keys(save.beat).length]].map(([k,v])=>`<span><b>${v}</b><small>${k}</small></span>`).join('')}</div>`;
   h+=`<p class="lbl">Titel: ${have} von ${list.length}. Tipp einen an, dann steht er unter deinem Namen.</p>`;
@@ -4342,7 +4372,7 @@ const limOf=it=>it.lim?SEA[it.lim]:it.adv?ADV_SEA:it.pass?PASS_SEA[it.pass]:it.w
 function wkOffer(){
   const i=wkCur();if(i<0)return null;
   if(save.wk.w!==i){
-    const c=[];for(const k of SHOP_KEYS)for(const it of SHOP[k].list())if(it.price>0&&!it.ach&&!it.adv&&!it.lim&&!it.pass&&it.wk==null&&!save[SHOP[k].own].includes(it.id))c.push([k,it.id]);
+    const c=[];for(const k of SHOP_KEYS)for(const it of SHOP[k].list())if(it.price>0&&!it.ach&&!it.lv&&!it.adv&&!it.lim&&!it.pass&&it.wk==null&&!save[SHOP[k].own].includes(it.id))c.push([k,it.id]);
     const R=srand(i*104729+7),pk=c.length?c[R()*c.length|0]:['',''];save.wk={w:i,k:pk[0],id:pk[1]};store(true);
   }
   const o=save.wk;return o.k&&SHOP[o.k].map[o.id]?{k:o.k,it:SHOP[o.k].map[o.id]}:null;
@@ -4351,7 +4381,7 @@ const half=p=>Math.max(5,Math.round(p/10)*5);
 function priceOf(k,it){const o=save.wk;return o.w===wkCur()&&o.k===k&&o.id===it.id?half(it.price):it.price}
 function itemState(it,tab){
   const T2=SHOP[tab],own=save[T2.own].includes(it.id),on=save[T2.cur]===it.id;
-  return on?'on':own?'own':it.ach?'ach':it.adv?'adv':it.pass?'pass':(it.lim||it.wk!=null)&&seaState(limOf(it))!=='now'?'lim':'buy';
+  return on?'on':own?'own':it.ach?'ach':it.lv?'lv':it.adv?'adv':it.pass?'pass':(it.lim||it.wk!=null)&&seaState(limOf(it))!=='now'?'lim':'buy';
 }
 const curKind=()=>shopTab==='lim'?(limSel?limSel.kind:'skin'):shopTab,curId=()=>shopTab==='lim'?(limSel?limSel.id:save.skin):shopSel;
 // a normal tab shows limited things only while you can get them, or once they are yours
@@ -4385,14 +4415,15 @@ function itemPic(kind,it){
 function itemLab(kind,it,stt){
   if(stt==='lim'){const S=limOf(it);return seaState(S)==='soon'?ico('kalender')+' ab '+fmtShort(S.from):'Vorbei'}
   if(stt==='buy'){const pr=priceOf(kind,it);return pr<it.price?`<s>${it.price}</s> ${pr} ${GEM}`:`${it.price} ${GEM}`}
-  return {on:'Ausgewählt',own:'Gehört dir',ach:ico('medaille')+' Erfolg',adv:ico('kalender')+' Advent',pass:ico('pass')+' Pass'}[stt];
+  return {on:'Ausgewählt',own:'Gehört dir',ach:ico('medaille')+' Erfolg',lv:ico('stern')+' Stufe '+it.lv,adv:ico('kalender')+' Advent',pass:ico('pass')+' Pass'}[stt];
 }
 const itemBtn=(kind,it,sel,lim)=>{const stt=itemState(it,kind),deal=stt==='buy'&&priceOf(kind,it)<it.price;
   return `<button class="item is-${stt}${deal?' is-deal':''}" data-id="${it.id}"${lim?` data-k="${kind}"`:''} aria-pressed="${sel}"${stt==='own'?' aria-label="'+it.name+', gehört dir"':''}>${stt==='own'?`<i class="ok">${ico('haken')}</i>`:''}${itemPic(kind,it)}<b>${it.name}</b><small>${itemLab(kind,it,stt)}</small></button>`};
 // the normal tabs are split into sections, each with how many of it you have
-const SECTS=[['Shop','shop',x=>!x.ach&&!x.adv&&!x.lim&&!x.pass&&x.wk==null],['Erfolge','medaille',x=>!!x.ach],['Adventskalender','kalender',x=>!!x.adv],['Limitiert','stern',x=>!!x.lim],['Saison-Pass','pass',x=>!!x.pass],['Wochen-Skins','shop',x=>x.wk!=null]];
+const SECTS=[['Shop','shop',x=>!x.ach&&!x.lv&&!x.adv&&!x.lim&&!x.pass&&x.wk==null],['Erfolge','medaille',x=>!!x.ach],['Stufen','stern',x=>!!x.lv],['Adventskalender','kalender',x=>!!x.adv],['Limitiert','stern',x=>!!x.lim],['Saison-Pass','pass',x=>!!x.pass],['Wochen-Skins','shop',x=>x.wk!=null]];
 function itemInfo(kind,it,stt){return itemInfo0(kind,it,stt)+(kind==='pin'&&it.pass?pinStats(it):'')}
 function itemInfo0(kind,it,stt){
+  if(stt==='lv')return `Belohnung für Stufe ${it.lv}. Du bist gerade Stufe ${lvOf(save.xp).lv}.`;
   if(stt==='ach')return `Belohnung für den Erfolg „${ACHM[it.ach].name}“: ${ACHM[it.ach].desc}`+(kind==='pin'?pinStats(it):'');
   if(stt==='adv')return `Gibt es nur im Adventskalender ${it.adv}, hinter Türchen ${it.door}.`;
   if(it.pass){const S=PASS_M[it.pass];if(seaState(S)==='soon')return `Belohnung im Saison-Pass (${S.name}), Stufe ${it.lvl}. Die Saison startet am ${fmtLong(S.from)}.`;return seaState(S)==='now'?`Belohnung im Saison-Pass (${S.name}), Stufe ${it.lvl}. ${seaLeft(S)[0].toUpperCase()+seaLeft(S).slice(1)}.`:`Belohnung im Saison-Pass (${S.name}), Stufe ${it.lvl}. Gibt es nicht mehr.`}
@@ -4433,8 +4464,8 @@ function renderShop(){
   const stt=itemState(it,K),act=$('sAct'),S=limOf(it),pr=priceOf(K,it),passNow=!!it.pass&&seaState(PASS_M[it.pass])==='now';
   $('sName').textContent=it.name;
   $('sInfo').innerHTML=itemInfo(K,it,stt);
-  act.disabled=stt==='on'||stt==='ach'||stt==='lim'||(stt==='adv'&&seaState(ADV_SEA)!=='now')||(stt==='pass'&&!passNow)||(stt==='buy'&&save.gems<pr);
-  act.innerHTML=stt==='on'?ico('haken')+' Ausgewählt':stt==='own'?'Auswählen':stt==='ach'?ico('medaille')+' Erfolg':
+  act.disabled=stt==='on'||stt==='ach'||stt==='lv'||stt==='lim'||(stt==='adv'&&seaState(ADV_SEA)!=='now')||(stt==='pass'&&!passNow)||(stt==='buy'&&save.gems<pr);
+  act.innerHTML=stt==='on'?ico('haken')+' Ausgewählt':stt==='own'?'Auswählen':stt==='ach'?ico('medaille')+' Erfolg':stt==='lv'?ico('stern')+' Stufe '+it.lv:
     stt==='adv'?ico('kalender')+(seaState(ADV_SEA)==='now'?' Zum Kalender':' Adventskalender'):
     stt==='pass'?ico('pass')+(passNow?' Zum Saison-Pass':seaState(PASS_M[it.pass])==='soon'?' ab '+fmtShort(PASS_M[it.pass].from):' Saison-Pass'):
     stt==='lim'?(seaState(S)==='soon'?ico('kalender')+' ab '+fmtShort(S.from):'Vorbei'):
@@ -5165,7 +5196,7 @@ $('sAct').addEventListener('click',()=>{
     if(it.adv){if(seaState(ADV_SEA)==='now')show('advent');return}
     if(it.pass){if(seaState(PASS_M[it.pass])==='now')show('pass');return}
     const pr=priceOf(curKind(),it),S=limOf(it);
-    if(it.ach||(S&&seaState(S)!=='now')||(API&&!clockOk&&S)||save.gems<pr)return;
+    if(it.ach||it.lv||(S&&seaState(S)!=='now')||(API&&!clockOk&&S)||save.gems<pr)return;
     save.gems-=pr;own.push(it.id);save.st.buys++;snd('buy');
   }
   save[T2.cur]=it.id;
@@ -5200,7 +5231,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='cbd45a20b269';
+const VERSION='18b0ef69e780';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
