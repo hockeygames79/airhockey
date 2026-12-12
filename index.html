@@ -140,6 +140,41 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .opp.next .os{background:var(--gold);color:#121519;border-radius:10px;padding:7px 12px}
 .buyL{height:50px;border-radius:12px;border:0;background:var(--gold);color:#121519;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px}
 .buyL:disabled{background:#2c333d;color:var(--soft)}
+.saiCard{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:2px solid var(--gold);background:linear-gradient(135deg,#3a3420,#20262e);text-align:left;min-height:64px}
+.saiCard>.ico{width:30px;height:30px;color:var(--gold);flex:none}
+.saiCard>.ico:last-child{width:20px;height:20px}
+.saiCard span{flex:1;display:grid;gap:2px}
+.saiCard b{font-size:18px;font-weight:800;color:var(--gold)}
+.saiCard small{font-size:13px;color:var(--soft)}
+.saiHead{border-top:4px solid var(--lc);border-radius:14px;padding:10px 12px;background:#20262e;display:grid;gap:2px}
+.saiHead b{font-size:18px;font-weight:800;color:var(--lc)}
+.saiHead small{font-size:13px;color:var(--soft)}
+.saiIntro{display:grid;gap:10px;padding:4px}
+.saiIntro p{margin:0;line-height:1.4}
+.saiIntro ul{margin:0;padding-left:20px;display:grid;gap:4px;color:var(--soft)}
+.saiEnd{border:2px solid var(--line);border-radius:14px;padding:12px;background:#2a313b;display:grid;gap:6px;text-align:center}
+.saiEnd.good{border-color:#3ecf6e}.saiEnd.bad{border-color:#ff6b5e}
+.saiEnd>b{font-size:20px;font-weight:800}
+.saiEnd small{color:var(--gold);font-weight:700}
+.stab{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.stab th{font-size:12px;color:var(--soft);font-weight:700;padding:4px 3px;text-align:center}
+.stab td{padding:6px 3px;text-align:center;border-top:1px solid var(--line)}
+.stab .tn{text-align:left;width:100%}
+.stab td.tn span{display:flex;align-items:center;gap:6px}
+.stab tr.me td{background:rgba(255,211,77,.12);font-weight:800}
+.stab tr.up td:first-child{box-shadow:inset 4px 0 #3ecf6e}
+.stab tr.down td:first-child{box-shadow:inset 4px 0 #ff6b5e}
+.stab canvas{flex:none}
+.zup,.zdn{display:inline-block;width:10px;height:10px;border-radius:3px;background:#3ecf6e;margin-right:5px;vertical-align:-1px}.zdn{background:#ff6b5e}
+.saiH{margin:6px 4px 0;font-size:15px;color:var(--soft)}
+.mday{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#232a33;display:grid;gap:4px}
+.mday.cur{border-color:var(--gold)}
+.mday h4{margin:0;font-size:13px;color:var(--soft);font-weight:700}
+.mres{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-size:14px}
+.mres span:first-child{text-align:right}
+.mres b{min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
+.mres.me{font-weight:800}.mres.win b{color:#7be495}.mres.lose b{color:#ff8b7d}
+.mres small{color:var(--soft);font-weight:500}
 .hint{margin:0;color:var(--soft);font-size:14px;padding:2px 4px 4px}
 /* shop */
 .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:10px 14px 0;flex:none}
@@ -699,6 +734,12 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
     <div class="scroll" id="ligaList"></div>
   </div>
 </div>
+<div class="screen" id="saison" hidden>
+  <div class="panel" role="dialog" aria-labelledby="sat">
+    <header><button class="chip" id="saiBack"><span data-ic="zurueck"></span>Liga</button><h2 id="sat">Liga-Saison</h2><span class="gems" data-gems></span></header>
+    <div class="scroll" id="saiBody"></div>
+  </div>
+</div>
 
 <div class="screen" id="shop" hidden>
   <div class="panel" role="dialog" aria-labelledby="st">
@@ -828,7 +869,7 @@ const srand=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
 const cv=$('c'),ctx=cv.getContext('2d');
 const off=document.createElement('canvas'),oc=off.getContext('2d');
 const pauseBtn=$('pause'),menu=$('menu'),end=$('end');
-const screens={uebers:$('uebers'),home:$('home'),online:$('online'),raum:$('raum'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),advent:$('advent'),pass:$('pass'),profil:$('profil'),freunde:$('freunde'),rang:$('rang'),einst:$('einst'),train:$('train'),turnier:$('turnier'),oturnier:$('oturnier'),news:$('news')};
+const screens={uebers:$('uebers'),home:$('home'),online:$('online'),raum:$('raum'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),advent:$('advent'),pass:$('pass'),profil:$('profil'),freunde:$('freunde'),rang:$('rang'),einst:$('einst'),train:$('train'),turnier:$('turnier'),oturnier:$('oturnier'),news:$('news'),saison:$('saison')};
 const KMH=.036,REPSPEED=.4; // km/h per unit/s (1 unit = 1 cm); replay speed
 let dpr=1,s=1,land=false,T=[1,0,0,1,0,0];
 
@@ -1636,8 +1677,8 @@ const rewardHTML=a=>[a.gems&&`+${a.gems} ${GEM}`,a.skin&&`Skin „${SK[a.skin].n
 /* ---------- saved progress (stays on this device) ---------- */
 function defSave(){return{v:1,gems:0,skins:['rot'],skin:'rot',anims:['std'],anim:'std',pins:['std'],pin:'std',pucks:['std'],puck:'std',tables:['std'],table:'std',
   open:LEAGUES.map((_,i)=>i===0),beat:{},ach:{},
-  st:{goals:0,wins:0,games:0,two:0,shut:0,comeback:0,schwer:0,buys:0,top:0,golden:0,bank:0,power:0,quests:0,days:0,train:0,tur:0,cup0:0,cup1:0,cup2:0,otur:0},
-  daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[]},xp:0,titles:[],title:'neuling',
+  st:{goals:0,wins:0,games:0,two:0,shut:0,comeback:0,schwer:0,buys:0,top:0,golden:0,bank:0,power:0,quests:0,days:0,train:0,tur:0,cup0:0,cup1:0,cup2:0,otur:0,saiWin:0,saiUp:0},
+  daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[]},sai:{n:0,d:1,r:[],seed:0,hist:[],top:1},xp:0,titles:[],title:'neuling',
   target:7,time:0,opp:1,n:1,duo:0,dlv:1,party:false,sound:true,replay:true,speed:true,rank:true,zusch:true,trb:{ziel:0,bande:0,torwart:0},nws:0}}
 const SHOP_KEYS=['skin','pin','puck','table','anim'];
 function fix(d){
@@ -1678,6 +1719,12 @@ function fix(d){
   const ps=d.pass;
   if(ps&&typeof ps==='object'&&PASS_M[ps.s]&&Number.isFinite(ps.xp)&&Array.isArray(ps.got))
     s2.pass={s:ps.s,xp:clamp(Math.floor(ps.xp),0,PASS_MAX*PASS_XP),got:[...new Set(ps.got.filter(n=>Number.isInteger(n)&&n>=1&&n<=PASS_MAX))].sort((a,b)=>a-b)};
+  const sa=d.sai,dv=x=>[0,1,2,3].includes(x);
+  if(sa&&typeof sa==='object'&&Number.isInteger(sa.n)&&sa.n>=0&&sa.n<=1e5&&dv(sa.d)&&Array.isArray(sa.r)&&sa.r.length<=4&&Number.isInteger(sa.seed)
+    &&sa.r.every(x=>Array.isArray(x)&&x.length>=2&&x.length<=3&&Number.isInteger(x[0])&&Number.isInteger(x[1])&&x[0]>=0&&x[1]>=0&&x[0]<=20&&x[1]<=20&&x[0]!==x[1]))
+    s2.sai={n:sa.n,d:sa.d,r:sa.n?sa.r.map(x=>x[2]?[x[0],x[1],1]:[x[0],x[1]]):[],seed:sa.seed|0,
+      hist:(Array.isArray(sa.hist)?sa.hist:[]).filter(h=>h&&Number.isInteger(h.n)&&dv(h.d)&&Number.isInteger(h.p)&&h.p>=1&&h.p<=5).slice(0,20).map(h=>({n:h.n,d:h.d,p:h.p})),
+      top:Math.max(dv(sa.top)?sa.top:0,sa.d)};
   const q=d.quests;
   if(q&&typeof q==='object'&&DAY_RE.test(q.day)&&Array.isArray(q.ids)&&q.ids.length===3&&q.ids.every(id=>QM[id])){
     const p=Array.isArray(q.p)?q.p:[],dn=Array.isArray(q.done)?q.done:[];
@@ -1775,6 +1822,8 @@ function merge(srv,loc,bas){
   const sp=srv.pass,lp=loc.pass,bp=bas.pass,pi=x=>PASS_SEASONS.findIndex(S=>S.id===x.s);
   if(pi(lp)>pi(sp))m.pass=lp;
   else if(lp.s&&lp.s===sp.s)m.pass={s:sp.s,xp:bp.s===sp.s?add(sp.xp,lp.xp,bp.xp):Math.max(sp.xp,lp.xp),got:[...sp.got,...lp.got]};
+  // league season: the device that got further wins
+  const ss=srv.sai,ls=loc.sai;if(ls.n>ss.n||(ls.n===ss.n&&ls.r.length>ss.r.length))m.sai=ls;
   return fix(m);
 }
 // admin account: everything unlocked
@@ -3401,6 +3450,7 @@ const onlineBack=()=>show(ot&&ot.s?'oturnier':'online');
 /* ---------- news ---------- */
 // what to tell you: someone passed you in a ranking or became your friend (from the server), new things in the shop and in the game
 const NEWS_UPD=[
+  {id:'ligasaison',day:'2026-12-12',t:'Neu: Liga-Saison',x:'Nach der Diamant-Liga spielst du ganze Saisons mit Tabelle, Aufstieg und Abstieg. Du findest sie oben in der Liga.',go:'liga'},
   {id:'zuschauen',day:'2026-12-11',t:'Neu: Zuschauen',x:'Unter „Online spielen“ siehst du laufende Spiele und kannst live zuschauen.',go:'online'},
   {id:'etappe5',day:'2026-12-11',t:'Neu: Training und Turniere',x:'Übe Ziele, Bandentore und Paraden. Hol dir Pokale gegen Bots oder im Online-Turnier mit Freunden.',go:'train'},
   {id:'saison2',day:'2026-12-11',t:'Vorschau: Saison 2 · Ozean',x:'Ab 1. März 2027 im Saison-Pass: Orca, Leuchtqualle, der Tisch Tiefsee, der Pin Hai und zwei neue Titel.',go:'shop:lim'},
@@ -4000,6 +4050,12 @@ function renderSpiel(){
 function renderLiga(){
   syncGems();
   let h='';
+  if(saiOn()){
+    saiCheck();
+    const s=save.sai,t=s.n?saiTable(s):null;
+    const sub=!s.n?'Neu: ganze Saisons mit Tabelle, Aufstieg und Abstieg':`Saison ${s.n} · ${t.L.name}${s.r.length?` · Platz ${t.me.pl}`:''} · ${t.over?'Saison vorbei':`Spieltag ${s.r.length+1} von 5`}`;
+    h+=`<button class="saiCard" id="saiGo">${ico('liga')}<span><b>Liga-Saison</b><small>${sub}</small></span>${ico('weiter')}</button>`;
+  }
   LEAGUES.forEach((L,li)=>{
     const open=save.open[li],n=beaten(li);
     h+=`<section class="league" style="--lc:${L.col}"><div class="lh"><b>${L.name}<small>bis ${L.goals} Tore</small></b><span>${open?`${n} von 4 besiegt · Sieg +${L.win} ${GEM}`:'gesperrt'}</span></div>`;
@@ -4018,8 +4074,130 @@ function renderLiga(){
     }else h+=`<p class="hint">Besieg zuerst alle Gegner der ${LEAGUES[li-1].name}. Danach kannst du sie für ${L.cost} ${GEM} freischalten.</p>`;
     h+='</section>';
   });
+  if(!saiOn())h+=`<section class="league" style="--lc:#7fdcf5"><div class="lh"><b>Liga-Saison</b><span>${ico('schloss')}gesperrt</span></div><p class="hint">Schließ die Diamant-Liga ab. Dann spielst du ganze Saisons mit Tabelle, Aufstieg und Abstieg.</p></section>`;
   $('ligaList').innerHTML=h;
   $('ligaList').querySelectorAll('canvas[data-skin]').forEach(el=>paintMallet(el,el.dataset.skin,44));
+}
+/* ---------- Liga-Saison: after the Diamant league, whole seasons with a table, promotion and relegation ---------- */
+const SAI_DIV=[2,3,4,5]; // the season is played in the Gold, Diamant, Meister or Legenden league
+// matchday r (0-3): you play opponent r and the bots play these pairs; on matchday 5 you are free
+const SAI_BOT=[[[1,3]],[[0,2]],[[0,3]],[[1,2]],[[0,1],[2,3]]];
+const SAI_LIVE='airhockey.saisonSpiel'; // on this device only: a season game has started and has no result yet
+const saiOn=()=>beaten(3)===4||!!(acc&&acc.admin);
+const saiL=s=>LEAGUES[SAI_DIV[s.d]];
+const saiMove=(s,p)=>p<=2&&s.d<3?1:p===5&&s.d>0?-1:0;
+const saiBonus=(s,p)=>[3,2,1,0,0][p-1]*saiL(s).win;
+function mix32(x){x=Math.imul(x^x>>>16,0x7feb352d);x=Math.imul(x^x>>>15,0x846ca68b);return x^x>>>16}
+function mul32(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// a game between two bots: the stronger one wins more often; the season's seed fixes the result on every device
+function saiBot(s,r,i,a,b){
+  const L=saiL(s),g=L.goals,R=mul32(mix32(s.seed^mix32(r*16+i+1))),lo=Math.floor(R()*g),pa=1/(1+Math.exp(-3*(L.opp[a].x-L.opp[b].x)));
+  return R()<pa?[g,lo]:[lo,g];
+}
+function saiTable(s){
+  const L=saiL(s),n=s.r.length,games=[];
+  const T=[{i:0,me:true,name:'Du',skin:save.skin},...L.opp.map((o,k)=>({i:k+1,o,name:o.name,skin:o.skin}))];
+  for(const t of T)Object.assign(t,{sp:0,w:0,l:0,gf:0,ga:0,pts:0});
+  for(let r=0;r<5;r++){
+    if(r<n){const x=s.r[r];games.push({r,a:0,b:r+1,s:[x[0],x[1]],give:!!x[2]})}
+    if(r<4?r<n:n>=4)SAI_BOT[r].forEach(([a,b],i)=>games.push({r,a:a+1,b:b+1,s:saiBot(s,r,i,a,b)}));
+  }
+  for(const g of games){
+    const A=T[g.a],B=T[g.b],W=g.s[0]>g.s[1]?A:B;
+    A.sp++;B.sp++;A.gf+=g.s[0];A.ga+=g.s[1];B.gf+=g.s[1];B.ga+=g.s[0];W.w++;W.pts+=3;(W===A?B:A).l++;
+  }
+  // tie: goal difference, more goals, then who won the game between the two
+  const h2h=(x,y)=>{const g=games.find(g=>(g.a===x.i&&g.b===y.i)||(g.a===y.i&&g.b===x.i));return g?((g.a===x.i)===(g.s[0]>g.s[1])?-1:1):0};
+  const rows=T.slice().sort((x,y)=>y.pts-x.pts||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf||h2h(x,y)||x.i-y.i);
+  rows.forEach((t,k)=>t.pl=k+1);
+  return {L,T,rows,games,me:T[0],over:n>=4};
+}
+function saiLive(){try{const x=JSON.parse(localStorage.getItem(SAI_LIVE)||'null');return !!x&&save.sai.n>0&&x.n===save.sai.n&&x.i===save.sai.r.length&&x.i<4}catch(e){return false}}
+function saiRecord(mine,theirs,give){
+  const s=save.sai;if(!s.n||s.r.length>=4)return null;
+  s.r.push(give?[mine,theirs,1]:[mine,theirs]);
+  try{localStorage.removeItem(SAI_LIVE)}catch(e){}
+  const t=saiTable(s),p=t.me.pl;
+  if(!t.over)return {p,over:false};
+  const mv=saiMove(s,p),bonus=saiBonus(s,p);
+  save.gems+=bonus;s.hist=[{n:s.n,d:s.d,p},...s.hist].slice(0,20);
+  if(p===1)save.st.saiWin++;if(mv>0)save.st.saiUp++;
+  return {p,over:true,mv,bonus};
+}
+function saiPlay(){
+  const s=save.sai;if(!s.n||s.r.length>=4)return;
+  try{localStorage.setItem(SAI_LIVE,JSON.stringify({n:s.n,i:s.r.length}))}catch(e){}
+  newGame('league',SAI_DIV[s.d],s.r.length);st.sai=true;
+}
+function saiStart(){
+  const s=save.sai;if(s.n&&s.r.length<4)return;
+  const d=s.n?clamp(s.d+saiMove(s,saiTable(s).me.pl),0,3):1;
+  save.sai={n:s.n+1,d,r:[],seed:(Math.random()*2147483647)|0,hist:s.hist,top:Math.max(s.top,d)};
+  try{localStorage.removeItem(SAI_LIVE)}catch(e){}
+  store();renderSaison();
+}
+// leaving a season game before the end counts as a defeat
+function saiQuit(){
+  if(!saiLive())return;
+  saiRecord(Math.min(st.score[1],st.target-1),st.target,true);store();
+  toast('<b>Aufgegeben</b><span>Das Saison-Spiel zählt als verloren.</span>');
+}
+// the end of a season game: enter the result and say where you stand
+function saiDone(k,html){
+  const x=saiRecord(st.score[1],st.score[0],false);if(!x)return html;
+  const s=save.sai,head=k===1?html:'Verloren';
+  if(!x.over)return `${head} · Platz ${x.p} nach Spieltag ${s.r.length}`;
+  const nx=LEAGUES[SAI_DIV[clamp(s.d+x.mv,0,3)]].name;
+  if(x.p===1&&s.d===3)toast('<b>Saison-Meister!</b><span>Du hast die Legenden-Liga gewonnen.</span>','ach');
+  else if(x.mv>0)toast(`<b>Aufstieg!</b><span>Nächste Saison spielst du in der ${nx}.</span>`,'ach');
+  else if(x.mv<0)toast(`<b>Abstieg</b><span>Nächste Saison spielst du in der ${nx}.</span>`);
+  return `${head} · Saison vorbei: Platz ${x.p}${x.bonus?` · Bonus +${x.bonus} ${GEM}`:''}`;
+}
+// a season game that was started but never finished (app closed): it counts as lost
+function saiCheck(){
+  if(!saiLive())return;
+  saiRecord(0,saiL(save.sai).goals,true);store();
+  toast('<b>Spiel abgebrochen</b><span>Das letzte Saison-Spiel wurde nicht zu Ende gespielt und zählt als verloren.</span>');
+}
+function renderSaison(){
+  syncGems();
+  const box=$('saiBody'),s=save.sai;
+  if(!saiOn()){box.innerHTML=`<p class="hint">Schließ zuerst die Diamant-Liga ab. Dann spielst du ganze Saisons mit Tabelle, Aufstieg und Abstieg.</p>`;return}
+  saiCheck();
+  if(!s.n){
+    box.innerHTML=`<div class="saiIntro"><p><b>Spiel eine ganze Saison!</b> Du trittst gegen die vier Gegner einer Liga an. Die Gegner spielen auch gegeneinander, alles steht in einer Tabelle.</p>
+      <ul><li>Ein Sieg bringt 3 Punkte.</li><li>Platz 1 und 2 steigen auf, Platz 5 steigt ab.</li><li>Jeder Sieg bringt Gems, Platz 1 bis 3 bekommen am Ende einen Bonus.</li><li>Du startest in der Diamant-Liga. Ganz oben wartet die Legenden-Liga.</li><li>Wer ein Saison-Spiel abbricht, verliert es.</li></ul>
+      <button class="big" id="saiStart">Saison 1 starten</button></div>`;
+    return;
+  }
+  const t=saiTable(s),L=t.L,n=s.r.length;
+  let h=`<div class="saiHead" style="--lc:${L.col}"><b>Saison ${s.n} · ${L.name}</b><small>${t.over?'Alle Spiele gespielt':`Spieltag ${n+1} von 5`} · bis ${L.goals} Tore · Sieg +${L.win} ${GEM}</small></div>`;
+  if(!t.over){
+    const o=L.opp[n],B=o.rule&&BOSS[o.rule];
+    h+=`<button class="opp next" id="saiNext"><canvas data-skin="${o.skin}"></canvas><span class="on"><b>Spieltag ${n+1}: ${o.name}</b><small>${stars(o.x)}${o.pin!=='std'?` · Pin: ${PN[o.pin].name}`:''}</small>${B?`<em class="boss" style="--bc:${B.col}">${ico(B.ic)}Endgegner: ${B.name}<i>${B.desc}</i></em>`:''}</span><span class="os">Spielen ›</span></button>`;
+  }else{
+    const p=t.me.pl,mv=saiMove(s,p),nx=LEAGUES[SAI_DIV[clamp(s.d+mv,0,3)]],bonus=saiBonus(s,p);
+    const msg=p===1&&s.d===3?'Saison-Meister der Legenden-Liga!':mv>0?`Aufstieg in die ${nx.name}!`:mv<0?`Abstieg in die ${nx.name}.`:`Du bleibst in der ${L.name}.`;
+    h+=`<div class="saiEnd${mv>0||p===1?' good':mv<0?' bad':''}"><b>Saison vorbei: Platz ${p}</b><span>${msg}</span>${bonus?`<small>Bonus für Platz ${p}: +${bonus} ${GEM}</small>`:''}<button class="big" id="saiStart">Saison ${s.n+1} starten</button></div>`;
+  }
+  h+=`<table class="stab"><thead><tr><th>#</th><th class="tn">Team</th><th>Sp</th><th>S</th><th>N</th><th>Tore</th><th>Pkt</th></tr></thead><tbody>`;
+  for(const r of t.rows){
+    const z=r.pl<=2&&s.d<3?' up':r.pl===5&&s.d>0?' down':'';
+    h+=`<tr class="${z}${r.me?' me':''}"><td>${r.pl}</td><td class="tn"><span><canvas data-skin="${r.skin}"></canvas>${esc(r.name)}</span></td><td>${r.sp}</td><td>${r.w}</td><td>${r.l}</td><td>${r.gf}:${r.ga}</td><td><b>${r.pts}</b></td></tr>`;
+  }
+  h+=`</tbody></table><p class="hint">${s.d<3?'<i class="zup"></i>Platz 1 und 2 steigen auf. ':'Platz 1 wird Saison-Meister. '}${s.d>0?'<i class="zdn"></i>Platz 5 steigt ab. ':''}Ein Sieg bringt 3 Punkte. Bei Gleichstand zählt die Tordifferenz, dann wer mehr Tore hat, dann das Spiel gegeneinander. Wer ein Spiel abbricht, verliert es.</p>`;
+  h+=`<h3 class="saiH">Spieltage</h3>`;
+  for(let r=0;r<5;r++){
+    const list=[];
+    if(r<4)list.push([0,r+1,t.games.find(g=>g.r===r&&g.a===0)]);
+    for(const [a,b] of SAI_BOT[r])list.push([a+1,b+1,t.games.find(g=>g.r===r&&g.a===a+1&&g.b===b+1)]);
+    h+=`<div class="mday${!t.over&&r===n?' cur':''}"><h4>Spieltag ${r+1}${r===4?' · du hast spielfrei':''}</h4>`+list.map(([a,b,g])=>{
+      const me=a===0,cls=me&&g?(g.s[0]>g.s[1]?' win':' lose'):'';
+      return `<div class="mres${me?' me':''}${cls}"><span>${esc(t.T[a].name)}${g&&g.give?' <small>(aufgegeben)</small>':''}</span><b>${g?`${g.s[0]} : ${g.s[1]}`:'– : –'}</b><span>${esc(t.T[b].name)}</span></div>`}).join('')+`</div>`;
+  }
+  if(s.hist.length)h+=`<h3 class="saiH">Frühere Saisons</h3><div class="mday">`+s.hist.slice(0,8).map(x=>`<div class="mres"><span>Saison ${x.n}</span><b>Platz ${x.p}</b><span>${LEAGUES[SAI_DIV[x.d]].name}</span></div>`).join('')+'</div>';
+  box.innerHTML=h;
+  box.querySelectorAll('canvas[data-skin]').forEach(el=>paintMallet(el,el.dataset.skin,el.closest('.stab')?24:44));
 }
 let shopTab='skin',shopSel=null,limSel=null,pT=0,pLast='';
 const SHOP={
@@ -4297,7 +4475,7 @@ function paintRang(d,tab){
   h+=`<p class="hint">${{rang:'Punkte aus Ranglisten-Spielen gegen echte Spieler (Online spielen). Bronze, Silber ab 100, Gold ab 250, Platin ab 450, Diamant ab 700, Champion ab 1000. Wer einmal Silber erreicht hat, fällt nicht mehr darunter.',xp:'Die Stufe aus allen Spielen, Aufgaben und Belohnungen.',wins:'Siege gegen den Computer.',goals:'Tore gegen den Computer.',liga:'Besiegte Liga-Gegner (höchstens 16).',top:'Das härteste Tor gegen den Computer.'}[tab]} Es zählt, was im Account gespeichert ist.</p>`;
   $('rList').innerHTML=h;
 }
-const RENDER={uebers:renderUebers,home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,advent:renderAdvent,pass:()=>renderPass(true),profil:renderProfil,freunde:renderFreunde,rang:renderRang,einst:renderEinst,train:renderTrain,turnier:renderTur,oturnier:renderOT,news:renderNews};
+const RENDER={uebers:renderUebers,home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,advent:renderAdvent,pass:()=>renderPass(true),profil:renderProfil,freunde:renderFreunde,rang:renderRang,einst:renderEinst,train:renderTrain,turnier:renderTur,oturnier:renderOT,news:renderNews,saison:renderSaison};
 function reset(){
   st.score=[0,0];st.shown=0;st.deficit=0;scorer=0;flash=[0,0];fx.p=[];fx.e=[];
   // the league has fixed goals to win; online the room decides; otherwise your own setting
@@ -4621,7 +4799,7 @@ function show(name){
   if(ot)setTimeout(otCheck,0);
 }
 function newGame(mode,a,b){
-  st.mode=mode;st.hflip=false;
+  st.mode=mode;st.hflip=false;st.sai=false;
   // who plays where: mallets 0 and 2 are blue (top), 1 and 3 red (bottom, your side)
   const line=mode==='duo'?DUO[a].line:mode==='two'?['touch','touch']:['bot','touch'];
   st.ai=!line.some((c,i)=>i%2===0&&c==='touch'); // nobody plays blue on this device: everything faces you
@@ -4632,7 +4810,7 @@ function newGame(mode,a,b){
   for(const k in screens)screens[k].hidden=true;
   menu.hidden=true;end.hidden=true;pauseBtn.hidden=false;
 }
-const backTo=()=>{setRangGain('');if(st.mode==='net'||(net&&net.watch)){netClose();onlineBack()}else{if(st.mode==='cup')tuView='bracket';show(st.mode==='league'?'liga':st.mode==='train'?'train':st.mode==='cup'?'turnier':'spiel')}};
+const backTo=()=>{setRangGain('');if(st.sai){saiQuit();show('saison');return}if(st.mode==='net'||(net&&net.watch)){netClose();onlineBack()}else{if(st.mode==='cup')tuView='bracket';show(st.mode==='league'?'liga':st.mode==='train'?'train':st.mode==='cup'?'turnier':'spiel')}};
 function finish(k){
   if(st.watch){watchOver(k);return}
   let html='';
@@ -4650,20 +4828,23 @@ function finish(k){
       if(st.mode==='net')g=15;
       else if(st.mode==='cup')g=CUPS[st.cup].win;
       else if(st.mode!=='league'){g=QUICK[st.qi].gems;if(st.qi===2)save.st.schwer++}
+      else if(st.sai)g=LEAGUES[st.li].win;
       else{const o=LEAGUES[st.li].opp[st.oi];g=LEAGUES[st.li].win;if(!save.beat[o.id]){first=true;g*=2;save.beat[o.id]=true}}
       save.gems+=g;html=`+${g} ${GEM}${first?' · Erster Sieg: doppelt!':''}`;
     }else html='Diesmal keine Gems – versuch es nochmal!';
   }
   if(st.mode==='cup')html=turDone(k,html);
+  if(st.sai)html=saiDone(k,html);
   const gx=gain(!st.ai?15:(st.mode==='net'?(k===1?60:25):(k===1?50:20))+3*Math.min(10,st.score[1]));
   store();checkAch();
   $('reward').innerHTML=html;$('reward').hidden=!html;
   $('passGain').innerHTML=gx.xp?`${ico('stern')} +${gx.xp} Erfahrung${gx.pass?` · Pass +${gx.pass}`:''}`:'';$('passGain').hidden=!gx.xp;
-  const next=st.mode==='league'&&k===1&&st.oi<3;
+  const next=st.mode==='league'&&!st.sai&&k===1&&st.oi<3;
   $('again').textContent=next?'Nächster Gegner':'Nochmal spielen';
   $('again').dataset.next=next?'1':'';
   $('toMenu').textContent=st.mode==='league'?'Zur Liga':st.mode==='net'?'Raum verlassen':'Menü';
   if(st.mode==='cup')$('again').textContent='Zum Spielplan';
+  if(st.sai){$('again').textContent='Zur Tabelle';$('toMenu').textContent='Menü'}
   setRangGain('');
   if(st.mode==='net'&&net&&net.room&&net.room.rang){$('again').textContent='Nochmal suchen';$('toMenu').textContent='Zurück';setRangGain('Rangliste: Punkte werden gezählt …');netSend({t:'ende',s:[st.score[netK(0)],st.score[netK(1)]]})}
   else if(st.mode==='net'&&net&&net.room&&net.room.tur){$('again').textContent='Zum Spielplan';$('toMenu').textContent='Menü';setRangGain(net.turRes?turTxt(net.turRes):'Turnier: Ergebnis wird eingetragen …');netSend({t:'ende',s:[st.score[netK(0)],st.score[netK(1)]]})}
@@ -4685,6 +4866,7 @@ function syncMenu(){
   $('seg').hidden=$('seg').previousElementSibling.hidden=st.mode==='net'||st.mode==='league'||st.mode==='cup'||st.mode==='train';
   if(st.mode==='train')$('ms').innerHTML=`<b>${TRM[tr.id].name}</b> · ${tr.pts} ${TRM[tr.id].unit}`;
   $('sound').textContent='Ton: '+(save.sound?'an':'aus');
+  $('quit').textContent=st.sai?'Aufgeben (zählt als verloren)':'Zum Menü';
 }
 function openMenu(){
   if(phase==='paused'||phase==='start'||phase==='over')return;
@@ -4838,7 +5020,13 @@ $('kBody').addEventListener('submit',async e=>{
   }
 });
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>show('home')));
+$('saiBack').addEventListener('click',()=>show('liga'));
+$('saiBody').addEventListener('click',e=>{
+  if(e.target.closest('#saiNext')){saiPlay();return}
+  if(e.target.closest('#saiStart'))saiStart();
+});
 $('ligaList').addEventListener('click',e=>{
+  if(e.target.closest('#saiGo')){show('saison');return}
   const o=e.target.closest('.opp');
   if(o&&!o.disabled){newGame('league',+o.dataset.l,+o.dataset.o);return}
   const b=e.target.closest('.buyL');
@@ -4869,6 +5057,7 @@ pauseBtn.addEventListener('click',openMenu);
 $('resume').addEventListener('click',closeMenu);
 $('quit').addEventListener('click',backTo);
 $('again').addEventListener('click',()=>{
+  if(st.sai){show('saison');return}
   if(st.mode==='train'){newTrain(tr.id);return}
   if(st.mode==='cup'){tuView='bracket';show('turnier');return}
   if(net&&net.watch){if(net.room&&(net.room.rang||net.room.tur)){netClose();onlineBack()}else{net.game=null;show('raum')}return}
@@ -4879,7 +5068,7 @@ $('again').addEventListener('click',()=>{
   else if(st.mode==='duo')newGame('duo',st.duo,st.qi);
   else newGame(st.mode,st.mode==='league'?st.li:st.qi,st.oi);
 });
-$('toMenu').addEventListener('click',()=>{if(st.mode==='cup'&&phase==='over')show('home');else if(st.mode==='net'&&net&&!net.watch&&net.room&&net.room.tur&&phase==='over'){netClose();show('home')}else backTo()});
+$('toMenu').addEventListener('click',()=>{if(st.sai&&phase==='over'){show('home');return}if(st.mode==='cup'&&phase==='over')show('home');else if(st.mode==='net'&&net&&!net.watch&&net.room&&net.room.tur&&phase==='over'){netClose();show('home')}else backTo()});
 $('watchBar').addEventListener('click',e=>{if(e.target.closest('#wLeave')){netClose();show('online')}});
 $('watchBadge').addEventListener('click',()=>{const R=net&&net.room;if(R&&R.zus&&R.zus.length)toast(`<b>Es schauen zu:</b><span>${R.zus.map(esc).join(', ')}</span>`)});
 $('sound').addEventListener('click',()=>{save.sound=!save.sound;store();syncMenu()});
@@ -4893,7 +5082,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='7c5be7bc64ce';
+const VERSION='d8f0a0378adf';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
