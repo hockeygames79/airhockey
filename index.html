@@ -324,6 +324,16 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .host{display:inline-flex;align-items:center;gap:3px;color:var(--gold)!important}
 .host .ico{width:15px;height:15px}
 #hAcc .ico{width:18px;height:18px}
+.lrw{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:1px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.03)}
+.lrw.got{border:1px solid var(--lc);background:color-mix(in srgb,var(--lc) 10%,transparent)}
+.lrw canvas{flex:none;border-radius:5px}
+.lrw span{flex:1;display:grid;gap:2px;min-width:0}
+.lrw b{font-size:14px;font-weight:800;display:flex;align-items:center;gap:5px;color:var(--lc)}
+.lrw b .ico{width:16px;height:16px}
+.lrw small{font-size:12.5px;color:var(--soft);line-height:1.3}
+.lrw em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--soft);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.lrw.got em{color:var(--lc)}
+.lrw em .ico{width:15px;height:15px}
 .lh b small{font-size:12px;color:var(--soft);font-weight:600;margin-left:6px}
 @media (max-height:430px){.tile .ti{width:40px;height:40px}.tile .ti .ico{width:21px;height:21px}.dock button>span{width:34px;height:34px}.dock button>span .ico{width:19px;height:19px}}
 /* advent calendar */
@@ -1050,6 +1060,16 @@ const P={
     c.strokeStyle=gd;c.lineWidth=r*.08;c.beginPath();c.arc(0,0,r*.92,0,TAU);c.stroke()},
   bolt:()=>(c,r)=>{disc(c,r,'#1b1f4b');c.strokeStyle='#ffd34d';c.lineWidth=r*.08;c.beginPath();c.arc(0,0,r*.86,0,TAU);c.stroke();
     poly(c,[[.15,-.75],[-.35,.08],[-.02,.08],[-.18,.75],[.38,-.12],[.05,-.12]].map(([x,y])=>[x*r,y*r]),'#ffd34d')},
+  laurel:(b0,b1,kind)=>(c,r)=>{const g=c.createRadialGradient(0,-r*.2,0,0,0,r);g.addColorStop(0,b0);g.addColorStop(1,b1);disc(c,r,g);
+    const gd=c.createLinearGradient(-r,-r,r,r);gd.addColorStop(0,'#8a6510');gd.addColorStop(.5,'#ffe9a0');gd.addColorStop(1,'#b88a1e');
+    c.strokeStyle=gd;c.lineWidth=r*.09;c.beginPath();c.arc(0,0,r*.9,0,TAU);c.stroke();
+    c.fillStyle=gd;for(const sg of [-1,1])for(let i=0;i<7;i++){const a=Math.PI/2+sg*(.45+i*.29),x=Math.cos(a)*r*.66,y=Math.sin(a)*r*.66;
+      c.save();c.translate(x,y);c.rotate(a+sg*Math.PI/2+sg*.5);c.beginPath();c.ellipse(0,0,r*.06,r*.15,0,0,TAU);c.fill();c.restore()}
+    if(kind==='crown'){poly(c,[[-.36,.2],[-.42,-.24],[-.18,-.02],[0,-.38],[.18,-.02],[.42,-.24],[.36,.2]].map(([x,y])=>[x*r,y*r]),gd);c.fillRect(-r*.36,r*.2,r*.72,r*.11);
+      c.fillStyle='#ff6fa8';for(const [x,y] of [[-.42,-.24],[0,-.38],[.42,-.24]])dot(c,x*r,y*r,r*.065);
+      c.fillStyle='#7fdcf5';dot(c,0,r*.255,r*.045);
+      c.fillStyle='rgba(255,255,255,.85)';for(const [x,y,z] of [[-.56,-.52,.04],[.58,-.48,.035],[.02,.58,.03]]){starPath(c,x*r,y*r,z*r*2.2,4,.3);c.fill()}}
+    else{c.fillStyle=gd;starPath(c,0,-r*.02,r*.44);c.fill();c.fillStyle='rgba(255,255,255,.6)';starPath(c,-r*.1,-r*.14,r*.11,4,.3);c.fill()}},
 };
 const SKINS=[
   {id:'rot',name:'Klassik Rot',price:0,p:P.plain('#e5483b','#a8291f')},
@@ -1072,6 +1092,8 @@ const SKINS=[
   {id:'lava',name:'Lava',ach:'profi',p:P.lava()},
   {id:'champ',name:'Champion',ach:'silber',p:P.champ()},
   {id:'diamant',name:'Diamant',ach:'diamant',p:P.diamond(),spin:.3},
+  {id:'meisterstern',name:'Meisterstern',ach:'meisterliga',p:P.laurel('#8a4fe8','#2a0f5c','star')},
+  {id:'lgd',name:'Legende',ach:'legendenliga',p:P.laurel('#4a3414','#0b0805','crown')},
   {id:'muetze',name:'Nikolausmütze',adv:2026,door:4,p:P.santa()},
   {id:'paket',name:'Geschenkpapier',adv:2026,door:8,p:P.wrap()},
   {id:'rentier',name:'Rentier',adv:2026,door:16,p:P.deer()},
@@ -1255,6 +1277,26 @@ function drawBubbles(c,gt){c.save();rr(c,0,0,W,H,RC);c.clip();c.lineWidth=1.4;
 function drawSnow(c,gt){c.save();rr(c,0,0,W,H,RC);c.clip();c.fillStyle='#ffffff';
   for(let i=0;i<48;i++){const sp=16+(i*37%23),y=((i*97.3+gt*sp)%(H+20))-10,x=(i*53.7)%W+Math.sin(gt*.8+i)*14;c.globalAlpha=.5+(i%5)*.1;dot(c,x,y,1.4+(i%4)*.5)}
   c.globalAlpha=1;c.restore()}
+// the arena tables: one for every league, a reward for beating all four of its opponents
+const ARENA=[
+  {bg:['#6a4226','#24150b'],m:['#7a4a22','#f3b985','#9a5c2c']},
+  {bg:['#4f5a68','#1b2129'],m:['#7d8996','#f7fafc','#9aa6b3']},
+  {bg:['#28337a','#0e1232'],m:['#8a6510','#ffe9a0','#c99a2e']},
+  {bg:['#11607a','#052129'],m:['#3fb4dc','#effdff','#7fdcf5'],spark:'#e9fcff'},
+  {bg:['#542f96','#170a33'],m:['#6f45c9','#ecdcff','#b98cff'],spark:'#ecdcff'},
+  {bg:['#6a1c42','#160410'],m:['#c99a2e','#ffe9a0','#ff6fa8'],spark:'#ffe9a0'},
+];
+function arenaPaint(li){const A=ARENA[li];return c=>{
+  const u=W/500,g=c.createRadialGradient(W/2,HALF,20*u,W/2,HALF,Math.hypot(W,H)*.55);g.addColorStop(0,A.bg[0]);g.addColorStop(1,A.bg[1]);c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.strokeStyle=A.m[1];c.globalAlpha=.07;c.lineWidth=1.5;c.beginPath();for(let k=-H;k<W+H;k+=40*u){c.moveTo(k,0);c.lineTo(k+H,H);c.moveTo(k+H,0);c.lineTo(k,H)}c.stroke();c.globalAlpha=1;
+  for(const [x,y] of [[0,0],[W,0],[0,H],[W,H]]){const sp=c.createRadialGradient(x,y,0,x,y,W*.8);sp.addColorStop(0,'rgba(255,255,255,.13)');sp.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=sp;c.fillRect(0,0,W,H)}
+  for(const [y,rot] of [[H*.26,Math.PI],[H*.74,0]]){c.save();c.translate(W/2,y);c.rotate(rot);c.scale(u,u);
+    const gd=c.createLinearGradient(-60,-60,60,60);A.m.forEach((v,i)=>gd.addColorStop(i/2,v));c.globalAlpha=.5;c.fillStyle=gd;
+    for(const sg of [-1,1])for(let i=0;i<8;i++){const a=Math.PI/2+sg*(.5+i*.3);c.save();c.translate(Math.cos(a)*56,Math.sin(a)*56);c.rotate(a+sg*Math.PI/2+sg*.5);c.beginPath();c.ellipse(0,0,6,15,0,0,TAU);c.fill();c.restore()}
+    starPath(c,0,0,30);c.fill();c.restore()}
+  c.globalAlpha=1;
+  if(A.spark){const R=srand(40+li);c.fillStyle=A.spark;for(let i=0;i<36;i++){c.globalAlpha=.25+R()*.5;starPath(c,R()*W,R()*H,(2+R()*3)*u,4,.3);c.fill()}c.globalAlpha=1}
+}}
 const TABLES=[
   {id:'std',name:'Klassik',price:0,base:'#f3f7fa',dots:'#cfdbe6'},
   {id:'eis',name:'Eishalle',price:60,paint:icePaint,ink:'#d62839'},
@@ -1264,6 +1306,12 @@ const TABLES=[
   {id:'neon',name:'Neon',price:150,paint:neonPaint,dark:1,glow:1,ink:'#00e5ff',rail:['#1d1338','#0b0718']},
   {id:'weltraum',name:'Weltraum',price:200,paint:spacePaint,dark:1,ink:'#cfd8ff',rail:['#1b1a3a','#0b0a1c']},
   {id:'lava',name:'Lavafeld',ach:'treue',paint:lavaPaint,dark:1,glow:1,ink:'#ffb02e',rail:['#3a0a00','#160400']},
+  {id:'arena0',name:'Bronze-Arena',ach:'bronze',paint:arenaPaint(0),dark:1,ink:'#f3b985',dots:'rgba(255,255,255,.05)',rail:['#9a5c2c','#4a2a12']},
+  {id:'arena1',name:'Silber-Arena',ach:'silber',paint:arenaPaint(1),dark:1,ink:'#e6edf4',dots:'rgba(255,255,255,.05)',rail:['#c3ccd6','#5c6772']},
+  {id:'arena2',name:'Gold-Arena',ach:'gold',paint:arenaPaint(2),dark:1,ink:'#ffd34d',dots:'rgba(255,255,255,.05)',rail:['#d9a93a','#6e4f0a']},
+  {id:'arena3',name:'Diamant-Arena',ach:'diamant',paint:arenaPaint(3),dark:1,ink:'#9ff0ff',dots:'rgba(255,255,255,.05)',rail:['#8fe3f7','#2a7f99']},
+  {id:'arena4',name:'Meister-Arena',ach:'meisterliga',paint:arenaPaint(4),dark:1,ink:'#d7bcff',dots:'rgba(255,255,255,.05)',rail:['#9b6be8','#3a1d73']},
+  {id:'arena5',name:'Legenden-Arena',ach:'legendenliga',paint:arenaPaint(5),dark:1,glow:1,ink:'#ffd34d',dots:'rgba(255,255,255,.05)',rail:['#d9a93a','#5a1838']},
   {id:'gold',name:'Gold',ach:'golden',paint:goldPaint,ink:'#6e4f0a',dots:'rgba(110,79,10,.22)',rail:['#8a6510','#4a3608']},
   {id:'tiefsee',name:'Tiefsee',pass:'s2',lvl:25,paint:deepPaint,dark:1,bubbles:1,ink:'#8fe3ff',dots:'rgba(255,255,255,.06)',rail:['#1f6f8b','#0b3a4f']},
   {id:'eispalast',name:'Eispalast',pass:'s1',lvl:20,paint:palacePaint,ink:'#2a6fb0',dots:'rgba(60,120,170,.16)',rail:['#f4fbff','#8fb8d8']},
@@ -1593,11 +1641,13 @@ const ACH=[
   {id:'zuzweit',name:'Freundschaftsspiel',desc:'Spiel 3 Spiele zu zweit.',goal:3,val:()=>save.st.two,gems:20},
   {id:'kauf1',name:'Shopping',desc:'Kauf etwas im Shop.',goal:1,val:()=>save.st.buys,gems:10},
   {id:'sammler',name:'Sammler',desc:'Besitz 8 Skins.',goal:8,val:()=>save.skins.length,gems:80},
-  {id:'bronze',name:'Bronze-Meister',desc:'Besieg alle Gegner der Bronze-Liga.',goal:4,val:()=>beaten(0),gems:40},
-  {id:'silber',name:'Silber-Meister',desc:'Besieg alle Gegner der Silber-Liga.',goal:4,val:()=>beaten(1),skin:'champ'},
+  {id:'bronze',name:'Bronze-Meister',desc:'Besieg alle Gegner der Bronze-Liga.',goal:4,val:()=>beaten(0),gems:40,table:'arena0'},
+  {id:'silber',name:'Silber-Meister',desc:'Besieg alle Gegner der Silber-Liga.',goal:4,val:()=>beaten(1),skin:'champ',table:'arena1'},
   {id:'pins3',name:'Pin-Sammler',desc:'Besitz 3 Pins.',goal:3,val:()=>save.pins.length,gems:40},
-  {id:'gold',name:'Gold-Meister',desc:'Besieg alle Gegner der Gold-Liga.',goal:4,val:()=>beaten(2),anim:'supernova',pin:'titan'},
-  {id:'diamant',name:'Diamant-Meister',desc:'Besieg alle Gegner der Diamant-Liga.',goal:4,val:()=>beaten(3),skin:'diamant',anim:'loch'},
+  {id:'gold',name:'Gold-Meister',desc:'Besieg alle Gegner der Gold-Liga.',goal:4,val:()=>beaten(2),anim:'supernova',pin:'titan',table:'arena2'},
+  {id:'diamant',name:'Diamant-Meister',desc:'Besieg alle Gegner der Diamant-Liga.',goal:4,val:()=>beaten(3),skin:'diamant',anim:'loch',table:'arena3'},
+  {id:'meisterliga',name:'Meister-Bezwinger',desc:'Besieg alle Gegner der Meister-Liga.',goal:4,val:()=>beaten(4),gems:150,skin:'meisterstern',table:'arena4'},
+  {id:'legendenliga',name:'Legenden-Bezwinger',desc:'Besieg alle Gegner der Legenden-Liga.',goal:4,val:()=>beaten(5),gems:250,skin:'lgd',table:'arena5'},
   {id:'golden',name:'Golden Goal',desc:'Gewinn ein Spiel auf Zeit mit einem Golden Goal.',goal:1,val:()=>save.st.golden,table:'gold'},
   {id:'kanone',name:'Kanone',desc:'Schieß ein Tor mit mindestens 80 km/h.',goal:80,val:()=>save.st.top,puck:'kristall'},
   {id:'bande',name:'Bandenkünstler',desc:'Triff 10-mal über die Bande ins Tor.',goal:10,val:()=>save.st.bank,gems:40},
@@ -1630,9 +1680,12 @@ const TITLES=[
   {id:'partyloewe',name:'Party-Löwe',how:'Sammle 100 Power-ups im Party-Modus.',ok:()=>save.st.power>=100},
   {id:'grosssammler',name:'Großer Sammler',how:'Besitz 25 Skins.',ok:()=>save.skins.length>=25},
   {id:'treueseele',name:'Treue Seele',how:'Hol dir an 30 Tagen die tägliche Belohnung.',ok:()=>save.st.days>=30},
-  {id:'bronzesieger',name:'Bronze-Sieger',how:'Besieg alle Gegner der Bronze-Liga.',ok:()=>beaten(0)>=4},
-  {id:'silbersieger',name:'Silber-Sieger',how:'Besieg alle Gegner der Silber-Liga.',ok:()=>beaten(1)>=4},
-  {id:'goldsieger',name:'Gold-Sieger',how:'Besieg alle Gegner der Gold-Liga.',ok:()=>beaten(2)>=4},
+  {id:'bronzesieger',name:'Bronze-Champion',how:'Besieg alle Gegner der Bronze-Liga.',ok:()=>beaten(0)>=4},
+  {id:'silbersieger',name:'Silber-Champion',how:'Besieg alle Gegner der Silber-Liga.',ok:()=>beaten(1)>=4},
+  {id:'goldsieger',name:'Gold-Champion',how:'Besieg alle Gegner der Gold-Liga.',ok:()=>beaten(2)>=4},
+  {id:'diamantchamp',name:'Diamant-Champion',how:'Besieg alle Gegner der Diamant-Liga.',ok:()=>beaten(3)>=4},
+  {id:'meisterchamp',name:'Meister-Champion',how:'Besieg alle Gegner der Meister-Liga.',ok:()=>beaten(4)>=4},
+  {id:'legendenchamp',name:'Legenden-Champion',how:'Besieg alle Gegner der Legenden-Liga.',ok:()=>beaten(5)>=4},
   {id:'eiskoenig',name:'Eiskönig-Bezwinger',how:'Besieg den Eiskönig in der Diamant-Liga.',ok:()=>!!save.beat.l3o3},
   {id:'wellenreiter',name:'Wellenreiter',pass:'s2',lvl:15,how:'Gibt es nur im Saison-Pass: Saison 2 (1. März bis 30. April 2027), Stufe 15.',ok:()=>false},
   {id:'ozeanchamp',name:'Ozean-Champion',pass:'s2',lvl:30,how:'Gibt es nur im Saison-Pass: Saison 2 (1. März bis 30. April 2027), Stufe 30.',ok:()=>false},
@@ -3453,6 +3506,7 @@ const onlineBack=()=>show(ot&&ot.s?'oturnier':'online');
 /* ---------- news ---------- */
 // what to tell you: someone passed you in a ranking or became your friend (from the server), new things in the shop and in the game
 const NEWS_UPD=[
+  {id:'ligapokal',day:'2026-12-12',t:'Neu: Liga-Belohnungen',x:'Für jede geschaffte Liga gibt es jetzt einen eigenen Arena-Tisch und einen Champion-Titel. Schau in die Liga.',go:'liga'},
   {id:'ligasaison',day:'2026-12-12',t:'Neu: Liga-Saison',x:'Nach der Diamant-Liga spielst du ganze Saisons mit Tabelle, Aufstieg und Abstieg. Du findest sie oben in der Liga.',go:'liga'},
   {id:'zuschauen',day:'2026-12-11',t:'Neu: Zuschauen',x:'Unter „Online spielen“ siehst du laufende Spiele und kannst live zuschauen.',go:'online'},
   {id:'etappe5',day:'2026-12-11',t:'Neu: Training und Turniere',x:'Übe Ziele, Bandentore und Paraden. Hol dir Pokale gegen Bots oder im Online-Turnier mit Freunden.',go:'train'},
@@ -3751,6 +3805,10 @@ function toast(html,kind){
 function checkAch(){
   checkTitles();
   let any=false;
+  const late=[];
+  for(const a of ACH)if(save.ach[a.id])for(const [k,key,map,w] of [['skin','skins',SK,'Skin'],['anim','anims',AN,'Tor-Animation'],['pin','pins',PN,'Pin'],['puck','pucks',PK,'Puck'],['table','tables',TBM,'Tisch']])
+    if(a[k]&&!save[key].includes(a[k])){save[key].push(a[k]);late.push(`${w} „${map[a[k]].name}“`)}
+  if(late.length){store();toast(`<b>Liga-Belohnung nachgeliefert</b><span>${late.join(', ')}</span>`,'ach')}
   for(const a of ACH){
     if(save.ach[a.id]||a.val()<a.goal)continue;
     save.ach[a.id]=true;any=true;
@@ -4076,12 +4134,16 @@ function renderLiga(){
       const miss=L.cost-save.gems;
       h+=`<button class="buyL" data-buy="${li}"${miss>0?' disabled':''}>${miss>0?`Freischalten: ${L.cost} ${GEM} (dir fehlen ${miss})`:`Freischalten für ${L.cost} ${GEM}`}</button>`;
     }else h+=`<p class="hint">Besieg zuerst alle Gegner der ${LEAGUES[li-1].name}. Danach kannst du sie für ${L.cost} ${GEM} freischalten.</p>`;
+    const ra=ACHM[LIGA_ACH[li]],got=!!save.ach[ra.id];
+    h+=`<div class="lrw${got?' got':''}"><canvas data-table="arena${li}"></canvas><span><b>${ico('medaille')}Liga-Belohnung</b><small>${rewardHTML(ra)} + Titel „${TM[LIGA_TTL[li]].name}“</small></span><em>${got?ico('haken')+'Geholt':open?`${n} von 4`:ico('schloss')}</em></div>`;
     h+='</section>';
   });
   if(!saiOn())h+=`<section class="league" style="--lc:#7fdcf5"><div class="lh"><b>Liga-Saison</b><span>${ico('schloss')}gesperrt</span></div><p class="hint">Schließ die Diamant-Liga ab. Dann spielst du ganze Saisons mit Tabelle, Aufstieg und Abstieg.</p></section>`;
   $('ligaList').innerHTML=h;
   $('ligaList').querySelectorAll('canvas[data-skin]').forEach(el=>paintMallet(el,el.dataset.skin,44));
+  $('ligaList').querySelectorAll('canvas[data-table]').forEach(el=>paintThumb(el,el.dataset.table,30,46));
 }
+const LIGA_ACH=['bronze','silber','gold','diamant','meisterliga','legendenliga'],LIGA_TTL=['bronzesieger','silbersieger','goldsieger','diamantchamp','meisterchamp','legendenchamp'];
 /* ---------- Liga-Saison: after the Diamant league, whole seasons with a table, promotion and relegation ---------- */
 const SAI_DIV=[2,3,4,5]; // the season is played in the Gold, Diamant, Meister or Legenden league
 // matchday r (0-3): you play opponent r and the bots play these pairs; on matchday 5 you are free
@@ -5088,7 +5150,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='1b4f4c883cc7';
+const VERSION='70510f4bb94a';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
