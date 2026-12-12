@@ -470,6 +470,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ptop .bar{height:10px;border-radius:5px;margin:0 4px}
 .ptop .bar i{background:linear-gradient(90deg,#b18cff,#ffd34d)}
 .ptop small.hint{font-size:13px}
+.pbuy{display:grid;gap:8px;margin:4px;padding:12px;border-radius:14px;border:1px solid rgba(177,140,255,.5);background:linear-gradient(180deg,rgba(177,140,255,.16),rgba(177,140,255,.05))}
+.pbuy>b{display:flex;align-items:center;gap:8px;font-size:17px;color:#e3d6ff}
+.pbuy>b .ico{width:20px;height:20px}
+.pbuy>span{font-size:13.5px;color:var(--soft);line-height:1.4}
+.pbuy .buyL.sure{background:#e5483b;border-color:#e5483b;color:#fff}
 #passList{display:grid;gap:8px;align-content:start}
 .prow{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:#252b33}
 .prow .pn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:#2f3742;color:#8b95a3;flex:none}
@@ -1202,13 +1207,15 @@ function wkGet(id){
 }
 const skinOf=id=>SK[id]||wkGet(id)||SK.rot;
 // the free season pass: points from every game, 30 levels with rewards
-const PASS_SEASONS=[{id:'s1',name:'Saison 1',from:'2027-01-01',to:'2027-02-28'},{id:'s2',name:'Saison 2 · Ozean',from:'2027-03-01',to:'2027-04-30'}];
+const PASS_SEASONS=[{id:'s1',name:'Saison 1',from:'2026-12-25',to:'2027-01-31'},{id:'s2',name:'Saison 2 · Ozean',from:'2027-03-01',to:'2027-04-30'}];
 const PASS_M=Object.fromEntries(PASS_SEASONS.map(x=>[x.id,x]));
-const PASS_XP=200,PASS_MAX=30;
+const PASS_XP=200,PASS_MAX=30,PASS_PRICE=1000; // the pass costs 1000 gems and gives more than that back
 const PASS_ITEMS={s1:{5:['puck','sternschnuppe'],10:['skin','nordlicht'],15:['anim','eisblitz'],20:['table','eispalast'],25:['skin','frostkrone'],30:['skin','champ1']},
   s2:{5:['puck','perle'],10:['skin','orca'],15:[['anim','riesenwelle'],['title','wellenreiter']],20:['pin','hai'],25:['table','tiefsee'],30:[['skin','leuchtqualle'],['title','ozeanchamp']]}};
 // one level can give several things (e.g. a goal animation and a title)
-function passReward(sid,n){const x=(PASS_ITEMS[sid]||{})[n],items=!x?[]:Array.isArray(x[0])?x:[x];return {g:n===PASS_MAX?100:items.length?0:10+5*Math.floor((n-1)/5),items}}
+function passReward(sid,n){const x=(PASS_ITEMS[sid]||{})[n],items=!x?[]:Array.isArray(x[0])?x:[x];return {g:n===PASS_MAX?200:items.length?0:30+5*Math.floor((n-1)/5),items}}
+// all gems of one season's pass together (1220)
+const passGems=sid=>{let g=0;for(let n=1;n<=PASS_MAX;n++)g+=passReward(sid,n).g;return g};
 const passLvl=xp=>Math.min(PASS_MAX,Math.floor(xp/PASS_XP));
 // pins: the mallet itself. r = size, pow = extra power on a strike, spd = top speed; g/k/t are the 1–5 bars in the shop
 const PINS=[
@@ -1836,7 +1843,7 @@ const rewardHTML=a=>[a.gems&&`+${a.gems} ${GEM}`,a.skin&&`Skin „${SK[a.skin].n
 function defSave(){return{v:1,gems:0,skins:['rot'],skin:'rot',anims:['std'],anim:'std',pins:['std'],pin:'std',pucks:['std'],puck:'std',tables:['std'],table:'std',
   open:LEAGUES.map((_,i)=>i===0),beat:{},ach:{},
   st:{goals:0,wins:0,games:0,two:0,shut:0,comeback:0,schwer:0,buys:0,top:0,golden:0,bank:0,power:0,quests:0,days:0,train:0,tur:0,cup0:0,cup1:0,cup2:0,otur:0,saiWin:0,saiUp:0},
-  daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},wq:{w:-99,ids:[],p:[0,0,0],done:[false,false,false],bonus:false},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[]},sai:{n:0,d:1,r:[],seed:0,hist:[],top:1},xp:0,lvr:0,titles:[],title:'neuling',
+  daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},wq:{w:-99,ids:[],p:[0,0,0],done:[false,false,false],bonus:false},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[],b:0},sai:{n:0,d:1,r:[],seed:0,hist:[],top:1},xp:0,lvr:0,titles:[],title:'neuling',
   target:7,time:0,opp:1,n:1,duo:0,dlv:1,party:false,rparty:false,sound:true,replay:true,speed:true,rank:true,zusch:true,trb:{ziel:0,bande:0,torwart:0},nws:0}}
 const SHOP_KEYS=['skin','pin','puck','table','anim'];
 function fix(d){
@@ -1876,7 +1883,7 @@ function fix(d){
   if(wk&&typeof wk==='object'&&Number.isInteger(wk.w)&&wk.w>=-1&&wk.w<=600&&(wk.k===''||(SHOP_KEYS.includes(wk.k)&&typeof wk.id==='string')))s2.wk={w:wk.w,k:wk.k,id:wk.k?wk.id:''};
   const ps=d.pass;
   if(ps&&typeof ps==='object'&&PASS_M[ps.s]&&Number.isFinite(ps.xp)&&Array.isArray(ps.got))
-    s2.pass={s:ps.s,xp:clamp(Math.floor(ps.xp),0,PASS_MAX*PASS_XP),got:[...new Set(ps.got.filter(n=>Number.isInteger(n)&&n>=1&&n<=PASS_MAX))].sort((a,b)=>a-b)};
+    s2.pass={s:ps.s,xp:clamp(Math.floor(ps.xp),0,PASS_MAX*PASS_XP),got:[...new Set(ps.got.filter(n=>Number.isInteger(n)&&n>=1&&n<=PASS_MAX))].sort((a,b)=>a-b),b:ps.b?1:0};
   const sa=d.sai,dv=x=>[0,1,2,3].includes(x);
   if(sa&&typeof sa==='object'&&Number.isInteger(sa.n)&&sa.n>=0&&sa.n<=1e5&&dv(sa.d)&&Array.isArray(sa.r)&&sa.r.length<=4&&Number.isInteger(sa.seed)
     &&sa.r.every(x=>Array.isArray(x)&&x.length>=2&&x.length<=3&&Number.isInteger(x[0])&&Number.isInteger(x[1])&&x[0]>=0&&x[1]>=0&&x[0]<=20&&x[1]<=20&&x[0]!==x[1]))
@@ -1991,7 +1998,14 @@ function merge(srv,loc,bas){
   // season pass: points from both devices count, claimed levels stay claimed
   const sp=srv.pass,lp=loc.pass,bp=bas.pass,pi=x=>PASS_SEASONS.findIndex(S=>S.id===x.s);
   if(pi(lp)>pi(sp))m.pass=lp;
-  else if(lp.s&&lp.s===sp.s)m.pass={s:sp.s,xp:bp.s===sp.s?add(sp.xp,lp.xp,bp.xp):Math.max(sp.xp,lp.xp),got:[...sp.got,...lp.got]};
+  else if(lp.s&&lp.s===sp.s){
+    const old=bp.s===sp.s?bp:{got:[],b:0};
+    m.pass={s:sp.s,xp:bp.s===sp.s?add(sp.xp,lp.xp,bp.xp):Math.max(sp.xp,lp.xp),got:[...sp.got,...lp.got],b:sp.b||lp.b?1:0};
+    // bought on both devices at once: pay only once
+    if(sp.b&&lp.b&&!old.b)m.gems+=PASS_PRICE;
+    // the same level picked up on both devices: its gems count only once
+    for(const n of sp.got)if(lp.got.includes(n)&&!old.got.includes(n))m.gems=Math.max(0,m.gems-passReward(sp.s,n).g);
+  }
   // league season: the device that got further wins
   const ss=srv.sai,ls=loc.sai;if(ls.n>ss.n||(ls.n===ss.n&&ls.r.length>ss.r.length))m.sai=ls;
   return fix(m);
@@ -3731,6 +3745,7 @@ const onlineBack=()=>show(ot&&ot.s?'oturnier':'online');
 /* ---------- news ---------- */
 // what to tell you: someone passed you in a ranking or became your friend (from the server), new things in the shop and in the game
 const NEWS_UPD=[
+  {id:'pass1000',day:'2026-12-12',t:'Saison-Pass ab 25. Dezember',x:'Saison 1 läuft vom 25. Dezember bis 31. Januar. Der Pass kostet 1000 Gems und bringt dir bis zu 1220 Gems zurück, dazu 6 Sachen, die es nur im Pass gibt.',go:'shop'},
   {id:'legende6',day:'2026-12-12',t:'Die Legende hat 6 Sterne',x:'Der letzte Gegner der Legenden-Liga ist jetzt noch stärker und der einzige Gegner mit 6 Sternen.',go:'liga'},
   {id:'ligaleichter3',day:'2026-12-12',t:'Neue Stärke in der Liga',x:'Diamant- und Meister-Liga sind jetzt leichter, die Endgegner jeder Liga dafür etwas stärker. Die Legenden-Liga ist die schwerste: Alle vier Gegner haben 5 Sterne.',go:'liga'},
   {id:'liganeu',day:'2026-12-12',t:'Die Liga ist aufgeräumt',x:'Oben wählst du die Liga, darunter siehst du ihre vier Gegner als Karten. So passt alles auf einen Bildschirm.',go:'liga'},
@@ -3773,7 +3788,7 @@ function newsItems(){
   for(const S of [ADV_SEA,...SEASONS,...PASS_SEASONS.map(x=>PASS_SEA[x.id])]){
     const t=dayMs(S.from);if(seaState(S)!=='now'||now-t>14*864e5)continue;
     if(S.adv)out.push({at:t,ic:'kalender',col:'#e5483b',t:'Der Adventskalender ist offen',x:'Jeden Tag ein Türchen bis zum 24. Dezember, mit Gems und Skins.',go:'advent'});
-    else if(S.pass)out.push({at:t,ic:'pass',col:'#c58bff',t:`Neue Saison im Pass: ${S.name.replace('Saison-Pass: ','')}`,x:'Sammle mit jedem Spiel Punkte und hol dir die Belohnungen.',go:'pass'});
+    else if(S.pass)out.push({at:t,ic:'pass',col:'#c58bff',t:`Neue Saison im Pass: ${S.name.replace('Saison-Pass: ','')}`,x:`Der Pass kostet ${PASS_PRICE} Gems und bringt dir bis zu ${passGems(S.id.replace('pass-',''))} Gems zurück, dazu Sachen, die es nur im Pass gibt.`,go:'pass'});
     else out.push({at:t,ic:'shop',col:'#c58bff',t:`Neu im Shop: ${S.name}`,x:`Limitierte Sachen, ${seaLeft(S)}.`,go:'shop:lim'});
   }
   const wi=wkCur();
@@ -4211,7 +4226,7 @@ const KIND_NAME={skin:'Skin',puck:'Puck',table:'Tisch',anim:'Torjubel',pin:'Pin'
 const passThing=([k,id])=>k==='title'?TM[id]:SHOP[k].map[id];
 const passCur=()=>PASS_SEASONS.find(S=>seaState(S)==='now')||null;
 function claimPass(n){
-  const p=save.pass;if(!PASS_M[p.s]||n>passLvl(p.xp)||p.got.includes(n))return null;
+  const p=save.pass;if(!PASS_M[p.s]||!p.b||n>passLvl(p.xp)||p.got.includes(n))return null;
   const r=passReward(p.s,n);p.got.push(n);p.got.sort((a,b)=>a-b);save.gems+=r.g;const its=[];
   for(const [k,id] of r.items){
     if(k==='title'){if(!save.titles.includes(id))save.titles.push(id);its.push({name:`Titel „${TM[id].name}“`})}
@@ -4222,13 +4237,21 @@ function claimPass(n){
 function passToast(g,its){toast(`<b>Saison-Pass</b><span>${[g?`+${g} ${GEM}`:'',...its.map(x=>x.name)].filter(Boolean).join(' · ')}</span>`,'buy')}
 // when a season is over, rewards you reached but did not pick up come to you anyway
 function passSettle(){
-  const p=save.pass;if(!booted||!PASS_M[p.s]||seaState(PASS_M[p.s])!=='past')return;
+  const p=save.pass;if(!booted||!PASS_M[p.s]||!p.b||seaState(PASS_M[p.s])!=='past')return;
   const lv=passLvl(p.xp),left=[];for(let n=1;n<=lv;n++)if(!p.got.includes(n))left.push(n);
   if(!left.length)return;let g=0;const its=[];for(const n of left){const x=claimPass(n);if(x){g+=x.g;its.push(...x.its)}}
   toast(`<b>${PASS_M[p.s].name} ist vorbei</b><span>Deine Belohnungen: ${[g?`+${g} ${GEM}`:'',...its.map(x=>x.name)].filter(Boolean).join(' · ')}</span>`,'buy');
 }
-function passState(){passSettle();const S=passCur();if(S&&save.pass.s!==S.id)save.pass={s:S.id,xp:0,got:[]};return save.pass}
-function passReady(){const S=passCur();if(!S)return [];const p=passState(),lv=passLvl(p.xp),r=[];for(let n=1;n<=lv;n++)if(!p.got.includes(n))r.push(n);return r}
+function passState(){passSettle();const S=passCur();if(S&&save.pass.s!==S.id)save.pass={s:S.id,xp:0,got:[],b:0};return save.pass}
+function passReady(){const S=passCur();if(!S)return [];const p=passState(),lv=passLvl(p.xp),r=[];if(!p.b)return r;for(let n=1;n<=lv;n++)if(!p.got.includes(n))r.push(n);return r}
+// levels you reached but cannot pick up yet because you have no pass
+function passLocked(){const S=passCur();if(!S)return 0;const p=passState();return p.b?0:passLvl(p.xp)}
+function buyPass(){
+  const S=passCur();if(!S)return false;const p=passState();if(p.b)return false;
+  if(save.gems<PASS_PRICE){toast(`<b>Zu wenig Gems</b><span>Der Saison-Pass kostet ${PASS_PRICE} ${GEM}. Dir fehlen ${PASS_PRICE-save.gems}.</span>`);return false}
+  save.gems-=PASS_PRICE;p.b=1;snd('buy');store();syncGems();
+  const lv=passLvl(p.xp);toast(`<b>Saison-Pass gekauft!</b><span>${lv?`${lv} ${lv>1?'Belohnungen warten':'Belohnung wartet'} schon auf dich.`:'Sammle Punkte und hol dir die Belohnungen.'}</span>`,'buy');return true;
+}
 function gain(n){
   if(!n)return {xp:0,pass:0};
   const l0=lvOf(save.xp).lv;save.xp+=n;const l1=lvOf(save.xp).lv;
@@ -4260,7 +4283,7 @@ function passAdd(n){
   if(!passCur()||!n)return 0;
   const p=passState(),max=PASS_MAX*PASS_XP;if(p.xp>=max)return 0;
   const l0=passLvl(p.xp);p.xp=Math.min(max,p.xp+n);const l1=passLvl(p.xp);
-  if(l1>l0)toast(`<b>Saison-Pass: Stufe ${l1}!</b><span>Hol dir deine Belohnung ab.</span>`,'ach');
+  if(l1>l0)toast(`<b>Saison-Pass: Stufe ${l1}!</b><span>${p.b?'Hol dir deine Belohnung ab.':'Mit dem Pass holst du dir die Belohnung.'}</span>`,'ach');
   return n;
 }
 function passPic(kind,it){
@@ -4277,14 +4300,17 @@ function renderPass(first){
     `<div class="lvl"><b>Stufe ${lv}</b><span>von ${PASS_MAX}</span></div>`+
     (lv>=PASS_MAX?'<p class="hint">Du hast alle Stufen geschafft!</p>':`<span class="bar"><i style="width:${into/PASS_XP*100}%"></i></span><small class="hint">${into} von ${PASS_XP} Punkten bis Stufe ${lv+1}</small>`)+
     `<p class="hint">Punkte bekommst du für jedes Spiel: Sieg 50, Niederlage 20, online 60 oder 25, dazu 3 für jedes eigene Tor. Jede Tagesaufgabe bringt 30, die tägliche Belohnung 20.</p>`+
+    (p.b?'':(()=>{const nIt=Object.keys(PASS_ITEMS[p.s]||{}).length,miss=PASS_PRICE-save.gems;
+      return `<div class="pbuy"><b>${ico('pass')}Saison-Pass kaufen</b><span>Für ${PASS_PRICE} ${GEM} bekommst du bis zu ${passGems(p.s)} ${GEM} zurück und ${nIt} Sachen, die es nur im Pass gibt. Punkte sammelst du auch ohne Pass. Kaufst du ihn später, holst du alles nach.</span>`+
+        `<button class="buyL" id="passBuy"${miss>0?' disabled':''}>${miss>0?`${PASS_PRICE} ${GEM} · dir fehlen ${miss}`:`Kaufen für ${PASS_PRICE} ${GEM}`}</button></div>`})())+
     (ready.length>1?`<button class="buyL" id="passAll">Alle abholen (${ready.length})</button>`:'')+'</section>';
   for(let n=1;n<=PASS_MAX;n++){
     const r=passReward(p.s,n),got=p.got.includes(n),reach=n<=lv,its=r.items.map(x=>[x[0],passThing(x)]).filter(x=>x[1]),it=its.length?its[0][1]:null;
     const pic=it?passPic(its[0][0],it):`<span class="pgem">${GEM}</span>`;
     const what=its.map(([k,x])=>`${KIND_NAME[k]} „${x.name}“`).join(' + ');
-    h+=`<div class="prow${reach?' reach':''}${reach&&!got?' ready':''}${got?' got':''}" data-row="${n}"><span class="pn">${n}</span><span class="pp">${pic}</span>`+
+    h+=`<div class="prow${reach?' reach':''}${reach&&!got&&p.b?' ready':''}${got?' got':''}" data-row="${n}"><span class="pn">${n}</span><span class="pp">${pic}</span>`+
       `<span class="tx"><b>${what}${r.g?`${it?' + ':''}${r.g} ${GEM}`:''}</b>${it?`<small>${its[0][0]==='pin'?esc(it.desc):'Gibt es nur im Saison-Pass'}</small>`:''}</span>`+
-      (got?`<span class="st">${ico('haken')} Erhalten</span>`:reach?`<button data-n="${n}">Abholen</button>`:`<span class="st">Stufe ${n}</span>`)+'</div>';
+      (got?`<span class="st">${ico('haken')} Erhalten</span>`:reach&&p.b?`<button data-n="${n}">Abholen</button>`:reach?`<span class="st">${ico('schloss')} Mit Pass</span>`:`<span class="st">Stufe ${n}</span>`)+'</div>';
   }
   el.innerHTML=h;
   el.querySelectorAll('canvas[data-skin]').forEach(c=>paintMallet(c,c.dataset.skin,44));
@@ -4296,7 +4322,7 @@ function passHome(){
   const S=passCur();passSettle();$('goPass').hidden=$('goPass2').hidden=!S;if(!S)return;
   const p=passState(),lv=passLvl(p.xp),r=passReady().length;
   $('passDot').hidden=$('passDot2').hidden=!r;
-  $('passSub').textContent=r?(r>1?`${r} Belohnungen warten auf dich!`:'Eine Belohnung wartet auf dich!'):`Stufe ${lv} von ${PASS_MAX} · ${seaLeft(S)}`;
+  $('passSub').textContent=r?(r>1?`${r} Belohnungen warten auf dich!`:'Eine Belohnung wartet auf dich!'):!p.b?`Stufe ${lv} · Pass kaufen: ${PASS_PRICE} Gems`:`Stufe ${lv} von ${PASS_MAX} · ${seaLeft(S)}`;
   $('passSub2').textContent=r?'Belohnung!':`Stufe ${lv}`;
   $('passBar').style.width=(lv>=PASS_MAX?100:(p.xp-lv*PASS_XP)/PASS_XP*100)+'%';
 }
@@ -5279,6 +5305,9 @@ $('tuGo').addEventListener('click',()=>{
 $('goProf').addEventListener('click',()=>show('profil'));$('goProf').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show('profil')}});$('hLv').addEventListener('click',()=>show('profil'));
 $('profBody').addEventListener('click',e=>{const b=e.target.closest('[data-title]');if(!b||b.disabled)return;save.title=b.dataset.title;store();renderProfil();if(net&&net.ws&&net.ws.readyState===1)netSend(meInfo())});$('goPass2').addEventListener('click',()=>show('pass'));
 $('passList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  // 1000 gems: the first tap asks, the second one buys
+  if(b.id==='passBuy'){if(!b.dataset.sure){b.dataset.sure='1';b.classList.add('sure');b.textContent=`Wirklich für ${PASS_PRICE} Gems kaufen? Nochmal tippen`;setTimeout(()=>{if(b.isConnected&&b.dataset.sure){delete b.dataset.sure;b.classList.remove('sure');b.innerHTML=`Kaufen für ${PASS_PRICE} ${GEM}`}},4000);return}
+    if(buyPass())renderPass(true);return}
   if(b.id==='passAll'){const r=passReady();let g=0;const its=[];for(const n of r){const x=claimPass(n);if(x){g+=x.g;its.push(...x.its)}}passToast(g,its);renderPass()}
   else if(b.dataset.n){const x=claimPass(+b.dataset.n);if(x){passToast(x.g,x.its);renderPass()}}});
 $('goErf').addEventListener('click',()=>show('erf'));
@@ -5421,7 +5450,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='2f0c4920a6d2';
+const VERSION='eb0161a8219e';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
