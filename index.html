@@ -1207,7 +1207,7 @@ function wkGet(id){
 }
 const skinOf=id=>SK[id]||wkGet(id)||SK.rot;
 // the free season pass: points from every game, 30 levels with rewards
-const PASS_SEASONS=[{id:'s1',name:'Saison 1',from:'2026-12-25',to:'2027-01-31'},{id:'s2',name:'Saison 2 · Ozean',from:'2027-03-01',to:'2027-04-30'}];
+const PASS_SEASONS=[{id:'s1',name:'Saison 1',from:'2026-12-25',to:'2027-01-31'},{id:'s2',name:'Saison 2 · Ozean',from:'2027-02-01',to:'2027-03-31'}];
 const PASS_M=Object.fromEntries(PASS_SEASONS.map(x=>[x.id,x]));
 const PASS_XP=200,PASS_MAX=30,PASS_PRICE=1000; // the pass costs 1000 gems and gives more than that back
 const PASS_ITEMS={s1:{5:['puck','sternschnuppe'],10:['skin','nordlicht'],15:['anim','eisblitz'],20:['table','eispalast'],25:['skin','frostkrone'],30:['skin','champ1']},
@@ -1226,6 +1226,7 @@ const PINS=[
   {id:'rakete',name:'Rakete',price:250,r:31,pow:1.35,spd:1.2,g:2,k:5,t:4,desc:'Harte Schüsse mit Feuerschweif.'},
   {id:'magnet',name:'Magnet',price:300,r:34,pow:1.05,spd:1,mag:1,g:3,k:3,t:3,desc:'Zieht langsame Pucks in deiner Hälfte an.'},
   {id:'titan',name:'Titan',ach:'gold',r:40,pow:1.3,spd:1.1,g:4,k:5,t:4,desc:'Groß, stark und schnell.'},
+  {id:'phoenix',name:'Phönix',ach:'legendenliga',r:35,pow:1.35,spd:1.25,glut:1,g:4,k:5,t:5,desc:'Nur für alle, die die Legende besiegt haben: stark, schnell und mit einem Funkenschweif aus Gold und Pink.'},
   {id:'hai',name:'Hai',pass:'s2',lvl:20,r:30,pow:1.25,spd:1.3,wet:1,g:2,k:4,t:5,desc:'Klein und sehr schnell, schießt hart und zieht einen Wasserschweif.'},
 ];
 const PN=Object.fromEntries(PINS.map(x=>[x.id,x]));
@@ -1728,7 +1729,7 @@ const ACH=[
   {id:'gold',name:'Gold-Meister',desc:'Besieg alle Gegner der Gold-Liga.',goal:4,val:()=>beaten(2),anim:'supernova',pin:'titan',table:'arena2'},
   {id:'diamant',name:'Diamant-Meister',desc:'Besieg alle Gegner der Diamant-Liga.',goal:4,val:()=>beaten(3),skin:'diamant',anim:'loch',table:'arena3'},
   {id:'meisterliga',name:'Meister-Bezwinger',desc:'Besieg alle Gegner der Meister-Liga.',goal:4,val:()=>beaten(4),gems:150,skin:'meisterstern',table:'arena4'},
-  {id:'legendenliga',name:'Legenden-Bezwinger',desc:'Besieg alle Gegner der Legenden-Liga.',goal:4,val:()=>beaten(5),gems:250,skin:'lgd',table:'arena5'},
+  {id:'legendenliga',name:'Legenden-Bezwinger',desc:'Besieg alle Gegner der Legenden-Liga.',goal:4,val:()=>beaten(5),gems:250,skin:'lgd',table:'arena5',pin:'phoenix'},
   {id:'golden',name:'Golden Goal',desc:'Gewinn ein Spiel auf Zeit mit einem Golden Goal.',goal:1,val:()=>save.st.golden,table:'gold'},
   {id:'kanone',name:'Kanone',desc:'Schieß ein Tor mit mindestens 80 km/h.',goal:80,val:()=>save.st.top,puck:'kristall'},
   {id:'bande',name:'Bandenkünstler',desc:'Triff 10-mal über die Bande ins Tor.',goal:10,val:()=>save.st.bank,gems:40},
@@ -1777,8 +1778,8 @@ const TITLES=[
   {id:'meisterchamp',name:'Meister-Champion',how:'Besieg alle Gegner der Meister-Liga.',ok:()=>beaten(4)>=4},
   {id:'legendenchamp',name:'Legenden-Champion',how:'Besieg alle Gegner der Legenden-Liga.',ok:()=>beaten(5)>=4},
   {id:'eiskoenig',name:'Eiskönig-Bezwinger',how:'Besieg den Eiskönig in der Diamant-Liga.',ok:()=>!!save.beat.l3o3},
-  {id:'wellenreiter',name:'Wellenreiter',pass:'s2',lvl:15,how:'Gibt es nur im Saison-Pass: Saison 2 (1. März bis 30. April 2027), Stufe 15.',ok:()=>false},
-  {id:'ozeanchamp',name:'Ozean-Champion',pass:'s2',lvl:30,how:'Gibt es nur im Saison-Pass: Saison 2 (1. März bis 30. April 2027), Stufe 30.',ok:()=>false},
+  {id:'wellenreiter',name:'Wellenreiter',pass:'s2',lvl:15,how:'Gibt es nur im Saison-Pass: Saison 2 (1. Februar bis 31. März 2027), Stufe 15.',ok:()=>false},
+  {id:'ozeanchamp',name:'Ozean-Champion',pass:'s2',lvl:30,how:'Gibt es nur im Saison-Pass: Saison 2 (1. Februar bis 31. März 2027), Stufe 30.',ok:()=>false},
   {id:'saison1',name:'Saison-1-Held',how:'Erreiche Stufe 30 im Saison-Pass (Saison 1).',ok:()=>save.pass.s==='s1'&&passLvl(save.pass.xp)>=PASS_MAX},
   {id:'scharfschuetze',name:'Scharfschütze',how:'Hol 40 Punkte im Zielscheiben-Training.',ok:()=>save.trb.ziel>=40},
   {id:'torwartwand',name:'Torwart-Wand',how:'Halte 30 Schüsse im Torwart-Training.',ok:()=>save.trb.torwart>=30},
@@ -2145,7 +2146,7 @@ async function doDelete(pw){
 let st={score:[0,0],mode:'two',ai:false,qi:1,li:0,oi:0,L:aiAt(2),oppSkin:'blau',oppAnim:'std',oppPin:'std',oppName:'',deficit:0,
   clock:null,golden:false,party:false,pw:[],item:null,itemT:0,pmsg:null,rep:null,kmh:0,hue:0};
 // last: which mallet touched it last; bank: it bounced off a side wall since then; topV: its top speed since then
-const newPuck=o=>Object.assign({x:W/2,y:HALF,vx:0,vy:0,on:true,pow:1,fire:0,wet:0,rot:0,spin:0,topV:0,last:null,bank:false},o);
+const newPuck=o=>Object.assign({x:W/2,y:HALF,vx:0,vy:0,on:true,pow:1,fire:0,wet:0,glut:0,rot:0,spin:0,topV:0,last:null,bank:false},o);
 const WIND=260; // power-up "Rückenwind": push towards the other goal, px/s²
 const pucks=[newPuck()]; // a second puck only comes with the power-up "Doppel-Puck"
 let puck=pucks[0];
@@ -2157,7 +2158,7 @@ const newBot=()=>({t:0,aT:0,gx:null,eo:0,T:0,stuck:0,px:0,py:0,next:null,idle:0}
 // ctl: who moves it: 'touch' (a finger on this device), 'bot' (the computer), 'net' (a player online)
 const ALL=[0,1,2,3].map(i=>({i,k:i%2,ctl:'touch',skin:'rot',x:W/2,y:HALF,tx:W/2,ty:HALF,ptx:W/2,pty:HALF,sx:W/2,sy:HALF,lx:W/2,ly:HALF,vx:0,vy:0,svx:0,svy:0,id:null,max:0,mode:'free',r:RM,r0:RM,pow:1,spd:1,spd0:1,mag:false,pin:'std',b:newBot(),L:null}));
 let mal=ALL.slice(0,2),me=ALL[0]; // me: the computer mallet that is thinking right now
-function setPin(m,id){const p=PN[id]||PN.std;Object.assign(m,{pin:p.id,r:p.r,r0:p.r,pow:p.pow,spd:p.spd,spd0:p.spd,mag:!!p.mag,wet:!!p.wet})}
+function setPin(m,id){const p=PN[id]||PN.std;Object.assign(m,{pin:p.id,r:p.r,r0:p.r,pow:p.pow,spd:p.spd,spd0:p.spd,mag:!!p.mag,wet:!!p.wet,glut:!!p.glut})}
 let phase='start',before='ready',msgT=0,scorer=0,flash=[0,0],sndT=0,last=0,ac=null;
 
 function layout(){
@@ -2252,8 +2253,9 @@ function hitM(m){
   if(!im&&push>80&&usePw('feuer',m.k)){extra+=(1+e)*push*.6+500;puck.pow=1.6;puck.fire=.9;snd('power')}
   puck.vx+=(j+extra)*nx+.08*vt*ny;puck.vy+=(j+extra)*ny-.08*vt*nx;
   m.vx-=j*im*nx;m.vy-=j*im*ny;
-  if(m.pow>=1.3&&push>450)puck.fire=Math.max(puck.fire,.5);
+  if(m.pow>=1.3&&!m.glut&&push>450)puck.fire=Math.max(puck.fire,.5);
   if(m.wet&&push>320)puck.wet=Math.max(puck.wet||0,.6);
+  if(m.glut&&push>300)puck.glut=Math.max(puck.glut||0,.8);
   puck.last=m.k;puck.lm=m.i;puck.bank=false;puck.topV=0;puck.hits=(puck.hits||0)+1;puck.spin=clamp(puck.spin*.3+vt*.012,-14,14);
   return imp;
 }
@@ -2518,7 +2520,7 @@ function givePw(it,k,mi,p){
 function serve(){
   const c=1-scorer;
   pucks.length=1;puck=pucks[0];rec.length=0;st.rep=null;
-  Object.assign(puck,{x:W/2,y:c?HALF+HALF/2:HALF/2,vx:0,vy:0,on:true,pow:1,fire:0,wet:0,spin:0,topV:0,last:null,bank:false});
+  Object.assign(puck,{x:W/2,y:c?HALF+HALF/2:HALF/2,vx:0,vy:0,on:true,pow:1,fire:0,wet:0,glut:0,spin:0,topV:0,last:null,bank:false});
   for(const m of mal){
     Object.assign(m,{vx:0,vy:0,max:0,ptx:m.x,pty:m.y,tx:m.x,ty:m.y});
     m.mode=m.ctl==='bot'?'ai':m.id!=null?'hand':'free';
@@ -2705,6 +2707,7 @@ function step(dt){
     p.rot+=p.spin*dt;p.spin*=Math.exp(-1.2*dt);
     if(!p.on)continue;
     if(p.wet>0){p.wet-=dt;for(let i=0;i<2;i++)addP(fx,{x:p.x+rnd(-7,7),y:p.y+rnd(-7,7),vx:rnd(-45,45)-p.vx*.08,vy:rnd(-45,45)-p.vy*.08,drag:3,size:rnd(2.5,5.5),life:rnd(.3,.55),col:pick(['#48cae4','#90e0ef','#ffffff','#0096c7']),shape:i?'dot':'bubble'})}
+    if(p.glut>0){p.glut-=dt;for(let i=0;i<3;i++)addP(fx,{x:p.x+rnd(-7,7),y:p.y+rnd(-7,7),vx:rnd(-50,50)-p.vx*.1,vy:rnd(-50,50)-p.vy*.1,drag:3,size:i?rnd(2,4):rnd(5,8),life:rnd(.3,.6),col:pick(['#ffd34d','#ff6fa8','#fff4b0','#ff3d77']),shape:i?'dot':'star',rot:rnd(0,TAU),vr:rnd(-6,6)})}
     if(p.fire>0){p.fire-=dt;for(let i=0;i<2;i++)addP(fx,{x:p.x+rnd(-6,6),y:p.y+rnd(-6,6),vx:rnd(-40,40),vy:rnd(-40,40),drag:3,size:rnd(3,6),life:rnd(.25,.45),col:pick(['#ff5a00','#ffb02e','#ffe066'])})}
     if(tr&&sp>260)addP(fx,{x:p.x+rnd(-5,5),y:p.y+rnd(-5,5),vx:rnd(-30,30),vy:rnd(-30,30),drag:3,size:rnd(3,5.5),life:rnd(.25,.4),
       col:tr==='rainbow'?`hsl(${(st.hue+=9)%360},90%,60%)`:pick(tr)});
@@ -3745,6 +3748,7 @@ const onlineBack=()=>show(ot&&ot.s?'oturnier':'online');
 /* ---------- news ---------- */
 // what to tell you: someone passed you in a ranking or became your friend (from the server), new things in the shop and in the game
 const NEWS_UPD=[
+  {id:'phoenix',day:'2026-12-12',t:'Neuer Pin: Phönix',x:'Wer die Legende mit 6 Sternen besiegt, bekommt den Phönix: stark, schnell und mit Funkenschweif. Saison 2 im Pass startet schon am 1. Februar.',go:'liga'},
   {id:'pass1000',day:'2026-12-12',t:'Saison-Pass ab 25. Dezember',x:'Saison 1 läuft vom 25. Dezember bis 31. Januar. Der Pass kostet 1000 Gems und bringt dir bis zu 1220 Gems zurück, dazu 6 Sachen, die es nur im Pass gibt.',go:'shop'},
   {id:'legende6',day:'2026-12-12',t:'Die Legende hat 6 Sterne',x:'Der letzte Gegner der Legenden-Liga ist jetzt noch stärker und der einzige Gegner mit 6 Sternen.',go:'liga'},
   {id:'ligaleichter3',day:'2026-12-12',t:'Neue Stärke in der Liga',x:'Diamant- und Meister-Liga sind jetzt leichter, die Endgegner jeder Liga dafür etwas stärker. Die Legenden-Liga ist die schwerste: Alle vier Gegner haben 5 Sterne.',go:'liga'},
@@ -3760,7 +3764,7 @@ const NEWS_UPD=[
   {id:'ligasaison',day:'2026-12-12',t:'Neu: Liga-Saison',x:'Nach der Diamant-Liga spielst du ganze Saisons mit Tabelle, Aufstieg und Abstieg. Du findest sie oben in der Liga.',go:'liga'},
   {id:'zuschauen',day:'2026-12-11',t:'Neu: Zuschauen',x:'Unter „Online spielen“ siehst du laufende Spiele und kannst live zuschauen.',go:'online'},
   {id:'etappe5',day:'2026-12-11',t:'Neu: Training und Turniere',x:'Übe Ziele, Bandentore und Paraden. Hol dir Pokale gegen Bots oder im Online-Turnier mit Freunden.',go:'train'},
-  {id:'saison2',day:'2026-12-11',t:'Vorschau: Saison 2 · Ozean',x:'Ab 1. März 2027 im Saison-Pass: Orca, Leuchtqualle, der Tisch Tiefsee, der Pin Hai und zwei neue Titel.',go:'shop:lim'},
+  {id:'saison2',day:'2026-12-11',t:'Vorschau: Saison 2 · Ozean',x:'Ab 1. Februar 2027 im Saison-Pass: Orca, Leuchtqualle, der Tisch Tiefsee, der Pin Hai und zwei neue Titel.',go:'shop:lim'},
   {id:'freigabe',day:'2026-12-11',t:'Neu: Ranglisten-Spiel ab Stufe 5',x:'Ranglisten-Spiele gibt es jetzt ab Stufe 5. Neue Accounts werden vom Besitzer des Spiels freigegeben.',go:'online'},
   {id:'ligen9',day:'2026-12-11',t:'Neu: Meister- und Legenden-Liga',x:'Zwei neue Ligen nach Diamant. Und jeder Endgegner spielt jetzt mit einer eigenen Regel.',go:'liga'},
   {id:'umbenennen',day:'2026-12-11',t:'Neu: Namen ändern',x:'Im Account-Menü kannst du deinen Benutzernamen einmal im Monat ändern. Freunde und Rangliste bleiben.',go:'konto'},
@@ -4842,7 +4846,7 @@ function reset(){
    st.boss=bo?{rule:bo,cd:BOSS[bo].cd0||0,last:''}:null;st.bfx=bo?BOSS[bo].fx.map(([type,k])=>({type,k,t:Infinity})):[];
    if(bo)st.pmsg={text:'Endgegner: '+BOSS[bo].name,k:-1,t:3.2,col:BOSS[bo].col}}
   pucks.length=1;puck=pucks[0];rec.length=0;
-  Object.assign(puck,{x:W/2,y:HALF,vx:0,vy:0,on:true,pow:1,fire:0,wet:0,rot:0,spin:0,topV:0,last:null,bank:false});
+  Object.assign(puck,{x:W/2,y:HALF,vx:0,vy:0,on:true,pow:1,fire:0,wet:0,glut:0,rot:0,spin:0,topV:0,last:null,bank:false});
   for(const m of mal){
     const [hx,hy]=homeOf(m),bt=m.ctl==='bot';
     Object.assign(m,{x:hx,y:hy,tx:hx,ty:hy,ptx:hx,pty:hy,sx:hx,sy:hy,lx:hx,ly:hy,vx:0,vy:0,svx:0,svy:0,id:null,max:0,mode:bt?'ai':'free',b:newBot()});
@@ -4889,7 +4893,7 @@ function trSpawn(){
 function trOut(text,col){for(const p of pucks){p.on=false;p.vx=p.vy=0}tr.wait=.7;tr.still=0;if(text)tr.msg={text,col,t:1.1}}
 function trBack(){
   const m=mal[0],x=m.x<W/2?W*.68:W*.32;
-  Object.assign(puck,{x,y:H*.68,vx:0,vy:0,on:true,pow:1,fire:0,wet:0,spin:0,topV:0,last:null,bank:false});
+  Object.assign(puck,{x,y:H*.68,vx:0,vy:0,on:true,pow:1,fire:0,wet:0,glut:0,spin:0,topV:0,last:null,bank:false});
   ring(fx,x,H*.68,{dur:.4,r0:6,r1:42,col:COL[1],w:4});
 }
 // goalkeeper drill: where the cannon shoots next (it turns there before it fires)
@@ -5450,7 +5454,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='eb0161a8219e';
+const VERSION='20b827dd8303';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
