@@ -170,6 +170,18 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .lhead>b{font-size:22px;font-weight:800;color:var(--lc)}
 .lchips{display:flex;gap:6px;flex-wrap:wrap}
 .lchips span{font-size:12.5px;font-weight:700;color:var(--soft);background:rgba(255,255,255,.06);border-radius:999px;padding:4px 10px;display:flex;align-items:center;gap:4px}
+.starbox{display:grid;gap:5px;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,211,77,.35);background:linear-gradient(180deg,rgba(255,211,77,.08),rgba(255,211,77,.02))}
+.starbox .sbtop{display:flex;align-items:center;gap:6px;font-size:15px}
+.starbox .sbtop .ico{color:var(--gold);width:18px;height:18px}
+.starbox small{font-size:12.5px;color:var(--soft);line-height:1.3}
+.starbox .sbhow{opacity:.8}
+.ostr{display:flex;align-items:center;gap:4px}
+.ostr i{font-style:normal;font-size:11px;font-weight:700;color:var(--soft)}
+.estars{display:inline-flex;gap:2px;margin-top:4px;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.25)}
+.estars .ico{width:19px;height:19px;color:rgba(255,255,255,.28);stroke-width:1.8}
+.estars .ico.on{color:var(--gold);filter:drop-shadow(0 0 3px rgba(255,211,77,.6))}
+.estars.big{background:none;padding:0;margin:0}
+.estars.big .ico{width:22px;height:22px}
 .lprog{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--soft)}
 .lprog i{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;display:block}
 .lprog u{display:block;height:100%;border-radius:99px;background:var(--lc);transition:width .4s}
@@ -899,7 +911,7 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
     <button class="big alt" id="sound">Ton: an</button>
   </div>
 </div>
-<div class="sheet clear" id="end" hidden><div class="endbox"><div class="pill" id="reward" hidden></div><div class="pill" id="passGain" hidden></div><div class="pill" id="rangGain" hidden></div><button id="again">Nochmal spielen</button><button id="toMenu">Menü</button></div></div>
+<div class="sheet clear" id="end" hidden><div class="endbox"><div class="pill" id="reward" hidden></div><div class="pill" id="starGain" hidden></div><div class="pill" id="passGain" hidden></div><div class="pill" id="rangGain" hidden></div><button id="again">Nochmal spielen</button><button id="toMenu">Menü</button></div></div>
 <div class="sheet" id="daily" hidden>
   <div class="card" role="dialog" aria-labelledby="dht">
     <h2 id="dht">Tägliche Belohnung</h2>
@@ -1157,6 +1169,10 @@ const SKINS=[
   {id:'galaxie',name:'Galaxie',price:200,p:P.galaxy(),spin:.4},
   {id:'regenbogen',name:'Regenbogen',price:250,p:P.rainbow(),spin:1},
   {id:'gold',name:'Gold',price:300,p:P.gold()},
+  {id:'sternenstaub',name:'Sternenstaub',ach:'sterne40',p:(c,r)=>{const g=c.createRadialGradient(-r*.25,-r*.3,0,0,0,r);g.addColorStop(0,'#3b3a9e');g.addColorStop(.6,'#1b1f5e');g.addColorStop(1,'#0a0b26');disc(c,r,g);
+    const R=srand(41);c.fillStyle='#fff';for(let i=0;i<34;i++){const a=R()*TAU,d=Math.sqrt(R())*r*.92;c.globalAlpha=.35+R()*.6;dot(c,Math.cos(a)*d,Math.sin(a)*d,.4+R()*1.1)}c.globalAlpha=1;
+    for(let i=0;i<13;i++){const a=R()*TAU,d=Math.sqrt(R())*r*.8,sz=r*(.06+R()*.09);c.fillStyle=R()<.7?'#ffd34d':'#fff4b0';starPath(c,Math.cos(a)*d,Math.sin(a)*d,sz,5,.45);c.fill()}
+    c.strokeStyle='rgba(255,211,77,.55)';c.lineWidth=r*.05;c.beginPath();c.arc(0,0,r*.9,0,TAU);c.stroke()}},
   {id:'eis',name:'Eiskristall',ach:'sieg1',p:P.ice()},
   {id:'blitz',name:'Blitz',ach:'comeback',p:P.bolt()},
   {id:'lava',name:'Lava',ach:'profi',p:P.lava()},
@@ -1275,6 +1291,9 @@ const PUCKS=[
     c.save();c.beginPath();c.arc(0,0,r,0,TAU);c.clip();c.globalAlpha=.35;
     for(const [col,o] of [['#ffb3d9',.15],['#a0e7ff',.32],['#d4ffb0',.5]]){c.strokeStyle=col;c.lineWidth=r*.12;c.beginPath();c.arc(r*.2,r*.25,r*(.55+o),Math.PI*1.05,Math.PI*1.6);c.stroke()}
     c.restore();c.globalAlpha=1;c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.ellipse(-r*.32,-r*.38,r*.2,r*.12,-.6,0,TAU);c.fill();dot(c,r*.35,r*.3,r*.06)}},
+  {id:'goldstern',name:'Goldstern',ach:'sterne25',glow:'#ffd34d',p:(c,r)=>{const g=c.createRadialGradient(-r*.3,-r*.35,0,0,0,r);g.addColorStop(0,'#fff0a8');g.addColorStop(.55,'#f2c230');g.addColorStop(1,'#a8730f');disc(c,r,g);
+    c.fillStyle='#b8800f';starPath(c,0,r*.04,r*.62,5,.45);c.fill();c.fillStyle='#ffe066';starPath(c,0,0,r*.56,5,.45);c.fill();c.fillStyle='#fffbe6';starPath(c,-r*.06,-r*.08,r*.2,5,.45);c.fill();
+    c.strokeStyle='rgba(120,80,0,.55)';c.lineWidth=r*.07;c.beginPath();c.arc(0,0,r*.93,0,TAU);c.stroke()}},
   {id:'sternschnuppe',name:'Sternschnuppe',pass:'s1',lvl:5,glow:'#ffd34d',p:(c,r)=>{const g=c.createRadialGradient(-r*.3,-r*.3,0,0,0,r);g.addColorStop(0,'#2b3f8f');g.addColorStop(1,'#0b1235');disc(c,r,g);
     c.strokeStyle='rgba(255,211,77,.65)';c.lineCap='round';for(const [o,w] of [[-.18,.09],[0,.12],[.18,.07]]){c.lineWidth=r*w;c.beginPath();c.moveTo(-r*.85,r*(.6+o));c.lineTo(-r*.05,r*(.05+o*.4));c.stroke()}
     c.fillStyle='#ffd34d';starPath(c,r*.18,-r*.12,r*.46,5,.45);c.fill();c.fillStyle='#fff6cf';starPath(c,r*.18,-r*.12,r*.2,5,.45);c.fill()}},
@@ -1312,6 +1331,13 @@ function lavaPaint(c,k){c.fillStyle='#1f0804';c.fillRect(0,0,W,H);const R=srand(
   for(let i=0;i<26;i++){let x=R()*W,y=R()*H,a=R()*TAU;c.lineWidth=1.5+R()*3;c.beginPath();c.moveTo(x,y);for(let j=0;j<6;j++){a+=(R()-.5)*1.4;x+=Math.cos(a)*30;y+=Math.sin(a)*30;c.lineTo(x,y)}c.stroke()}
   c.shadowBlur=0}
 function goldPaint(c){const g=c.createLinearGradient(0,0,W,H);['#b8891c','#f7da7a','#c99a2a','#fff0b8','#b8891c'].forEach((s2,i)=>g.addColorStop(i/4,s2));c.fillStyle=g;c.fillRect(0,0,W,H)}
+// the table for collecting all the league stars: a night sky with constellations
+function starPaint(c){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1030');g.addColorStop(.5,'#1d1a55');g.addColorStop(1,'#0b1030');c.fillStyle=g;c.fillRect(0,0,W,H);
+  const R=srand(73);c.fillStyle='#fff';for(let i=0;i<140;i++){c.globalAlpha=.2+R()*.6;dot(c,R()*W,R()*H,.5+R()*1.3)}c.globalAlpha=1;
+  const cons=[[[40,70],[90,50],[140,85],[120,140],[60,130]],[[W-50,H-80],[W-110,H-60],[W-150,H-110],[W-100,H-160]],[[W-60,90],[W-120,130],[W-90,190]],[[50,H-120],[100,H-170],[150,H-140]]];
+  c.strokeStyle='rgba(255,211,77,.35)';c.lineWidth=1.5;for(const k of cons){c.beginPath();k.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}
+  for(const k of cons)for(const [x,y] of k){c.fillStyle='#ffe066';starPath(c,x,y,5.5,5,.45);c.fill()}
+  c.fillStyle='#fff4c2';c.beginPath();c.arc(W-46,H/2-60,16,0,TAU);c.fill();c.fillStyle='#17184a';c.beginPath();c.arc(W-38,H/2-66,14,0,TAU);c.fill()}
 function palacePaint(c){const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#eef9ff');g.addColorStop(.5,'#d3ecfb');g.addColorStop(1,'#bfe1f6');c.fillStyle=g;c.fillRect(0,0,W,H);
   const R=srand(97);c.strokeStyle='rgba(120,170,210,.45)';c.lineWidth=1.4;
   for(let i=0;i<9;i++){let x=R()*W,y=R()*H;c.beginPath();c.moveTo(x,y);for(let j=0;j<6;j++){x+=(R()-.5)*90;y+=(R()-.5)*90;c.lineTo(x,y);if(R()<.4){c.moveTo(x,y);c.lineTo(x+(R()-.5)*40,y+(R()-.5)*40);c.moveTo(x,y)}}c.stroke()}
@@ -1391,6 +1417,7 @@ const TABLES=[
   {id:'arena4',name:'Meister-Arena',ach:'meisterliga',paint:arenaPaint(4),dark:1,ink:'#d7bcff',dots:'rgba(255,255,255,.05)',rail:['#9b6be8','#3a1d73']},
   {id:'arena5',name:'Legenden-Arena',ach:'legendenliga',paint:arenaPaint(5),dark:1,glow:1,ink:'#ffd34d',dots:'rgba(255,255,255,.05)',rail:['#d9a93a','#5a1838']},
   {id:'gold',name:'Gold',ach:'golden',paint:goldPaint,ink:'#6e4f0a',dots:'rgba(110,79,10,.22)',rail:['#8a6510','#4a3608']},
+  {id:'sternwarte',name:'Sternwarte',ach:'sterne55',paint:starPaint,dark:1,ink:'#ffe9a8',dots:'rgba(255,255,255,.06)',rail:['#2f3480','#11143a']},
   {id:'tiefsee',name:'Tiefsee',pass:'s2',lvl:25,paint:deepPaint,dark:1,bubbles:1,ink:'#8fe3ff',dots:'rgba(255,255,255,.06)',rail:['#1f6f8b','#0b3a4f']},
   {id:'eispalast',name:'Eispalast',pass:'s1',lvl:20,paint:palacePaint,ink:'#2a6fb0',dots:'rgba(60,120,170,.16)',rail:['#f4fbff','#8fb8d8']},
   {id:'winternacht',name:'Winternacht',lim:'w26',price:150,paint:winterPaint,dark:1,snow:1,ink:'#bfe0ff',dots:'rgba(255,255,255,.07)',rail:['#f2f7fb','#a9c0d6']},
@@ -1707,6 +1734,10 @@ const BOSS={
   chaos:{name:'Chaos',desc:'Alle 10 Sekunden gilt eine neue Regel.',ic:'stern',col:'#ffd34d',fx:[],cd0:4}};
 const CHAOS=[['flummi',-1,7,'Flummi-Bande'],['gross',0,7,'Riesen-Schläger'],['mini',1,7,'Du schrumpfst'],['glatt',-1,7,'Glatteis'],['mauer',0,4,'Tor zugemauert'],['feuer',0,7,'Feuerschuss']];
 const OPPS=LEAGUES.flatMap(L=>L.opp);
+// league stars: 1 for a win, 2 for a win by 3 goals, 3 for a win to nil (best per opponent)
+const STAR_MAX=OPPS.length*3,starsOf=id=>save.lst&&save.lst[id]||0,starSum=()=>OPPS.reduce((a,o)=>a+starsOf(o.id),0),starLg=li=>LEAGUES[li].opp.reduce((a,o)=>a+starsOf(o.id),0);
+const starWin=(me,op)=>op===0?3:me-op>=3?2:1;
+const estars=(n,cls='')=>`<span class="estars ${cls}" aria-label="${n} von 3 Sternen">${[0,1,2].map(i=>ico('stern',i<n?'on':'')).join('')}</span>`;
 const beaten=li=>LEAGUES[li].opp.filter(o=>save.beat[o.id]).length;
 // strength stars: the bot's skill plus how hard its pin shoots
 // six: the very last opponent of the game gets a sixth, glowing star
@@ -1732,6 +1763,11 @@ const ACH=[
   {id:'meisterliga',name:'Meister-Bezwinger',desc:'Besieg alle Gegner der Meister-Liga.',goal:4,val:()=>beaten(4),gems:150,skin:'meisterstern',table:'arena4'},
   {id:'legendenliga',name:'Legenden-Bezwinger',desc:'Besieg alle Gegner der Legenden-Liga.',goal:4,val:()=>beaten(5),gems:250,skin:'lgd',table:'arena5'},
   {id:'legende6',name:'Legendär',desc:'Besieg die Legende mit 6 Sternen.',goal:1,val:()=>save.leg6?1:0,pin:'phoenix'},
+  {id:'sterne10',name:'Erste Sterne',desc:'Sammle 10 Sterne in der Liga.',goal:10,val:()=>starSum(),gems:40},
+  {id:'sterne25',name:'Sternenjäger',desc:'Sammle 25 Sterne in der Liga.',goal:25,val:()=>starSum(),gems:50,puck:'goldstern'},
+  {id:'sterne40',name:'Sternenfänger',desc:'Sammle 40 Sterne in der Liga.',goal:40,val:()=>starSum(),gems:80,skin:'sternenstaub'},
+  {id:'sterne55',name:'Sternenhimmel',desc:'Sammle 55 Sterne in der Liga.',goal:55,val:()=>starSum(),gems:100,table:'sternwarte'},
+  {id:'sterne72',name:'Alle Sterne',desc:'Sammle alle 72 Sterne in der Liga.',goal:72,val:()=>starSum(),gems:250},
   {id:'golden',name:'Golden Goal',desc:'Gewinn ein Spiel auf Zeit mit einem Golden Goal.',goal:1,val:()=>save.st.golden,table:'gold'},
   {id:'kanone',name:'Kanone',desc:'Schieß ein Tor mit mindestens 80 km/h.',goal:80,val:()=>save.st.top,puck:'kristall'},
   {id:'bande',name:'Bandenkünstler',desc:'Triff 10-mal über die Bande ins Tor.',goal:10,val:()=>save.st.bank,gems:40},
@@ -1779,6 +1815,7 @@ const TITLES=[
   {id:'diamantchamp',name:'Diamant-Champion',how:'Besieg alle Gegner der Diamant-Liga.',ok:()=>beaten(3)>=4},
   {id:'meisterchamp',name:'Meister-Champion',how:'Besieg alle Gegner der Meister-Liga.',ok:()=>beaten(4)>=4},
   {id:'legendenchamp',name:'Legenden-Champion',how:'Besieg alle Gegner der Legenden-Liga.',ok:()=>beaten(5)>=4},
+  {id:'sternenkoenig',name:'Sternenkönig',how:'Sammle alle 72 Sterne in der Liga.',ok:()=>starSum()>=72},
   {id:'eiskoenig',name:'Eiskönig-Bezwinger',how:'Besieg den Eiskönig in der Diamant-Liga.',ok:()=>!!save.beat.l3o3},
   {id:'wellenreiter',name:'Wellenreiter',pass:'s2',lvl:15,how:'Gibt es nur im Saison-Pass: Saison 2 (1. Februar bis 31. März 2027), Stufe 15.',ok:()=>false},
   {id:'ozeanchamp',name:'Ozean-Champion',pass:'s2',lvl:30,how:'Gibt es nur im Saison-Pass: Saison 2 (1. Februar bis 31. März 2027), Stufe 30.',ok:()=>false},
@@ -1844,7 +1881,7 @@ const rewardHTML=a=>[a.gems&&`+${a.gems} ${GEM}`,a.skin&&`Skin „${SK[a.skin].n
 
 /* ---------- saved progress (stays on this device) ---------- */
 function defSave(){return{v:1,gems:0,skins:['rot'],skin:'rot',anims:['std'],anim:'std',pins:['std'],pin:'std',pucks:['std'],puck:'std',tables:['std'],table:'std',
-  open:LEAGUES.map((_,i)=>i===0),beat:{},ach:{},
+  open:LEAGUES.map((_,i)=>i===0),beat:{},lst:{},ach:{},
   st:{goals:0,wins:0,games:0,two:0,shut:0,comeback:0,schwer:0,buys:0,top:0,golden:0,bank:0,power:0,quests:0,days:0,train:0,tur:0,cup0:0,cup1:0,cup2:0,otur:0,saiWin:0,saiUp:0},
   daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},wq:{w:-99,ids:[],p:[0,0,0],done:[false,false,false],bonus:false},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[],b:0},leg6:0,sai:{n:0,d:1,r:[],seed:0,hist:[],top:1},xp:0,lvr:0,titles:[],title:'neuling',
   target:7,time:0,opp:1,n:1,duo:0,dlv:1,party:false,rparty:false,sound:true,replay:true,speed:true,rank:true,zusch:true,trb:{ziel:0,bande:0,torwart:0},nws:0}}
@@ -1866,6 +1903,8 @@ function fix(d){
   if(s2.tables.includes(d.table))s2.table=d.table;
   if(Array.isArray(d.open))s2.open=LEAGUES.map((_,i)=>i===0||d.open[i]===true);
   if(d.beat&&typeof d.beat==='object')for(const o of OPPS)if(d.beat[o.id]===true)s2.beat[o.id]=true;
+  // stars: beaten before the stars came = 1 star
+  s2.lst={};for(const o of OPPS){const v=Math.max(0,Math.min(3,Math.floor(+(d.lst&&d.lst[o.id])||0)));const w=v||(s2.beat[o.id]?1:0);if(w)s2.lst[o.id]=w}
   if(d.ach&&typeof d.ach==='object')for(const a of ACH)if(d.ach[a.id]===true)s2.ach[a.id]=true;
   if(d.st&&typeof d.st==='object')for(const k in s2.st)if(Number.isFinite(d.st[k]))s2.st[k]=Math.max(0,Math.floor(d.st[k]));
   s2.xp=Number.isFinite(d.xp)?clamp(Math.floor(d.xp),0,1e8):xpFromSt(s2.st);
@@ -1987,6 +2026,7 @@ function merge(srv,loc,bas){
   m.nws=Math.max(+srv.nws||0,+loc.nws||0);
   m.open=m.open.map((v,i)=>v||loc.open[i]);
   Object.assign(m.beat,loc.beat);Object.assign(m.ach,loc.ach);
+  m.lst=Object.assign({},srv.lst);for(const [k,v] of Object.entries(loc.lst||{}))m.lst[k]=Math.max(m.lst[k]||0,v);
   for(const k of ['skin','anim','pin','puck','table','title','target','time','opp','n','duo','dlv','sound','party','rparty','replay','speed','rank','zusch'])m[k]=loc[k]!==bas[k]?loc[k]:srv[k];
   // the newer daily reward and quests win; on the same day both devices' progress counts
   const sd=srv.daily,ld=loc.daily;m.daily=ld.day>sd.day?ld:sd.day>ld.day?sd:{day:sd.day,n:Math.max(sd.n,ld.n)};
@@ -3754,6 +3794,7 @@ const onlineBack=()=>show(ot&&ot.s?'oturnier':'online');
 /* ---------- news ---------- */
 // what to tell you: someone passed you in a ranking or became your friend (from the server), new things in the shop and in the game
 const NEWS_UPD=[
+  {id:'ligasterne',day:'2026-12-13',t:'Neu: Sterne in der Liga',x:'Gegen jeden Liga-Gegner holst du bis zu 3 Sterne: 1 für einen Sieg, 2 für 3 Tore Vorsprung, 3 für einen Sieg zu null. Für gesammelte Sterne gibt es Gems, den Puck Goldstern, den Skin Sternenstaub, den Tisch Sternwarte und den Titel Sternenkönig.',go:'liga'},
   {id:'geheim',day:'2026-12-12',t:'Neue Saisons bleiben geheim',x:'Was in einer neuen Saison oder einem neuen Saison-Pass steckt, siehst du erst, wenn sie startet.',go:'shop:lim'},
   {id:'phoenix',day:'2026-12-12',t:'Neuer Pin: Phönix',x:'Wer die Legende mit 6 Sternen besiegt, bekommt den Phönix: stark, schnell und mit Funkenschweif. Frühere Siege gegen die Legende zählen nicht, sie ist jetzt viel stärker. Saison 2 im Pass startet schon am 1. Februar.',go:'liga'},
   {id:'pass1000',day:'2026-12-12',t:'Saison-Pass ab 25. Dezember',x:'Saison 1 läuft vom 25. Dezember bis 31. Januar. Der Pass kostet 1000 Gems und bringt dir bis zu 1220 Gems zurück, dazu 6 Sachen, die es nur im Pass gibt.',go:'shop'},
@@ -4411,7 +4452,11 @@ function renderLiga(){
   }else h+=`<div class="saiCard off">${ico('schloss')}<span><b>Liga-Saison</b><small>Schließ die Diamant-Liga ab, dann spielst du ganze Saisons mit Tabelle.</small></span></div>`;
   h+=`<div class="ltabs" role="tablist" aria-label="Ligen">${LEAGUES.map((X,i)=>{const o=!!save.open[i],b=beaten(i);
     return `<button role="tab" aria-selected="${i===li}" data-ls="${i}" style="--lc:${X.col}"><b>${X.name.replace('-Liga','')}</b><small>${!o?ico('schloss'):b===4?ico('haken')+'4/4':b+'/4'}</small></button>`}).join('')}</div>`;
-  h+=`<section class="lpan" style="--lc:${L.col}"><div class="lhead"><b>${L.name}</b><div class="lchips"><span>bis ${L.goals} Tore</span><span>Sieg +${L.win} ${GEM}</span></div></div>`;
+  {const tot=starSum(),nx=ACH.find(a=>/^sterne\d+$/.test(a.id)&&!save.ach[a.id]);
+    h+=`<div class="starbox"><div class="sbtop">${ico('stern','on')}<b>Deine Sterne: ${tot} von ${STAR_MAX}</b></div><span class="bar"><i style="width:${tot/STAR_MAX*100}%"></i></span>`+
+      `<small>${nx?`Bei ${nx.goal} Sternen: ${rewardHTML(nx)}${nx.id==='sterne72'?` + Titel „${TM.sternenkoenig.name}“`:''}`:'Du hast alle Sterne gesammelt!'}</small>`+
+      `<small class="sbhow">1 Stern für einen Sieg, 2 für 3 Tore Vorsprung, 3 für einen Sieg zu null.</small></div>`}
+  h+=`<section class="lpan" style="--lc:${L.col}"><div class="lhead"><b>${L.name}</b><div class="lchips"><span>bis ${L.goals} Tore</span><span>Sieg +${L.win} ${GEM}</span>${open?`<span>${ico('stern','on')} ${starLg(li)}/12</span>`:''}</div></div>`;
   if(open)h+=`<div class="lprog"><i><u style="width:${n*25}%"></u></i><span>${n===4?'Alle besiegt!':`${n} von 4 besiegt`}</span></div>`;
   else if(li===0||beaten(li-1)===4){
     const miss=L.cost-save.gems;
@@ -4423,9 +4468,9 @@ function renderLiga(){
     const done=!!save.beat[o.id],can=open&&(oi===0||done||!!save.beat[L.opp[oi-1].id]),next=can&&!done&&!nextSet,B=o.rule&&BOSS[o.rule];
     if(next)nextSet=true;
     h+=`<button class="ocard${done?' done':''}${next?' next':''}${B?' boss':''}" data-l="${li}" data-o="${oi}"${can?'':' disabled'}${B?` style="--bc:${B.col}"`:''}>`+
-      `${B?`<em class="btag">${ico(B.ic)}Endgegner</em>`:''}<canvas data-skin="${o.skin}"></canvas><b>${o.name}</b>${stars(o.x,o.pin,o.st===6)}`+
+      `${B?`<em class="btag">${ico(B.ic)}Endgegner</em>`:''}<canvas data-skin="${o.skin}"></canvas><b>${o.name}</b><span class="ostr"><i>Stärke</i>${stars(o.x,o.pin,o.st===6)}</span>`+
       `${B?`<small class="brule">${B.name}<i>${B.desc}</i></small>`:o.pin!=='std'?`<small>Pin: ${PN[o.pin].name}</small>`:''}`+
-      `<span class="ost">${done?ico('haken')+'Besiegt':can?'Spielen':ico('schloss')+'gesperrt'}</span></button>`;
+      (can?estars(starsOf(o.id)):'')+`<span class="ost">${done?ico('haken')+'Besiegt':can?'Spielen':ico('schloss')+'gesperrt'}</span></button>`;
   });
   h+='</div>';
   const ra=ACHM[LIGA_ACH[li]],got=!!save.ach[ra.id];
@@ -5197,7 +5242,7 @@ const backTo=()=>{setRangGain('');if(st.sai){saiQuit();show('saison');return}if(
 function finish(k){
   if(st.watch){watchOver(k);return}
   if(solo&&solo.on){soloEv({over:[...st.score]});soloEnd()}
-  let html='';
+  let html='',sg='';
   quest('games');if(st.clock!=null)quest('timed');
   if(!st.ai){save.st.two++;quest('two')}
   else{
@@ -5213,7 +5258,9 @@ function finish(k){
       else if(st.mode==='cup')g=CUPS[st.cup].win;
       else if(st.mode!=='league'){g=QUICK[st.qi].gems;if(st.qi===2)save.st.schwer++}
       else if(st.sai)g=LEAGUES[st.li].win;
-      else{const o=LEAGUES[st.li].opp[st.oi];g=LEAGUES[st.li].win;if(!save.beat[o.id]){first=true;g*=2;save.beat[o.id]=true}}
+      else{const o=LEAGUES[st.li].opp[st.oi];g=LEAGUES[st.li].win;if(!save.beat[o.id]){first=true;g*=2;save.beat[o.id]=true}
+        const n=starWin(st.score[1],st.score[0]),old=starsOf(o.id);if(n>old)save.lst[o.id]=n;
+        sg=estars(Math.max(n,old),'big')+(n>old?(old?` Neuer Rekord: ${n} Sterne!`:` ${n} Stern${n>1?'e':''}!`):` ${n} Stern${n>1?'e':''} · Rekord: ${old}`)}
       if(st.mode==='league'&&LEAGUES[st.li].opp[st.oi].st===6)save.leg6=1; // beat the Legende: the Phönix pin
       save.gems+=g;html=`+${g} ${GEM}${first?' · Erster Sieg: doppelt!':''}`;
     }else html='Diesmal keine Gems – versuch es nochmal!';
@@ -5223,6 +5270,7 @@ function finish(k){
   const gx=gain(!st.ai?15:(st.mode==='net'?(k===1?60:25):(k===1?50:20))+3*Math.min(10,st.score[1]));
   store();checkAch();
   $('reward').innerHTML=html;$('reward').hidden=!html;
+  $('starGain').innerHTML=sg;$('starGain').hidden=!sg;
   $('passGain').innerHTML=gx.xp?`${ico('stern')} +${gx.xp} Erfahrung${gx.pass?` · Pass +${gx.pass}`:''}`:'';$('passGain').hidden=!gx.xp;
   const next=st.mode==='league'&&!st.sai&&k===1&&st.oi<3;
   $('again').textContent=next?'Nächster Gegner':'Nochmal spielen';
@@ -5475,7 +5523,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='9c3b9d7bc3d9';
+const VERSION='370aaea8ab8f';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
