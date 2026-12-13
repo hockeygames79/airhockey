@@ -170,6 +170,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .lhead>b{font-size:22px;font-weight:800;color:var(--lc)}
 .lchips{display:flex;gap:6px;flex-wrap:wrap}
 .lchips span{font-size:12.5px;font-weight:700;color:var(--soft);background:rgba(255,255,255,.06);border-radius:999px;padding:4px 10px;display:flex;align-items:center;gap:4px}
+.lmode{display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(0,0,0,.25);align-self:start;width:max-content}
+.lmode button{display:flex;align-items:center;gap:5px;padding:6px 14px;border-radius:999px;font-size:13.5px;font-weight:800;color:var(--soft);background:none}
+.lmode button .ico{width:15px;height:15px}
+.lmode button[aria-pressed="true"]{background:var(--lc);color:#121519}
+.lmode button:disabled{opacity:.45}
+.lpan.hard{border-color:rgba(255,107,74,.5);background:linear-gradient(180deg,rgba(255,107,74,.1),rgba(255,107,74,0) 45%),linear-gradient(180deg,#1f252e,#191e25)}
+.ocard .hmark{position:absolute;top:6px;right:8px;color:#ff6b4a;font-style:normal}
+.ocard .hmark .ico{width:16px;height:16px;fill:currentColor}
 .starbox{display:grid;gap:5px;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,211,77,.35);background:linear-gradient(180deg,rgba(255,211,77,.08),rgba(255,211,77,.02))}
 .starbox .sbtop{display:flex;align-items:center;gap:6px;font-size:15px}
 .starbox .sbtop .ico{color:var(--gold);width:18px;height:18px}
@@ -1715,6 +1723,8 @@ const AIP=[
   {max:1900,strike:1400,react:.07,err:10,atk:760,bank:.3,acc:8000},
   {max:2300,strike:1650,react:.055,err:7,atk:880,bank:.34,acc:9200}];
 function aiAt(x){const n=AIP.length-1;x=clamp(x,0,n);const i=Math.min(n-1,Math.floor(x)),t=x-i,o={};for(const k in AIP[i])o[k]=lerp(AIP[i][k],AIP[i+1][k],t);return o}
+// Schwer: a finished league once more with stronger opponents and more gems
+const HARD_X=.7;let ligaHard=false;
 const QUICK=[{name:'Leicht',x:1,gems:5},{name:'Mittel',x:2,gems:10},{name:'Schwer',x:3,gems:20}];
 const LEAGUES=[
   {name:'Bronze-Liga',col:'#e0965a',cost:0,win:10,goals:5,opp:[['Flocke',.5,'blau'],['Kufen-Kalle',.9,'zucker'],['Bande-Berta',1.3,'punkte',0,'mauer'],['Eis-Erik',1.95,'ziel','welle',0,'flummi']]},
@@ -1763,6 +1773,7 @@ const ACH=[
   {id:'meisterliga',name:'Meister-Bezwinger',desc:'Besieg alle Gegner der Meister-Liga.',goal:4,val:()=>beaten(4),gems:150,skin:'meisterstern',table:'arena4'},
   {id:'legendenliga',name:'Legenden-Bezwinger',desc:'Besieg alle Gegner der Legenden-Liga.',goal:4,val:()=>beaten(5),gems:250,skin:'lgd',table:'arena5'},
   {id:'legende6',name:'Legendär',desc:'Besieg die Legende mit 6 Sternen.',goal:1,val:()=>save.leg6?1:0,pin:'phoenix'},
+  {id:'schwerliga',name:'Schwer-Meister',desc:'Besieg alle Gegner einer Liga auf Schwer.',goal:1,val:()=>LEAGUES.some(L=>L.opp.every(o=>save.hard[o.id]))?1:0,gems:100},
   {id:'sterne10',name:'Erste Sterne',desc:'Sammle 10 Sterne in der Liga.',goal:10,val:()=>starSum(),gems:40},
   {id:'sterne25',name:'Sternenjäger',desc:'Sammle 25 Sterne in der Liga.',goal:25,val:()=>starSum(),gems:50,puck:'goldstern'},
   {id:'sterne40',name:'Sternenfänger',desc:'Sammle 40 Sterne in der Liga.',goal:40,val:()=>starSum(),gems:80,skin:'sternenstaub'},
@@ -1815,6 +1826,7 @@ const TITLES=[
   {id:'diamantchamp',name:'Diamant-Champion',how:'Besieg alle Gegner der Diamant-Liga.',ok:()=>beaten(3)>=4},
   {id:'meisterchamp',name:'Meister-Champion',how:'Besieg alle Gegner der Meister-Liga.',ok:()=>beaten(4)>=4},
   {id:'legendenchamp',name:'Legenden-Champion',how:'Besieg alle Gegner der Legenden-Liga.',ok:()=>beaten(5)>=4},
+  {id:'unbezwingbar',name:'Unbezwingbar',how:'Besieg alle Gegner aller Ligen auf Schwer.',ok:()=>OPPS.every(o=>save.hard[o.id])},
   {id:'sternenkoenig',name:'Sternenkönig',how:'Sammle alle 72 Sterne in der Liga.',ok:()=>starSum()>=72},
   {id:'eiskoenig',name:'Eiskönig-Bezwinger',how:'Besieg den Eiskönig in der Diamant-Liga.',ok:()=>!!save.beat.l3o3},
   {id:'wellenreiter',name:'Wellenreiter',pass:'s2',lvl:15,how:'Gibt es nur im Saison-Pass: Saison 2 (1. Februar bis 31. März 2027), Stufe 15.',ok:()=>false},
@@ -1881,7 +1893,7 @@ const rewardHTML=a=>[a.gems&&`+${a.gems} ${GEM}`,a.skin&&`Skin „${SK[a.skin].n
 
 /* ---------- saved progress (stays on this device) ---------- */
 function defSave(){return{v:1,gems:0,skins:['rot'],skin:'rot',anims:['std'],anim:'std',pins:['std'],pin:'std',pucks:['std'],puck:'std',tables:['std'],table:'std',
-  open:LEAGUES.map((_,i)=>i===0),beat:{},lst:{},ach:{},
+  open:LEAGUES.map((_,i)=>i===0),beat:{},hard:{},lst:{},ach:{},
   st:{goals:0,wins:0,games:0,two:0,shut:0,comeback:0,schwer:0,buys:0,top:0,golden:0,bank:0,power:0,quests:0,days:0,train:0,tur:0,cup0:0,cup1:0,cup2:0,otur:0,saiWin:0,saiUp:0},
   daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},wq:{w:-99,ids:[],p:[0,0,0],done:[false,false,false],bonus:false},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[],b:0},leg6:0,sai:{n:0,d:1,r:[],seed:0,hist:[],top:1},xp:0,lvr:0,titles:[],title:'neuling',
   target:7,time:0,opp:1,n:1,duo:0,dlv:1,party:false,rparty:false,sound:true,replay:true,speed:true,rank:true,zusch:true,trb:{ziel:0,bande:0,torwart:0},nws:0}}
@@ -1903,6 +1915,7 @@ function fix(d){
   if(s2.tables.includes(d.table))s2.table=d.table;
   if(Array.isArray(d.open))s2.open=LEAGUES.map((_,i)=>i===0||d.open[i]===true);
   if(d.beat&&typeof d.beat==='object')for(const o of OPPS)if(d.beat[o.id]===true)s2.beat[o.id]=true;
+  s2.hard={};if(d.hard&&typeof d.hard==='object')for(const o of OPPS)if(d.hard[o.id]===true)s2.hard[o.id]=true;
   // stars: beaten before the stars came = 1 star
   s2.lst={};for(const o of OPPS){const v=Math.max(0,Math.min(3,Math.floor(+(d.lst&&d.lst[o.id])||0)));const w=v||(s2.beat[o.id]?1:0);if(w)s2.lst[o.id]=w}
   if(d.ach&&typeof d.ach==='object')for(const a of ACH)if(d.ach[a.id]===true)s2.ach[a.id]=true;
@@ -2025,7 +2038,7 @@ function merge(srv,loc,bas){
   for(const k in m.trb)m.trb[k]=Math.max(+(srv.trb&&srv.trb[k])||0,+(loc.trb&&loc.trb[k])||0);
   m.nws=Math.max(+srv.nws||0,+loc.nws||0);
   m.open=m.open.map((v,i)=>v||loc.open[i]);
-  Object.assign(m.beat,loc.beat);Object.assign(m.ach,loc.ach);
+  Object.assign(m.beat,loc.beat);Object.assign(m.ach,loc.ach);m.hard=Object.assign({},srv.hard,loc.hard);
   m.lst=Object.assign({},srv.lst);for(const [k,v] of Object.entries(loc.lst||{}))m.lst[k]=Math.max(m.lst[k]||0,v);
   for(const k of ['skin','anim','pin','puck','table','title','target','time','opp','n','duo','dlv','sound','party','rparty','replay','speed','rank','zusch'])m[k]=loc[k]!==bas[k]?loc[k]:srv[k];
   // the newer daily reward and quests win; on the same day both devices' progress counts
@@ -3566,7 +3579,7 @@ function soloInfo(){
   // you are the person at the bottom; a second person on this device is your "Mitspieler"
   const meI=(mal.find(m=>m.ctl==='touch'&&m.k===1)||mal.find(m=>m.ctl==='touch')||{}).i;
   const slots=mal.map(m=>({bot:m.ctl==='bot'?1:0,name:m.ctl==='bot'?(mal.length===2?String(st.oppName||'Computer').replace(/^Computer: .*/,'Computer'):'Bot'):m.i===meI?acc.name:'Mitspieler',skin:m.skin||'',pin:m.pin||''}));
-  const txt=st.sai?'Liga-Saison':st.mode==='league'?LEAGUES[st.li].name:st.mode==='cup'?'Turnier gegen Bots':st.mode==='duo'?'2 gegen 2 mit Bots':st.mode==='two'?'Zu zweit an einem Gerät':'Gegen den Computer · '+QUICK[st.qi].name;
+  const txt=st.sai?'Liga-Saison':st.mode==='league'?LEAGUES[st.li].name+(st.hard?' · Schwer':''):st.mode==='cup'?'Turnier gegen Bots':st.mode==='duo'?'2 gegen 2 mit Bots':st.mode==='two'?'Zu zweit an einem Gerät':'Gegen den Computer · '+QUICK[st.qi].name;
   return {t:'solo',mode:mal.length>2?2:1,slots,txt,target:st.target,time:st.clock!=null?Math.round(st.clock/60):0,party:st.party?1:0,zu:save.zusch===false?0:1};
 }
 function soloStart(){
@@ -3794,6 +3807,7 @@ const onlineBack=()=>show(ot&&ot.s?'oturnier':'online');
 /* ---------- news ---------- */
 // what to tell you: someone passed you in a ranking or became your friend (from the server), new things in the shop and in the game
 const NEWS_UPD=[
+  {id:'ligaschwer',day:'2026-12-13',t:'Neu: Liga auf Schwer',x:'Hast du alle Gegner einer Liga besiegt, kannst du sie nochmal auf Schwer spielen: stärkere Gegner, doppelte Gems, beim ersten Schwer-Sieg gegen jeden Gegner sogar das Dreifache.',go:'liga'},
   {id:'ligasterne',day:'2026-12-13',t:'Neu: Sterne in der Liga',x:'Gegen jeden Liga-Gegner holst du bis zu 3 Sterne: 1 für einen Sieg, 2 für 3 Tore Vorsprung, 3 für einen Sieg zu null. Für gesammelte Sterne gibt es Gems, den Puck Goldstern, den Skin Sternenstaub, den Tisch Sternwarte und den Titel Sternenkönig.',go:'liga'},
   {id:'geheim',day:'2026-12-12',t:'Neue Saisons bleiben geheim',x:'Was in einer neuen Saison oder einem neuen Saison-Pass steckt, siehst du erst, wenn sie startet.',go:'shop:lim'},
   {id:'phoenix',day:'2026-12-12',t:'Neuer Pin: Phönix',x:'Wer die Legende mit 6 Sternen besiegt, bekommt den Phönix: stark, schnell und mit Funkenschweif. Frühere Siege gegen die Legende zählen nicht, sie ist jetzt viel stärker. Saison 2 im Pass startet schon am 1. Februar.',go:'liga'},
@@ -4451,13 +4465,17 @@ function renderLiga(){
     h+=`<button class="saiCard" id="saiGo">${ico('liga')}<span><b>Liga-Saison</b><small>${sub}</small></span>${ico('weiter')}</button>`;
   }else h+=`<div class="saiCard off">${ico('schloss')}<span><b>Liga-Saison</b><small>Schließ die Diamant-Liga ab, dann spielst du ganze Saisons mit Tabelle.</small></span></div>`;
   h+=`<div class="ltabs" role="tablist" aria-label="Ligen">${LEAGUES.map((X,i)=>{const o=!!save.open[i],b=beaten(i);
-    return `<button role="tab" aria-selected="${i===li}" data-ls="${i}" style="--lc:${X.col}"><b>${X.name.replace('-Liga','')}</b><small>${!o?ico('schloss'):b===4?ico('haken')+'4/4':b+'/4'}</small></button>`}).join('')}</div>`;
+    return `<button role="tab" aria-selected="${i===li}" data-ls="${i}" style="--lc:${X.col}"><b>${X.name.replace('-Liga','')}</b><small>${!o?ico('schloss'):X.opp.every(p=>save.hard[p.id])?ico('feuer')+'4/4':b===4?ico('haken')+'4/4':b+'/4'}</small></button>`}).join('')}</div>`;
   {const tot=starSum(),nx=ACH.find(a=>/^sterne\d+$/.test(a.id)&&!save.ach[a.id]);
     h+=`<div class="starbox"><div class="sbtop">${ico('stern','on')}<b>Deine Sterne: ${tot} von ${STAR_MAX}</b></div><span class="bar"><i style="width:${tot/STAR_MAX*100}%"></i></span>`+
       `<small>${nx?`Bei ${nx.goal} Sternen: ${rewardHTML(nx)}${nx.id==='sterne72'?` + Titel „${TM.sternenkoenig.name}“`:''}`:'Du hast alle Sterne gesammelt!'}</small>`+
       `<small class="sbhow">1 Stern für einen Sieg, 2 für 3 Tore Vorsprung, 3 für einen Sieg zu null.</small></div>`}
-  h+=`<section class="lpan" style="--lc:${L.col}"><div class="lhead"><b>${L.name}</b><div class="lchips"><span>bis ${L.goals} Tore</span><span>Sieg +${L.win} ${GEM}</span>${open?`<span>${ico('stern','on')} ${starLg(li)}/12</span>`:''}</div></div>`;
-  if(open)h+=`<div class="lprog"><i><u style="width:${n*25}%"></u></i><span>${n===4?'Alle besiegt!':`${n} von 4 besiegt`}</span></div>`;
+  const hd=ligaHard&&open&&n===4,hn=L.opp.filter(o=>save.hard[o.id]).length;
+  h+=`<section class="lpan${hd?' hard':''}" style="--lc:${hd?'#ff6b4a':L.col}"><div class="lhead"><b>${L.name}${hd?' · Schwer':''}</b><div class="lchips"><span>bis ${L.goals} Tore</span><span>Sieg +${L.win*(hd?2:1)} ${GEM}</span>${open?`<span>${ico('stern','on')} ${starLg(li)}/12</span>`:''}</div></div>`;
+  if(open)h+=`<div class="lmode" role="group" aria-label="Schwierigkeit"><button data-hard="0" aria-pressed="${!hd}">Normal</button><button data-hard="1" aria-pressed="${hd}"${n<4?' disabled':''}>${n<4?ico('schloss'):ico('feuer')}Schwer${hn?` ${hn}/4`:''}</button></div>`+
+    (n<4?'':hd?`<p class="hint">Stärkere Gegner, doppelte Gems. Der erste Schwer-Sieg gegen jeden Gegner bringt sogar das Dreifache.</p>`:'');
+  if(open)h+=hd?`<div class="lprog"><i><u style="width:${hn*25}%"></u></i><span>${hn===4?'Alle auf Schwer besiegt!':`${hn} von 4 auf Schwer besiegt`}</span></div>`
+    :`<div class="lprog"><i><u style="width:${n*25}%"></u></i><span>${n===4?'Alle besiegt!':`${n} von 4 besiegt`}</span></div>`;
   else if(li===0||beaten(li-1)===4){
     const miss=L.cost-save.gems;
     h+=`<button class="buyL" data-buy="${li}"${miss>0?' disabled':''}>${miss>0?`Freischalten: ${L.cost} ${GEM} (dir fehlen ${miss})`:`Freischalten für ${L.cost} ${GEM}`}</button>`;
@@ -4465,12 +4483,12 @@ function renderLiga(){
   h+='<div class="ogrid">';
   let nextSet=false;
   L.opp.forEach((o,oi)=>{
-    const done=!!save.beat[o.id],can=open&&(oi===0||done||!!save.beat[L.opp[oi-1].id]),next=can&&!done&&!nextSet,B=o.rule&&BOSS[o.rule];
+    const done=hd?!!save.hard[o.id]:!!save.beat[o.id],can=open&&(hd||oi===0||done||!!save.beat[L.opp[oi-1].id]),next=can&&!done&&!nextSet,B=o.rule&&BOSS[o.rule];
     if(next)nextSet=true;
     h+=`<button class="ocard${done?' done':''}${next?' next':''}${B?' boss':''}" data-l="${li}" data-o="${oi}"${can?'':' disabled'}${B?` style="--bc:${B.col}"`:''}>`+
-      `${B?`<em class="btag">${ico(B.ic)}Endgegner</em>`:''}<canvas data-skin="${o.skin}"></canvas><b>${o.name}</b><span class="ostr"><i>Stärke</i>${stars(o.x,o.pin,o.st===6)}</span>`+
+      `${B?`<em class="btag">${ico(B.ic)}Endgegner</em>`:''}<canvas data-skin="${o.skin}"></canvas><b>${o.name}</b><span class="ostr"><i>Stärke</i>${stars(o.x+(hd?HARD_X:0),o.pin,o.st===6)}</span>${save.hard[o.id]?`<em class="hmark" title="Auf Schwer besiegt">${ico('feuer')}</em>`:''}`+
       `${B?`<small class="brule">${B.name}<i>${B.desc}</i></small>`:o.pin!=='std'?`<small>Pin: ${PN[o.pin].name}</small>`:''}`+
-      (can?estars(starsOf(o.id)):'')+`<span class="ost">${done?ico('haken')+'Besiegt':can?'Spielen':ico('schloss')+'gesperrt'}</span></button>`;
+      (can?estars(starsOf(o.id)):'')+`<span class="ost">${done?ico('haken')+(hd?'Schwer besiegt':'Besiegt'):can?'Spielen':ico('schloss')+'gesperrt'}</span></button>`;
   });
   h+='</div>';
   const ra=ACHM[LIGA_ACH[li]],got=!!save.ach[ra.id];
@@ -5225,13 +5243,13 @@ function show(name){
   if(name==='home'){checkDaily();newsBadge();newsLoad()}
   if(ot)setTimeout(otCheck,0);
 }
-function newGame(mode,a,b){
-  st.mode=mode;st.hflip=false;st.sai=false;
+function newGame(mode,a,b,hard){
+  st.mode=mode;st.hflip=false;st.sai=false;st.hard=mode==='league'&&!!hard&&beaten(a)===4;
   // who plays where: mallets 0 and 2 are blue (top), 1 and 3 red (bottom, your side)
   const line=mode==='duo'?DUO[a].line:mode==='two'?['touch','touch']:['bot','touch'];
   st.ai=!line.some((c,i)=>i%2===0&&c==='touch'); // nobody plays blue on this device: everything faces you
   if(mode==='quick'||mode==='duo'){const q=QUICK[mode==='duo'?b:a];Object.assign(st,{qi:mode==='duo'?b:a,duo:mode==='duo'?a:0,L:aiAt(q.x),oppSkin:'blau',oppAnim:'std',oppPin:'std',oppName:'Computer: '+q.name})}
-  else if(mode==='league'){const o=LEAGUES[a].opp[b];Object.assign(st,{li:a,oi:b,L:aiAt(o.x),oppSkin:botLook(SK,o.skin,'blau'),oppAnim:botLook(AN,o.anim,'std'),oppPin:botLook(PN,o.pin,'std'),oppName:o.name})}
+  else if(mode==='league'){const o=LEAGUES[a].opp[b];Object.assign(st,{li:a,oi:b,L:aiAt(o.x+(st.hard?HARD_X:0)),oppSkin:botLook(SK,o.skin,'blau'),oppAnim:botLook(AN,o.anim,'std'),oppPin:botLook(PN,o.pin,'std'),oppName:o.name})}
   else if(mode==='cup'){const o=tur.e[turOpp(a,b)];Object.assign(st,{cup:tur.c,cr:a,cm:b,L:aiAt(o.x),oppSkin:botLook(SK,o.s,'blau'),oppAnim:botLook(AN,o.a,'std'),oppPin:botLook(PN,o.p,'std'),oppName:o.n})}
   setLineup(line);reset();phase='ready';
   for(const k in screens)screens[k].hidden=true;
@@ -5253,16 +5271,17 @@ function finish(k){
       if(st.mode==='league')quest('league');
       if(st.mode==='cup'?st.cup>=2:st.mode!=='league'?st.qi===2:st.li>=2)quest('hard');
       if(st.deficit>=3)save.st.comeback++;
-      let g,first=false;
+      let g,first=false,hardTxt='';
       if(st.mode==='net')g=15;
       else if(st.mode==='cup')g=CUPS[st.cup].win;
       else if(st.mode!=='league'){g=QUICK[st.qi].gems;if(st.qi===2)save.st.schwer++}
       else if(st.sai)g=LEAGUES[st.li].win;
-      else{const o=LEAGUES[st.li].opp[st.oi];g=LEAGUES[st.li].win;if(!save.beat[o.id]){first=true;g*=2;save.beat[o.id]=true}
+      else if(st.hard){const o=LEAGUES[st.li].opp[st.oi],f=!save.hard[o.id];g=LEAGUES[st.li].win*(f?3:2);save.hard[o.id]=true;hardTxt=f?' · Erster Schwer-Sieg: dreifach!':' · Schwer: doppelt'}
+      if(!st.sai&&st.mode==='league'){const o=LEAGUES[st.li].opp[st.oi];if(!st.hard){g=LEAGUES[st.li].win;if(!save.beat[o.id]){first=true;g*=2;save.beat[o.id]=true}}
         const n=starWin(st.score[1],st.score[0]),old=starsOf(o.id);if(n>old)save.lst[o.id]=n;
         sg=estars(Math.max(n,old),'big')+(n>old?(old?` Neuer Rekord: ${n} Sterne!`:` ${n} Stern${n>1?'e':''}!`):` ${n} Stern${n>1?'e':''} · Rekord: ${old}`)}
       if(st.mode==='league'&&LEAGUES[st.li].opp[st.oi].st===6)save.leg6=1; // beat the Legende: the Phönix pin
-      save.gems+=g;html=`+${g} ${GEM}${first?' · Erster Sieg: doppelt!':''}`;
+      save.gems+=g;html=`+${g} ${GEM}${first?' · Erster Sieg: doppelt!':''}${hardTxt}`;
     }else html='Diesmal keine Gems – versuch es nochmal!';
   }
   if(st.mode==='cup')html=turDone(k,html);
@@ -5469,7 +5488,8 @@ $('ligaList').addEventListener('click',e=>{
   if(e.target.closest('#saiGo')){show('saison');return}
   const t=e.target.closest('[data-ls]');if(t){ligaSel=+t.dataset.ls;renderLiga();return}
   const o=e.target.closest('.opp,.ocard');
-  if(o&&!o.disabled){newGame('league',+o.dataset.l,+o.dataset.o);return}
+  const hb=e.target.closest('[data-hard]');if(hb&&!hb.disabled){ligaHard=hb.dataset.hard==='1';renderLiga();return}
+  if(o&&!o.disabled){newGame('league',+o.dataset.l,+o.dataset.o,ligaHard);return}
   const b=e.target.closest('.buyL');
   if(b&&!b.disabled){
     const li=+b.dataset.buy,L=LEAGUES[li];
@@ -5505,9 +5525,9 @@ $('again').addEventListener('click',()=>{
   if(st.mode==='net'&&net&&net.room&&net.room.tur){netClose();show('oturnier');return}
   if(st.mode==='net'&&net&&net.room&&net.room.rang){netClose();show('online');startSearch();return}
   if(st.mode==='net'){if(net)net.game=null;show('raum');return}
-  if($('again').dataset.next)newGame('league',st.li,st.oi+1);
+  if($('again').dataset.next)newGame('league',st.li,st.oi+1,st.hard);
   else if(st.mode==='duo')newGame('duo',st.duo,st.qi);
-  else newGame(st.mode,st.mode==='league'?st.li:st.qi,st.oi);
+  else newGame(st.mode,st.mode==='league'?st.li:st.qi,st.oi,st.hard);
 });
 $('toMenu').addEventListener('click',()=>{if(st.sai&&phase==='over'){show('home');return}if(st.mode==='cup'&&phase==='over')show('home');else if(st.mode==='net'&&net&&!net.watch&&net.room&&net.room.tur&&phase==='over'){netClose();show('home')}else backTo()});
 $('watchBar').addEventListener('click',e=>{if(e.target.closest('#wLeave')){netClose();show('online')}});
@@ -5523,7 +5543,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='370aaea8ab8f';
+const VERSION='7659dafe01a0';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
   try{
