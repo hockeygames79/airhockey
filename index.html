@@ -5543,9 +5543,9 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='7659dafe01a0';
+const VERSION='114240a4e51f';
 async function checkUpdate(){
-  if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start')return;
+  if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start'||net||document.hidden)return;
   try{
     const t=await (await fetch(location.pathname+'?neu='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VERSION='([0-9a-f]+)'/);
     if(!m||m[1]===VERSION||phase!=='start'||sessionStorage.getItem('airhockey.neu')===m[1])return;
@@ -5575,7 +5575,7 @@ function start(d){
   syncClock();
   if(document.fonts&&document.fonts.load)document.fonts.load(`800 40px Rubik`).catch(()=>{});
   requestAnimationFrame(loop);
-  setTimeout(checkUpdate,1500);
+  setTimeout(checkUpdate,1500);setInterval(checkUpdate,4*60*1000); // also while the app stays open: only in the menu, never in a game or online room
 }
 window.claude?.hot?.snapshot(()=>save);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
