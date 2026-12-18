@@ -3807,6 +3807,7 @@ const onlineBack=()=>show(ot&&ot.s?'oturnier':'online');
 /* ---------- news ---------- */
 // what to tell you: someone passed you in a ranking or became your friend (from the server), new things in the shop and in the game
 const NEWS_UPD=[
+  {id:'rangschutz',day:'2026-12-18',t:'Rangliste: Schutz für jeden Rang',x:'Jeder Rang ab Silber, den du einmal erreicht hast, ist dir sicher. Wer zum Beispiel einmal Gold war, fällt nicht mehr unter Gold.',go:'rang:rang'},
   {id:'ligaschwer',day:'2026-12-13',t:'Neu: Liga auf Schwer',x:'Hast du alle Gegner einer Liga besiegt, kannst du sie nochmal auf Schwer spielen: stärkere Gegner, doppelte Gems, beim ersten Schwer-Sieg gegen jeden Gegner sogar das Dreifache.',go:'liga'},
   {id:'ligasterne',day:'2026-12-13',t:'Neu: Sterne in der Liga',x:'Gegen jeden Liga-Gegner holst du bis zu 3 Sterne: 1 für einen Sieg, 2 für 3 Tore Vorsprung, 3 für einen Sieg zu null. Für gesammelte Sterne gibt es Gems, den Puck Goldstern, den Skin Sternenstaub, den Tisch Sternwarte und den Titel Sternenkönig.',go:'liga'},
   {id:'geheim',day:'2026-12-12',t:'Neue Saisons bleiben geheim',x:'Was in einer neuen Saison oder einem neuen Saison-Pass steckt, siehst du erst, wenn sie startet.',go:'shop:lim'},
@@ -4910,7 +4911,7 @@ function paintRang(d,tab){
   if(d.me&&me&&!list.some(r=>String(r.name).toLowerCase()===me))h+=row(d.me.rank,{name:acc.name,v:d.me.v,x:save.xp,t:curTitle().id,a:acc.admin?1:0},' me');
   if(!me)h+='<p class="hint">Melde dich an, dann stehst du auch in der Rangliste.</p>';
   else if(!save.rank)h+='<p class="hint">Du bist ausgeblendet. Das kannst du in den Einstellungen ändern.</p>';
-  h+=`<p class="hint">${{rang:'Punkte aus Ranglisten-Spielen gegen echte Spieler (Online spielen). Bronze, Silber ab 100, Gold ab 250, Platin ab 450, Diamant ab 700, Champion ab 1000. Wer einmal Silber erreicht hat, fällt nicht mehr darunter.',xp:'Die Stufe aus allen Spielen, Aufgaben und Belohnungen.',wins:'Siege gegen den Computer.',goals:'Tore gegen den Computer.',liga:'Besiegte Liga-Gegner (höchstens 16).',top:'Das härteste Tor gegen den Computer.'}[tab]} Es zählt, was im Account gespeichert ist.</p>`;
+  h+=`<p class="hint">${{rang:'Punkte aus Ranglisten-Spielen gegen echte Spieler (Online spielen). Bronze, Silber ab 100, Gold ab 250, Platin ab 450, Diamant ab 700, Champion ab 1000. Wer einen Rang ab Silber einmal erreicht hat, fällt nicht mehr darunter: einmal Gold, immer mindestens Gold.',xp:'Die Stufe aus allen Spielen, Aufgaben und Belohnungen.',wins:'Siege gegen den Computer.',goals:'Tore gegen den Computer.',liga:'Besiegte Liga-Gegner (höchstens 16).',top:'Das härteste Tor gegen den Computer.'}[tab]} Es zählt, was im Account gespeichert ist.</p>`;
   $('rList').innerHTML=h;
 }
 const RENDER={uebers:renderUebers,home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,advent:renderAdvent,pass:()=>renderPass(true),profil:renderProfil,freunde:renderFreunde,rang:renderRang,einst:renderEinst,train:renderTrain,turnier:renderTur,oturnier:renderOT,news:renderNews,saison:renderSaison};
@@ -5543,7 +5544,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='114240a4e51f';
+const VERSION='e3a0f575278c';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start'||net||document.hidden)return;
   try{
