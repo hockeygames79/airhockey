@@ -259,6 +259,23 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .pbar small{display:block;font-size:13px;color:var(--soft)}
 #sAct{height:46px;padding:0 16px;border-radius:12px;border:0;background:var(--gold);color:#121519;font-weight:800;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 #sAct:disabled{background:#2c333d;color:var(--soft)}
+#sEdit{height:46px;flex:none}
+.bprev{display:flex;align-items:center;gap:14px;padding:4px 4px 10px}
+.bprev canvas{flex:none}
+.brow{padding:2px 2px 10px}
+.brow>b{display:block;font-size:15px;font-weight:800;margin:0 0 8px}
+.bsw{display:flex;flex-wrap:wrap;gap:8px}
+.bsw button{width:42px;height:42px;border-radius:50%;padding:0;border:2px solid rgba(255,255,255,.22);background:var(--c)}
+.bsw button[aria-pressed=true]{border:3px solid #fff;box-shadow:0 0 0 3px var(--gold)}
+.bpat{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.bpat button{display:grid;justify-items:center;gap:4px;padding:8px 4px;border-radius:14px;border:1px solid var(--line);background:#252b33}
+.bpat button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.bpat span{font-size:12px;font-weight:700;text-align:center;line-height:1.2}
+.blet{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.blet button{height:44px;border-radius:10px;border:1px solid var(--line);background:#252b33;font-weight:800;font-size:18px}
+.blet button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}
+.bfoot{display:flex;justify-content:flex-end;gap:10px;padding:8px 2px}
+.bfoot .chip.go{background:var(--gold);border-color:var(--gold);color:#121519}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
 .item{display:grid;justify-items:center;gap:4px;padding:10px 6px 8px;border-radius:14px;border:1px solid var(--line);background:#252b33}
 .item[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
@@ -836,8 +853,15 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
   <div class="panel" role="dialog" aria-labelledby="st">
     <header><button class="chip" data-back><span data-ic="zurueck"></span>Zurück</button><h2 id="st">Shop</h2><span class="gems" data-gems></span></header>
     <div class="tabs t6" id="sTabs"><button data-t="skin">Skins</button><button data-t="pin">Pins</button><button data-t="puck">Pucks</button><button data-t="table">Tische</button><button data-t="anim">Torjubel</button><button data-t="lim" class="limt" aria-label="Limitiert"><span data-ic="stern"></span><span class="tl">Limitiert</span></button></div>
-    <div class="prev"><canvas id="sPrev" aria-hidden="true"></canvas><div class="pbar"><div><b id="sName"></b><small id="sInfo"></small></div><button id="sAct"></button></div></div>
+    <div class="prev"><canvas id="sPrev" aria-hidden="true"></canvas><div class="pbar"><div><b id="sName"></b><small id="sInfo"></small></div><button id="sEdit" class="chip" hidden><span data-ic="pinsel"></span>Gestalten</button><button id="sAct"></button></div></div>
     <div class="scroll"><div class="grid" id="sGrid"></div></div>
+  </div>
+</div>
+
+<div class="screen" id="bau" hidden>
+  <div class="panel" role="dialog" aria-labelledby="baut">
+    <header><button class="chip" id="bauBack"><span data-ic="zurueck"></span>Zurück</button><h2 id="baut">Eigener Skin</h2><span class="gems" data-gems></span></header>
+    <div class="scroll" id="bauBody"></div>
   </div>
 </div>
 
@@ -940,7 +964,7 @@ button.ach.ttl.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inse
 <div id="toasts" aria-live="polite"></div>
 <script>
 // own icons (24 x 24 line drawings): the same paths go into the menus (SVG) and onto the table (canvas)
-const ICP={glocke:'M6 17v-6a6 6 0 0 1 12 0v6 M4 17h16 M10.2 20.2a2 2 0 0 0 3.6 0 M12 3v2',ziel:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z M12 12h.01',turnier:'M3 5h6v14H3 M9 12h5 M14 8h7v8h-7z',auge:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',chat:'M4 5h16v11H10l-5 4v-4H4z M8 10.5h.01M12 10.5h.01M16 10.5h.01',freunde:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.6 3.2-6 6.5-6s5.9 2.4 6.5 6M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.2c2 .8 3.2 2.9 3.5 5.8',brief:'M3.5 6.5h17v11h-17zM3.5 7l8.5 6.5L20.5 7',schloss:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',pass:'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM16 6v2.5M16 11v2M16 15.5V18M9 9l1.1 2.2 2.4.35-1.75 1.7.42 2.4L9 14.5l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z',kalender:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2.5M13.5 14H16M8 17h2.5',liga:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8 21h8M9.5 17h5l.5 4h-6z',schnell:'M13.5 2.5 5 13.5h6.2L10 21.5l9-11.2h-6.4z',online:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.6 5.6-3.6 9s1 6.4 3.6 9M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9',shop:'M5 8h14l-1.2 12.5H6.2zM9 10V7a3 3 0 0 1 6 0v3',geschenk:'M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21M12 8.5C10 4 6 4.5 6.5 7c.3 1.3 2.7 1.5 5.5 1.5zM12 8.5c2-4.5 6-4 5.5-1.5-.3 1.3-2.7 1.5-5.5 1.5z',medaille:'M7.5 2.5 10 9M16.5 2.5 14 9M12 21.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',rang:'M3 20.5h18M4.5 20.5v-6h5v6M9.5 20.5V9.5h5v11M14.5 20.5v-8h5v8M12 3.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z',konto:'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2',einst:'M18.93 9.39L21.80 10.01L21.80 13.99L18.93 14.61L18.74 15.05L20.33 17.53L17.53 20.33L15.05 18.74L14.61 18.93L13.99 21.80L10.01 21.80L9.39 18.93L8.95 18.74L6.47 20.33L3.67 17.53L5.26 15.05L5.07 14.61L2.20 13.99L2.20 10.01L5.07 9.39L5.26 8.95L3.67 6.47L6.47 3.67L8.95 5.26L9.39 5.07L10.01 2.20L13.99 2.20L14.61 5.07L15.05 5.26L17.53 3.67L20.33 6.47L18.74 8.95zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8z',bot:'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9zM12 9V5.5M12 4.2v.1M9 14v1M15 14v1M1.5 13.5v2.5M22.5 13.5v2.5',plus:'M12 5v14M5 12h14',krone:'M4 19h16M4.5 16 3 7.5l5 3.5 4-6 4 6 5-3.5-1.5 8.5z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',zurueck:'M14.5 5.5 8 12l6.5 6.5',weiter:'M9.5 5.5 16 12l-6.5 6.5',haken:'M5 12.5l4.5 4.5L19 7.5',stern:'M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.8z',gross:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3.5 3.5l4 4M3.5 3.5h4M3.5 3.5v4M20.5 3.5l-4 4M20.5 3.5h-4M20.5 3.5v4M3.5 20.5l4-4M3.5 20.5h4M3.5 20.5v-4M20.5 20.5l-4-4M20.5 20.5h-4M20.5 20.5v-4',mini:'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 3l5 5M8 4v4H4M21 3l-5 5M16 4v4h4M3 21l5-5M8 20v-4H4M21 21l-5-5M16 20v-4h4',schild:'M12 2.8l7.5 3v5.4c0 5-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.2-7.5-10.2V5.8z',feuer:'M12 2.5c1.2 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.5-4.4 2.7-5.5.2 2 1.1 3.3 2.6 3.8-.6-3-1-6 .2-9.3z',eis:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3M4.6 10.5l3.1-.9-.8-3.2M19.4 13.5l-3.1.9.8 3.2M4.6 13.5l3.1.9-.8 3.2M19.4 10.5l-3.1-.9.8-3.2',doppel:'M8.5 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM15.5 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',mauer:'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19',flummi:'M2.5 19.5h4l2.5-15 3 15 3-15 2.5 15h4',
+const ICP={pinsel:'M3 21c3.5 0 5.5-1.6 5.5-4.2a2.8 2.8 0 0 0-2.8-2.8c-1.9 0-3 1.4-3 3.3 0 1.6-.4 2.7-1 3.7z M8.8 14.2L19 4a1.7 1.7 0 0 1 2.4 2.4L11.2 16.6',glocke:'M6 17v-6a6 6 0 0 1 12 0v6 M4 17h16 M10.2 20.2a2 2 0 0 0 3.6 0 M12 3v2',ziel:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z M12 12h.01',turnier:'M3 5h6v14H3 M9 12h5 M14 8h7v8h-7z',auge:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',chat:'M4 5h16v11H10l-5 4v-4H4z M8 10.5h.01M12 10.5h.01M16 10.5h.01',freunde:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.6 3.2-6 6.5-6s5.9 2.4 6.5 6M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.2c2 .8 3.2 2.9 3.5 5.8',brief:'M3.5 6.5h17v11h-17zM3.5 7l8.5 6.5L20.5 7',schloss:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',pass:'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM16 6v2.5M16 11v2M16 15.5V18M9 9l1.1 2.2 2.4.35-1.75 1.7.42 2.4L9 14.5l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z',kalender:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2.5M13.5 14H16M8 17h2.5',liga:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8 21h8M9.5 17h5l.5 4h-6z',schnell:'M13.5 2.5 5 13.5h6.2L10 21.5l9-11.2h-6.4z',online:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.6 5.6-3.6 9s1 6.4 3.6 9M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9',shop:'M5 8h14l-1.2 12.5H6.2zM9 10V7a3 3 0 0 1 6 0v3',geschenk:'M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21M12 8.5C10 4 6 4.5 6.5 7c.3 1.3 2.7 1.5 5.5 1.5zM12 8.5c2-4.5 6-4 5.5-1.5-.3 1.3-2.7 1.5-5.5 1.5z',medaille:'M7.5 2.5 10 9M16.5 2.5 14 9M12 21.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',rang:'M3 20.5h18M4.5 20.5v-6h5v6M9.5 20.5V9.5h5v11M14.5 20.5v-8h5v8M12 3.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z',konto:'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c0-4 3.4-6.2 7.5-6.2s7.5 2.2 7.5 6.2',einst:'M18.93 9.39L21.80 10.01L21.80 13.99L18.93 14.61L18.74 15.05L20.33 17.53L17.53 20.33L15.05 18.74L14.61 18.93L13.99 21.80L10.01 21.80L9.39 18.93L8.95 18.74L6.47 20.33L3.67 17.53L5.26 15.05L5.07 14.61L2.20 13.99L2.20 10.01L5.07 9.39L5.26 8.95L3.67 6.47L6.47 3.67L8.95 5.26L9.39 5.07L10.01 2.20L13.99 2.20L14.61 5.07L15.05 5.26L17.53 3.67L20.33 6.47L18.74 8.95zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8z',bot:'M6 9h12a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-6A2.5 2.5 0 0 1 6 9zM12 9V5.5M12 4.2v.1M9 14v1M15 14v1M1.5 13.5v2.5M22.5 13.5v2.5',plus:'M12 5v14M5 12h14',krone:'M4 19h16M4.5 16 3 7.5l5 3.5 4-6 4 6 5-3.5-1.5 8.5z',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',zurueck:'M14.5 5.5 8 12l6.5 6.5',weiter:'M9.5 5.5 16 12l-6.5 6.5',haken:'M5 12.5l4.5 4.5L19 7.5',stern:'M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.1 6-.8z',gross:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM3.5 3.5l4 4M3.5 3.5h4M3.5 3.5v4M20.5 3.5l-4 4M20.5 3.5h-4M20.5 3.5v4M3.5 20.5l4-4M3.5 20.5h4M3.5 20.5v-4M20.5 20.5l-4-4M20.5 20.5h-4M20.5 20.5v-4',mini:'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 3l5 5M8 4v4H4M21 3l-5 5M16 4v4h4M3 21l5-5M8 20v-4H4M21 21l-5-5M16 20v-4h4',schild:'M12 2.8l7.5 3v5.4c0 5-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.2-7.5-10.2V5.8z',feuer:'M12 2.5c1.2 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.8 1.5-4.4 2.7-5.5.2 2 1.1 3.3 2.6 3.8-.6-3-1-6 .2-9.3z',eis:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3M4.6 10.5l3.1-.9-.8-3.2M19.4 13.5l-3.1.9.8 3.2M4.6 13.5l3.1.9-.8 3.2M19.4 10.5l-3.1-.9.8-3.2',doppel:'M8.5 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM15.5 7a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',mauer:'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19',flummi:'M2.5 19.5h4l2.5-15 3 15 3-15 2.5 15h4',
   geist:'M5 20.5V10a7 7 0 0 1 14 0v10.5l-2.4-1.8-2.3 1.8-2.3-1.8-2.3 1.8-2.3-1.8z M9.5 10.5h.01 M14.5 10.5h.01',
   wind:'M3 8.5h10.5a2.8 2.8 0 1 0-2.8-2.8 M3 12.5h15a3 3 0 1 1-3 3 M3 16.5h7',
   x2:'M3 8.5l6 7.5M9 8.5l-6 7.5M13.2 10a3 3 0 0 1 5.8 1c0 2.2-5.8 3.4-5.8 6h6'};
@@ -963,7 +987,7 @@ const srand=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
 const cv=$('c'),ctx=cv.getContext('2d');
 const off=document.createElement('canvas'),oc=off.getContext('2d');
 const pauseBtn=$('pause'),menu=$('menu'),end=$('end');
-const screens={uebers:$('uebers'),home:$('home'),online:$('online'),raum:$('raum'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),advent:$('advent'),pass:$('pass'),profil:$('profil'),freunde:$('freunde'),rang:$('rang'),einst:$('einst'),train:$('train'),turnier:$('turnier'),oturnier:$('oturnier'),news:$('news'),saison:$('saison')};
+const screens={uebers:$('uebers'),home:$('home'),online:$('online'),raum:$('raum'),spiel:$('spiel'),liga:$('liga'),shop:$('shop'),erf:$('erf'),konto:$('konto'),aufg:$('aufg'),advent:$('advent'),pass:$('pass'),profil:$('profil'),freunde:$('freunde'),rang:$('rang'),einst:$('einst'),train:$('train'),turnier:$('turnier'),oturnier:$('oturnier'),news:$('news'),saison:$('saison'),bau:$('bau')};
 const KMH=.036,REPSPEED=.4; // km/h per unit/s (1 unit = 1 cm); replay speed
 let dpr=1,s=1,land=false,T=[1,0,0,1,0,0];
 
@@ -1212,6 +1236,8 @@ const SKINS=[
   {id:'blau',name:'Klassik Blau',hidden:true,p:P.plain('#2563eb','#1a44a8')},
   {id:'hellblau',name:'Hellblau',hidden:true,p:P.plain('#60a5fa','#1d4ed8')},
   {id:'orange',name:'Orange',hidden:true,p:P.plain('#fb923c','#c2410c')},
+  // the player's own skin from the Skin-Baukasten (it paints whatever save.own says)
+  {id:'eigen',name:'Eigener Skin',price:1000,own:1,p:(c,r)=>ownPaint(ownOk(save.own)?save.own:OWN_DEF)(c,r)},
 ];
 const SK=Object.fromEntries(SKINS.map(x=>[x.id,x]));
 // the skin of the week: a new one every Monday, made from the week's number (the same on every device)
@@ -1230,7 +1256,66 @@ function wkGet(id){
   const it={id,name:`${an}-${pn}`,wk:i,price:100,p:pf(a,b,R,a2,i)};if(pn==='Spirale')it.spin=1.6;
   SKINS.push(it);SK[id]=it;return it;
 }
-const skinOf=id=>SK[id]||wkGet(id)||SK.rot;
+/* ---------- own skin (Skin-Baukasten) ---------- */
+// one own skin per player: two colours, a pattern and a sticker; 1000 gems once, changing it later costs nothing
+// online it travels as a short id 'mein' + 5 characters, so the server's skin check (a-z, 0-9) lets it through
+const OWN_COLS=[['Rot','#e5483b'],['Orange','#ff8a2a'],['Gelb','#ffd23f'],['Hellgrün','#a3e635'],['Grün','#2f9e44'],['Türkis','#1ec8c8'],['Hellblau','#7fdcf5'],['Blau','#3b82f6'],
+  ['Dunkelblau','#1f3a93'],['Lila','#8b5cf6'],['Pink','#ff5cb0'],['Braun','#8b5a2b'],['Gold','#e0b43a'],['Weiß','#f5f5f5'],['Grau','#8e97a3'],['Schwarz','#16181c']];
+const flame=(c,x,base,top,w)=>{c.beginPath();c.moveTo(x,base);c.bezierCurveTo(x-w,base-(base-top)*.45,x-w*.25,top+(base-top)*.25,x,top);c.bezierCurveTo(x+w*.25,top+(base-top)*.25,x+w,base-(base-top)*.45,x,base);c.fill()};
+const OWN_PATS=[
+  ['Einfarbig',(a,b)=>P.plain(a,b)],
+  ['Streifen',(a,b)=>P.stripes(a,b,8,.5)],
+  ['Punkte',(a,b)=>P.dots(a,b,.11)],
+  ['Karo',(a,b)=>P.checker(a,b)],
+  ['Ringe',(a,b)=>P.rings([a,b])],
+  ['Spirale',(a,b)=>P.spiral(a,b)],
+  ['Verlauf',(a,b)=>P.lin([a,b],Math.PI/2)],
+  ['Halb und halb',(a,b)=>(c,r)=>{disc(c,r,a);c.fillStyle=b;c.beginPath();c.arc(0,0,r,-Math.PI/2,Math.PI/2);c.closePath();c.fill()}],
+  ['Sterne',(a,b)=>(c,r)=>{disc(c,r,a);c.fillStyle=b;for(const [x,y,z] of [[-.5,-.45,.17],[.42,-.55,.13],[.6,.1,.16],[-.68,.2,.12],[-.2,.62,.15],[.35,.6,.11],[.05,-.05,.1],[-.15,-.75,.09],[.8,-.25,.08]]){starPath(c,x*r,y*r,z*r);c.fill()}}],
+  ['Wellen',(a,b)=>(c,r)=>{disc(c,r,a);c.strokeStyle=b;c.lineWidth=r*.13;c.lineCap='round';for(let y=-.75;y<=.76;y+=.375){c.beginPath();for(let x=-1;x<=1.001;x+=.05)c.lineTo(x*r,(y+Math.sin(x*8)*.08)*r);c.stroke()}}],
+  ['Blitze',(a,b)=>(c,r)=>{disc(c,r,a);c.strokeStyle=b;c.lineWidth=r*.11;c.lineJoin='round';for(let y=-.66;y<=.67;y+=.44){c.beginPath();for(let i=0;i<=8;i++)c.lineTo((-1+i/4)*r,(y+(i%2?.12:-.12))*r);c.stroke()}}],
+  ['Flammen',(a,b)=>(c,r)=>{disc(c,r,a);c.fillStyle=b;for(const [x,t,w] of [[-.75,.05,.3],[-.38,-.4,.32],[0,-.7,.34],[.38,-.35,.32],[.75,.1,.3]])flame(c,x*r,r*1.05,t*r,w*r)}],
+];
+// stickers sit in the middle, light on dark colours and dark on light ones
+const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+const OWN_STK=[
+  ['Kein Sticker',null],
+  ['Stern',(c,r)=>{starPath(c,0,0,r*.42);return 'f'}],
+  ['Herz',(c,r)=>{c.beginPath();c.moveTo(0,r*.34);c.bezierCurveTo(-r*.6,-r*.04,-r*.36,-r*.5,0,-r*.2);c.bezierCurveTo(r*.36,-r*.5,r*.6,-r*.04,0,r*.34);c.closePath();return 'f'}],
+  ['Blitz',(c,r)=>{c.beginPath();for(const [x,y] of [[.1,-.46],[-.24,.06],[-.02,.06],[-.12,.46],[.24,-.08],[.02,-.08]])c.lineTo(x*r,y*r);c.closePath();return 'f'}],
+  ['Krone',(c,r)=>{c.beginPath();for(const [x,y] of [[-.38,.24],[-.38,-.14],[-.19,.03],[0,-.32],[.19,.03],[.38,-.14],[.38,.24]])c.lineTo(x*r,y*r);c.closePath();return 'f'}],
+  ['Flamme',(c,r)=>{c.beginPath();c.moveTo(0,r*.42);c.bezierCurveTo(-r*.4,r*.32,-r*.32,-r*.1,0,-r*.46);c.bezierCurveTo(r*.06,-r*.2,r*.4,-r*.05,r*.3,r*.2);c.bezierCurveTo(r*.24,r*.36,r*.12,r*.42,0,r*.42);c.closePath();return 'f'}],
+  ['Schneeflocke',(c,r)=>{c.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3,x=Math.cos(a),y=Math.sin(a);c.moveTo(0,0);c.lineTo(x*r*.42,y*r*.42);
+    for(const s3 of [-1,1]){const b=a+s3*.6;c.moveTo(x*r*.26,y*r*.26);c.lineTo(x*r*.26+Math.cos(b)*r*.13,y*r*.26+Math.sin(b)*r*.13)}}return 's'}],
+  ['Smiley',(c,r,fg,bg)=>{c.fillStyle=fg;dot(c,0,0,r*.4);c.fillStyle=bg;dot(c,-r*.14,-r*.1,r*.06);dot(c,r*.14,-r*.1,r*.06);c.strokeStyle=bg;c.lineWidth=r*.07;c.lineCap='round';c.beginPath();c.arc(0,r*.02,r*.2,.35,Math.PI-.35);c.stroke();return ''}],
+  ['Buchstabe',(c,r,fg,bg,l)=>{c.font=`800 ${Math.round(r*.82)}px Rubik,system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=r*.1;c.strokeStyle=bg;c.strokeText(l.toUpperCase(),0,r*.04);c.fillStyle=fg;c.fillText(l.toUpperCase(),0,r*.04);return ''}],
+];
+const OWN_DEF={a:7,b:13,m:1,s:1,l:'a'};
+const ownOk=o=>!!o&&typeof o==='object'&&Number.isInteger(o.a)&&o.a>=0&&o.a<16&&Number.isInteger(o.b)&&o.b>=0&&o.b<16&&Number.isInteger(o.m)&&o.m>=0&&o.m<OWN_PATS.length&&Number.isInteger(o.s)&&o.s>=0&&o.s<OWN_STK.length&&/^[a-z0-9]$/.test(o.l||'');
+const ownClean=o=>({a:o.a,b:o.b,m:o.m,s:o.s,l:o.l,t:Math.max(0,+o.t||0)});
+const ownCode=o=>'mein'+o.a.toString(16)+o.b.toString(16)+o.m.toString(36)+o.s.toString(36)+o.l;
+function ownParse(id){const m=/^mein([0-9a-f])([0-9a-f])([0-9a-z])([0-9a-z])([0-9a-z])$/.exec(id||'');if(!m)return null;
+  const o={a:parseInt(m[1],16),b:parseInt(m[2],16),m:parseInt(m[3],36),s:parseInt(m[4],36),l:m[5]};return ownOk(o)?o:null}
+function ownPaint(o){
+  const a=OWN_COLS[o.a][1],b=OWN_COLS[o.b][1],pat=OWN_PATS[o.m][1](a,b),stk=OWN_STK[o.s][1];
+  return (c,r)=>{pat(c,r);if(!stk)return;
+    const light=lum(a)>.6,fg=light?'#16181c':'#ffffff',bg=light?'rgba(255,255,255,.75)':'rgba(0,0,0,.55)';
+    c.save();const k=stk(c,r,fg,bg,o.l);
+    if(k==='f'){c.lineJoin='round';c.lineWidth=r*.09;c.strokeStyle=bg;c.stroke();c.fillStyle=fg;c.fill()}
+    else if(k==='s'){c.lineCap='round';c.strokeStyle=bg;c.lineWidth=r*.17;c.stroke();c.strokeStyle=fg;c.lineWidth=r*.08;c.stroke()}
+    c.restore()};
+}
+const OWNC=new Map();
+function ownGet(id){
+  if(OWNC.has(id))return OWNC.get(id);const o=ownParse(id);if(!o)return null;
+  const paint=ownPaint(o),it={id,name:'Eigener Skin',p:(c,r)=>paint(c,r)};
+  if(OWNC.size>60)OWNC.clear();OWNC.set(id,it);return it;
+}
+// what other players get to see: your design as a short id, never the word "eigen" (that would show them their own skin)
+const netSkin=()=>save.skin==='eigen'?ownCode(ownOk(save.own)?save.own:OWN_DEF):save.skin;
+// after a change the cached pictures of "eigen" are old
+function ownDirty(){for(const k of [...discCache.keys()])if(k.startsWith('eigen@'))discCache.delete(k)}
+const skinOf=id=>SK[id]||wkGet(id)||ownGet(id)||SK.rot;
 // the free season pass: points from every game, 30 levels with rewards
 const PASS_SEASONS=[{id:'s1',name:'Saison 1',from:'2026-12-25',to:'2027-01-31'},{id:'s2',name:'Saison 2 · Ozean',from:'2027-02-01',to:'2027-03-31'}];
 const PASS_M=Object.fromEntries(PASS_SEASONS.map(x=>[x.id,x]));
@@ -1895,7 +1980,7 @@ const rewardHTML=a=>[a.gems&&`+${a.gems} ${GEM}`,a.skin&&`Skin „${SK[a.skin].n
 function defSave(){return{v:1,gems:0,skins:['rot'],skin:'rot',anims:['std'],anim:'std',pins:['std'],pin:'std',pucks:['std'],puck:'std',tables:['std'],table:'std',
   open:LEAGUES.map((_,i)=>i===0),beat:{},hard:{},lst:{},ach:{},
   st:{goals:0,wins:0,games:0,two:0,shut:0,comeback:0,schwer:0,buys:0,top:0,golden:0,bank:0,power:0,quests:0,days:0,train:0,tur:0,cup0:0,cup1:0,cup2:0,otur:0,saiWin:0,saiUp:0},
-  daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},wq:{w:-99,ids:[],p:[0,0,0],done:[false,false,false],bonus:false},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[],b:0},leg6:0,sai:{n:0,d:1,r:[],seed:0,hist:[],top:1},xp:0,lvr:0,titles:[],title:'neuling',
+  own:null,daily:{day:'',n:0},quests:{day:'',ids:[],p:[0,0,0],done:[false,false,false]},wq:{w:-99,ids:[],p:[0,0,0],done:[false,false,false],bonus:false},adv:{y:0,d:[]},wk:{w:-1,k:'',id:''},pass:{s:'',xp:0,got:[],b:0},leg6:0,sai:{n:0,d:1,r:[],seed:0,hist:[],top:1},xp:0,lvr:0,titles:[],title:'neuling',
   target:7,time:0,opp:1,n:1,duo:0,dlv:1,party:false,rparty:false,sound:true,replay:true,speed:true,rank:true,zusch:true,trb:{ziel:0,bande:0,torwart:0},nws:0}}
 const SHOP_KEYS=['skin','pin','puck','table','anim'];
 function fix(d){
@@ -1903,6 +1988,7 @@ function fix(d){
   if(Number.isFinite(d.gems))s2.gems=Math.max(0,Math.floor(d.gems));
   if(Array.isArray(d.skins))s2.skins=[...new Set(['rot',...d.skins.filter(id=>(SK[id]||wkGet(id))&&!SK[id].hidden)])];
   if(s2.skins.includes(d.skin))s2.skin=d.skin;
+  s2.own=ownOk(d.own)?ownClean(d.own):null;
   if(Array.isArray(d.anims))s2.anims=[...new Set(['std',...d.anims.filter(id=>AN[id])])];
   if(s2.anims.includes(d.anim))s2.anim=d.anim;
   if(Array.isArray(d.pins))s2.pins=[...new Set(['std',...d.pins.filter(id=>PN[id])])];
@@ -2031,6 +2117,8 @@ function merge(srv,loc,bas){
   m.gems=add(srv.gems,loc.gems,bas.gems);
   for(const k in m.st)m.st[k]=k==='top'?Math.max(srv.st.top,loc.st.top):add(srv.st[k],loc.st[k],bas.st[k]);
   for(const k of ['skins','anims','pins','pucks','tables','titles'])m[k]=[...new Set([...srv[k],...loc[k]])];
+  // own skin: the newer design wins
+  if(ownOk(loc.own)&&(!m.own||(+loc.own.t||0)>(+m.own.t||0)))m.own=ownClean(loc.own);
   m.leg6=srv.leg6||loc.leg6?1:0;if(m.leg6&&(srv.pins.includes('phoenix')||loc.pins.includes('phoenix'))&&!m.pins.includes('phoenix'))m.pins.push('phoenix');
   m.xp=add(srv.xp,loc.xp,bas.xp);m.lvr=Math.max(+srv.lvr||0,+loc.lvr||0);
   // level rewards both devices handed out on their own count only once
@@ -3485,7 +3573,7 @@ function netStart(m,mid){
   for(const mm of mal){
     const x=info[mm.i];mm.nm=x.bot?x.name||'Bot':x.id===net.me?'':x.name;mm.pid=x.bot?0:x.id;mm.say='';
     // the plain red skin on the other team is shown blue, so the teams look different
-    if(!x.bot){setPin(mm,PN[x.pin]?x.pin:'std');mm.skin=x.id===net.me?save.skin:(SK[x.skin]||wkGet(x.skin))&&!(x.skin==='rot'&&!mm.k)?x.skin:mm.k?'rot':'blau'}
+    if(!x.bot){setPin(mm,PN[x.pin]?x.pin:'std');mm.skin=x.id===net.me?save.skin:(SK[x.skin]||wkGet(x.skin)||ownGet(x.skin))&&x.skin!=='eigen'&&!(x.skin==='rot'&&!mm.k)?x.skin:mm.k?'rot':'blau'}
     else{setPin(mm,PN[x.pin]?x.pin:'std');mm.skin=x.skin&&(SK[x.skin]||wkGet(x.skin))?x.skin:mm.k?'orange':'hellblau'}
     mm.nvx=mm.nvy=0;
   }
@@ -3807,6 +3895,7 @@ const onlineBack=()=>show(ot&&ot.s?'oturnier':'online');
 /* ---------- news ---------- */
 // what to tell you: someone passed you in a ranking or became your friend (from the server), new things in the shop and in the game
 const NEWS_UPD=[
+  {id:'eigenskin',day:'2026-12-18',t:'Neu: Eigener Skin',x:'Im Shop gibt es jetzt den Skin-Baukasten: zwei Farben, ein Muster und ein Sticker, ganz wie du willst. Kostet einmal 1000 Gems, danach umgestalten kostet nichts.',go:'shop:skin'},
   {id:'rangschutz',day:'2026-12-18',t:'Rangliste: Schutz für jeden Rang',x:'Jeder Rang ab Silber, den du einmal erreicht hast, ist dir sicher. Wer zum Beispiel einmal Gold war, fällt nicht mehr unter Gold.',go:'rang:rang'},
   {id:'ligaschwer',day:'2026-12-13',t:'Neu: Liga auf Schwer',x:'Hast du alle Gegner einer Liga besiegt, kannst du sie nochmal auf Schwer spielen: stärkere Gegner, doppelte Gems, beim ersten Schwer-Sieg gegen jeden Gegner sogar das Dreifache.',go:'liga'},
   {id:'ligasterne',day:'2026-12-13',t:'Neu: Sterne in der Liga',x:'Gegen jeden Liga-Gegner holst du bis zu 3 Sterne: 1 für einen Sieg, 2 für 3 Tore Vorsprung, 3 für einen Sieg zu null. Für gesammelte Sterne gibt es Gems, den Puck Goldstern, den Skin Sternenstaub, den Tisch Sternwarte und den Titel Sternenkönig.',go:'liga'},
@@ -4330,7 +4419,7 @@ function checkTitles(){
   const n2=nw.filter(x=>x!=='Neuling');if(!n2.length)return;
   toast(n2.length>2?`<b>${n2.length} neue Titel!</b><span>Schau in dein Profil.</span>`:`<b>Neuer Titel</b><span>„${n2.join('“, „')}“ – such ihn dir im Profil aus.</span>`,'ach');
 }
-const meInfo=()=>({t:'ich',skin:save.skin,pin:save.pin,title:curTitle().id,lv:lvOf(save.xp).lv,zu:save.zusch===false?0:1});
+const meInfo=()=>({t:'ich',skin:netSkin(),pin:save.pin,title:curTitle().id,lv:lvOf(save.xp).lv,zu:save.zusch===false?0:1});
 function renderProfil(){
   syncGems();checkTitles();loadRang();
   const L=lvOf(save.xp),t=curTitle(),S=save.st,list=TITLES.filter(x=>(!x.admin||titleOk(x))&&!(x.pass&&PASS_M[x.pass]&&seaState(PASS_M[x.pass])==='soon'&&save.title!==x.id)),have=list.filter(titleOk).length;
@@ -4654,7 +4743,7 @@ const limOf=it=>it.lim?SEA[it.lim]:it.adv?ADV_SEA:it.pass?PASS_SEA[it.pass]:it.w
 function wkOffer(){
   const i=wkCur();if(i<0)return null;
   if(save.wk.w!==i){
-    const c=[];for(const k of SHOP_KEYS)for(const it of SHOP[k].list())if(it.price>0&&!it.ach&&!it.lv&&!it.adv&&!it.lim&&!it.pass&&it.wk==null&&!save[SHOP[k].own].includes(it.id))c.push([k,it.id]);
+    const c=[];for(const k of SHOP_KEYS)for(const it of SHOP[k].list())if(it.price>0&&!it.own&&!it.ach&&!it.lv&&!it.adv&&!it.lim&&!it.pass&&it.wk==null&&!save[SHOP[k].own].includes(it.id))c.push([k,it.id]);
     const R=srand(i*104729+7),pk=c.length?c[R()*c.length|0]:['',''];save.wk={w:i,k:pk[0],id:pk[1]};store(true);
   }
   const o=save.wk;return o.k&&SHOP[o.k].map[o.id]?{k:o.k,it:SHOP[o.k].map[o.id]}:null;
@@ -4670,7 +4759,7 @@ const curKind=()=>shopTab==='lim'?(limSel?limSel.kind:'skin'):shopTab,curId=()=>
 // items of a season that has not started yet stay a surprise: nobody sees them, admins included (only the one in use stays)
 const soonIt=it=>{const S=limOf(it);return !!S&&seaState(S)==='soon'};
 // computer opponents only wear things that are already out
-const botOk=it=>!!it&&!soonIt(it)&&it.id!=='phoenix',botPick=it=>!it.hidden&&botOk(it);
+const botOk=it=>!!it&&!soonIt(it)&&it.id!=='phoenix'&&!it.own,botPick=it=>!it.hidden&&botOk(it);
 const botLook=(map,id,fb)=>botOk(map[id])?id:fb;
 function shopList(kind){wkEnsure();wkOffer();const T2=SHOP[kind];return T2.list().filter(it=>(!limOf(it)||save[T2.own].includes(it.id)||seaState(limOf(it))==='now')&&(!soonIt(it)||it.id===save[T2.cur]))}
 // the "Limitiert" tab: seasons running now first, then the coming ones, then past ones you have something from
@@ -4708,9 +4797,10 @@ function itemLab(kind,it,stt){
 const itemBtn=(kind,it,sel,lim)=>{const stt=itemState(it,kind),deal=stt==='buy'&&priceOf(kind,it)<it.price;
   return `<button class="item is-${stt}${deal?' is-deal':''}" data-id="${it.id}"${lim?` data-k="${kind}"`:''} aria-pressed="${sel}"${stt==='own'?' aria-label="'+it.name+', gehört dir"':''}>${stt==='own'?`<i class="ok">${ico('haken')}</i>`:''}${itemPic(kind,it)}<b>${it.name}</b><small>${itemLab(kind,it,stt)}</small></button>`};
 // the normal tabs are split into sections, each with how many of it you have
-const SECTS=[['Shop','shop',x=>!x.ach&&!x.lv&&!x.adv&&!x.lim&&!x.pass&&x.wk==null],['Erfolge','medaille',x=>!!x.ach],['Stufen','stern',x=>!!x.lv],['Adventskalender','kalender',x=>!!x.adv],['Limitiert','stern',x=>!!x.lim],['Saison-Pass','pass',x=>!!x.pass],['Wochen-Skins','shop',x=>x.wk!=null]];
+const SECTS=[['Eigener Skin','pinsel',x=>!!x.own],['Shop','shop',x=>!x.own&&!x.ach&&!x.lv&&!x.adv&&!x.lim&&!x.pass&&x.wk==null],['Erfolge','medaille',x=>!!x.ach],['Stufen','stern',x=>!!x.lv],['Adventskalender','kalender',x=>!!x.adv],['Limitiert','stern',x=>!!x.lim],['Saison-Pass','pass',x=>!!x.pass],['Wochen-Skins','shop',x=>x.wk!=null]];
 function itemInfo(kind,it,stt){return itemInfo0(kind,it,stt)+(kind==='pin'&&it.pass?pinStats(it):'')}
 function itemInfo0(kind,it,stt){
+  if(it.own)return stt==='buy'?'Gestalte deinen eigenen Skin: zwei Farben, ein Muster und ein Sticker. Kostet einmal 1000 Gems, danach kannst du ihn immer kostenlos umgestalten. Online sehen ihn alle.':'Dein eigener Skin. Mit „Gestalten“ änderst du Farben, Muster und Sticker, das kostet nichts. Online sehen ihn alle.';
   if(stt==='lv')return `Belohnung für Stufe ${it.lv}. Du bist gerade Stufe ${lvOf(save.xp).lv}.`;
   if(stt==='ach')return `Belohnung für den Erfolg „${ACHM[it.ach].name}“: ${ACHM[it.ach].desc}`+(kind==='pin'?pinStats(it):'');
   if(stt==='adv')return `Gibt es nur im Adventskalender ${it.adv}, hinter Türchen ${it.door}.`;
@@ -4725,6 +4815,21 @@ function itemInfo0(kind,it,stt){
   const base=kind==='pin'?`${it.desc}${pinStats(it)}`:SHOP[kind].what;
   if(stt==='buy'&&priceOf(kind,it)<it.price)return `Angebot der Woche: statt ${it.price} nur ${priceOf(kind,it)} ${GEM}, ${seaLeft(wkSea(wkCur()))}. `+base;
   return base;
+}
+function renderBau(){
+  if(!save.skins.includes('eigen')){shopTab='skin';shopSel='eigen';return show('shop')}
+  syncGems();
+  const o=ownOk(save.own)?save.own:OWN_DEF;
+  const sw=k=>`<div class="bsw">${OWN_COLS.map(([n,c],i)=>`<button data-k="${k}" data-v="${i}" style="--c:${c}" aria-label="${n}" aria-pressed="${o[k]===i}"></button>`).join('')}</div>`;
+  let h=`<div class="bprev"><canvas id="bauPic"></canvas><p class="hint">So sieht dein Skin aus. Jede Änderung ist sofort gespeichert und kostet nichts. Online sehen ihn alle${save.skin==='eigen'?'':', sobald du ihn im Shop auswählst'}.</p></div>`;
+  h+=`<div class="brow"><b>Farbe 1</b>${sw('a')}</div><div class="brow"><b>Farbe 2</b>${sw('b')}</div>`;
+  h+=`<div class="brow"><b>Muster</b><div class="bpat">${OWN_PATS.map(([n],i)=>`<button data-k="m" data-v="${i}" aria-pressed="${o.m===i}"><canvas data-own="${ownCode({...o,m:i,s:0})}"></canvas><span>${n}</span></button>`).join('')}</div></div>`;
+  h+=`<div class="brow"><b>Sticker</b><div class="bpat">${OWN_STK.map(([n],i)=>`<button data-k="s" data-v="${i}" aria-pressed="${o.s===i}"><canvas data-own="${ownCode({...o,s:i})}"></canvas><span>${n}</span></button>`).join('')}</div></div>`;
+  if(OWN_STK[o.s][0]==='Buchstabe')h+=`<div class="brow"><b>Buchstabe</b><div class="blet">${[...'abcdefghijklmnopqrstuvwxyz0123456789'].map(ch=>`<button data-k="l" data-v="${ch}" aria-pressed="${o.l===ch}">${ch.toUpperCase()}</button>`).join('')}</div></div>`;
+  h+=`<div class="bfoot">${save.skin==='eigen'?'':`<button class="chip" id="bauUse">Auswählen</button>`}<button class="chip go" id="bauDone">${ico('haken')} Fertig</button></div>`;
+  $('bauBody').innerHTML=h;
+  paintMallet($('bauPic'),ownCode(o),120);
+  $('bauBody').querySelectorAll('canvas[data-own]').forEach(el=>paintMallet(el,el.dataset.own,52));
 }
 function renderShop(){
   syncGems();
@@ -4753,6 +4858,7 @@ function renderShop(){
   $('sGrid').querySelectorAll('canvas[data-table]').forEach(el=>paintThumb(el,el.dataset.table,42,64));
   const stt=itemState(it,K),act=$('sAct'),S=limOf(it),pr=priceOf(K,it),passNow=!!it.pass&&seaState(PASS_M[it.pass])==='now';
   $('sName').textContent=it.name;
+  $('sEdit').hidden=!(K==='skin'&&it.own&&save.skins.includes(it.id));
   $('sInfo').innerHTML=itemInfo(K,it,stt);
   act.disabled=stt==='on'||stt==='ach'||stt==='lv'||stt==='lim'||(stt==='adv'&&seaState(ADV_SEA)!=='now')||(stt==='pass'&&!passNow)||(stt==='buy'&&save.gems<pr);
   act.innerHTML=stt==='on'?ico('haken')+' Ausgewählt':stt==='own'?'Auswählen':stt==='ach'?ico('medaille')+' Erfolg':stt==='lv'?ico('stern')+' Stufe '+it.lv:
@@ -4914,7 +5020,7 @@ function paintRang(d,tab){
   h+=`<p class="hint">${{rang:'Punkte aus Ranglisten-Spielen gegen echte Spieler (Online spielen). Bronze, Silber ab 100, Gold ab 250, Platin ab 450, Diamant ab 700, Champion ab 1000. Wer einen Rang ab Silber einmal erreicht hat, fällt nicht mehr darunter: einmal Gold, immer mindestens Gold.',xp:'Die Stufe aus allen Spielen, Aufgaben und Belohnungen.',wins:'Siege gegen den Computer.',goals:'Tore gegen den Computer.',liga:'Besiegte Liga-Gegner (höchstens 16).',top:'Das härteste Tor gegen den Computer.'}[tab]} Es zählt, was im Account gespeichert ist.</p>`;
   $('rList').innerHTML=h;
 }
-const RENDER={uebers:renderUebers,home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,advent:renderAdvent,pass:()=>renderPass(true),profil:renderProfil,freunde:renderFreunde,rang:renderRang,einst:renderEinst,train:renderTrain,turnier:renderTur,oturnier:renderOT,news:renderNews,saison:renderSaison};
+const RENDER={uebers:renderUebers,home:renderHome,online:renderOnline,raum:renderRaum,spiel:renderSpiel,liga:renderLiga,shop:renderShop,erf:renderErf,konto:renderKonto,aufg:renderAufg,advent:renderAdvent,pass:()=>renderPass(true),profil:renderProfil,freunde:renderFreunde,rang:renderRang,einst:renderEinst,train:renderTrain,turnier:renderTur,oturnier:renderOT,news:renderNews,saison:renderSaison,bau:renderBau};
 function reset(){
   st.score=[0,0];st.shown=0;st.deficit=0;scorer=0;flash=[0,0];fx.p=[];fx.e=[];
   // the league has fixed goals to win; online the room decides; otherwise your own setting
@@ -5502,6 +5608,16 @@ $('ligaList').addEventListener('click',e=>{
 });
 $('sTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){shopTab=b.dataset.t;shopSel=null;limSel=null;pLast='';renderShop()}});
 $('sGrid').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;if(shopTab==='lim')limSel={kind:b.dataset.k,id:b.dataset.id};else shopSel=b.dataset.id;renderShop()});
+$('sEdit').addEventListener('click',()=>show('bau'));
+$('bauBack').addEventListener('click',()=>{shopTab='skin';shopSel='eigen';show('shop')});
+$('bauBody').addEventListener('click',e=>{
+  if(e.target.closest('#bauDone')){shopTab='skin';shopSel='eigen';show('shop');return}
+  if(e.target.closest('#bauUse')){save.skin='eigen';store();renderBau();return}
+  const b=e.target.closest('[data-k]');if(!b)return;
+  const o={...(ownOk(save.own)?save.own:OWN_DEF)},k=b.dataset.k;
+  o[k]=k==='l'?b.dataset.v:+b.dataset.v;if(!ownOk(o))return;
+  save.own=ownClean({...o,t:Date.now()});ownDirty();store();snd('tick');renderBau();
+});
 $('sAct').addEventListener('click',()=>{
   const T2=SHOP[curKind()],it=T2.map[curId()],own=save[T2.own];
   if(!it)return;
@@ -5511,6 +5627,7 @@ $('sAct').addEventListener('click',()=>{
     const pr=priceOf(curKind(),it),S=limOf(it);
     if(it.ach||it.lv||(S&&seaState(S)!=='now')||(API&&!clockOk&&S)||save.gems<pr)return;
     save.gems-=pr;own.push(it.id);save.st.buys++;snd('buy');
+    if(it.own){if(!ownOk(save.own))save.own={...OWN_DEF,t:Date.now()};save[T2.cur]=it.id;store();checkAch();show('bau');return}
   }
   save[T2.cur]=it.id;
   store();checkAch();renderShop();
@@ -5544,7 +5661,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('resize',()=>{layout();if(phase==='start'&&!screens.home.hidden)renderHome()});
 // the website: if a newer version is online, load it (only in the menu, never during a game)
 // veroeffentlichen.sh writes the version into the website copy
-const VERSION='e3a0f575278c';
+const VERSION='2799c98d97d7';
 async function checkUpdate(){
   if(VERSION==='dev'||!/github\.io$/.test(location.hostname)||phase!=='start'||net||document.hidden)return;
   try{
